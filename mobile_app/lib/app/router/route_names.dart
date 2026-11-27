@@ -1,0 +1,21 @@
+abstract final class RouteNames {
+  static const home = 'home';
+  static const authentication = 'authentication';
+  static const dashboard = 'dashboard';
+  static const selectShip = 'selectShip';
+  static const shipParticulars = 'shipParticulars';
+  static const newSurvey = 'newSurvey';
+  static const captureDrafts = 'captureDrafts';
+  static const detectedReading = 'detectedReading';
+  static const draftReadingsSummary = 'draftReadingsSummary';
+  static const calculatedDrafts = 'calculatedDrafts';
+  static const calculationResult = 'calculationResult';
+  static const surveySummary = 'surveySummary';
+  static const surveySuccess = 'surveySuccess';
+  static const surveyReport = 'surveyReport';
+  static const adminDashboard = 'adminDashboard';
+  static const adminFleet = 'adminFleet';
+  static const adminStability = 'adminStability';
+  static const adminSurveyors = 'adminSurveyors';
+  static const adminSurveys = 'adminSurveys';
+}

@@ -1,0 +1,11 @@
+.DS_Store
+*.iml
+.idea/
+mobile_app/.dart_tool/
+mobile_app/.flutter-plugins-dependencies
+mobile_app/build/
+mobile_app/ios/Pods/
+mobile_app/ios/.symlinks/
+mobile_app/ios/Flutter/ephemeral/
+mobile_app/android/.gradle/
+mobile_app/android/local.properties

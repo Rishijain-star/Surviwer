@@ -1,0 +1,68 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/config/app_config.dart';
+import '../errors/app_exception.dart';
+import '../storage/secure_storage_service.dart';
+
+final secureStorageServiceProvider = Provider<SecureStorageService>(
+  (ref) => SecureStorageService(),
+);
+
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(ref.watch(secureStorageServiceProvider)),
+);
+
+class ApiClient {
+  ApiClient(this._secureStorage)
+    : dio = Dio(
+        BaseOptions(
+          baseUrl: AppConfig.apiBaseUrl,
+          connectTimeout: AppConfig.apiConnectTimeout,
+          receiveTimeout: AppConfig.apiReceiveTimeout,
+          headers: <String, Object>{'Accept': 'application/json'},
+        ),
+      ) {
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await _secureStorage.read(_accessTokenKey);
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+          handler.next(options);
+        },
+      ),
+    );
+  }
+
+  static const _accessTokenKey = 'laravel_access_token';
+
+  final SecureStorageService _secureStorage;
+  final Dio dio;
+
+  Future<Response<T>> get<T>(
+    String path, {
+    Map<String, Object?>? queryParameters,
+  }) async {
+    try {
+      return await dio.get<T>(path, queryParameters: queryParameters);
+    } on DioException catch (error) {
+      throw _mapError(error);
+    }
+  }
+
+  Future<Response<T>> post<T>(String path, {Object? data}) async {
+    try {
+      return await dio.post<T>(path, data: data);
+    } on DioException catch (error) {
+      throw _mapError(error);
+    }
+  }
+
+  ApiException _mapError(DioException error) => ApiException(
+    error.message ?? 'The request could not be completed.',
+    cause: error,
+    statusCode: error.response?.statusCode,
+  );
+}

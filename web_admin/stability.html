@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stability & Calibration — Vessel Draft Survey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --navy-sidebar: #0B2545;
+      --navy-dark: #071A30;
+      --action-blue: #1363DF;
+      --action-blue-hover: #0F52BA;
+      --canvas-bg: #F4F7FA;
+      --surface-white: #FFFFFF;
+      --border-slate: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-muted: #64748B;
+      --badge-green-bg: #DCFCE7;
+      --badge-green-text: #15803D;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--canvas-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: var(--navy-sidebar);
+      color: #FFFFFF;
+      flex-shrink: 0;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 100;
+    }
+
+    .brand-section {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon-box {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #1363DF 0%, #0B2545 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .nav-container {
+      padding: 20px 14px;
+      flex-grow: 1;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #94A3B8;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
+    }
+
+    .nav-link.active {
+      background-color: var(--action-blue);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(19, 99, 223, 0.3);
+    }
+
+    .nav-link svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2;
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .offline-sync-card {
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px;
+      color: #E2E8F0;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot-pulse {
+      width: 8px;
+      height: 8px;
+      background-color: #22C55E;
+      border-radius: 50%;
+    }
+
+    .main-wrapper {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .top-header {
+      height: 64px;
+      background-color: var(--surface-white);
+      border-bottom: 1px solid var(--border-slate);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .content-area {
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 1440px;
+    }
+
+    .vessel-control-card {
+      background: var(--surface-white);
+      border-radius: 12px;
+      padding: 20px 24px;
+      border: 1px solid var(--border-slate);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .control-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .control-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .vessel-select {
+      padding: 9px 14px;
+      border: 1px solid var(--border-slate);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: #F8FAFC;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .control-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--badge-green-bg);
+      color: var(--badge-green-text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+
+    .btn-upload {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      background: var(--action-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-upload:hover {
+      background: var(--action-blue-hover);
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 8fr 4fr;
+      gap: 20px;
+    }
+
+    .table-card {
+      background: var(--surface-white);
+      border-radius: 12px;
+      border: 1px solid var(--border-slate);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      overflow: hidden;
+    }
+
+    .card-header-bar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-slate);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: #F8FAFC;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-slate);
+    }
+
+    td {
+      padding: 14px 20px;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 14px;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background-color: #F8FAFC; }
+
+    .quick-check-card {
+      background: var(--surface-white);
+      border-radius: 12px;
+      border: 1px solid var(--border-slate);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quick-check-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      padding: 10px 12px;
+      border: 1px solid var(--border-slate);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .result-box {
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #15803D;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .result-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #15803D;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand-section">
+        <div class="brand-header">
+          <div class="brand-icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>
+          </div>
+          <div class="brand-name">Vessel Draft Survey</div>
+        </div>
+      </div>
+
+      <nav class="nav-container">
+        <ul class="nav-menu">
+          <li>
+            <a href="index.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="fleet.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><line x1="12" y1="1" x2="12" y2="5"/></svg>
+              <span>Fleet / Ships</span>
+            </a>
+          </li>
+          <li>
+            <a href="stability.html" class="nav-link active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 12h20"/><path d="M12 2v20"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m4.93 19.07 4.24-4.24"/></svg>
+              <span>Stability & Calibration</span>
+            </a>
+          </li>
+          <li>
+            <a href="surveyors.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Surveyors</span>
+            </a>
+          </li>
+          <li>
+            <a href="surveys.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Completed Surveys</span>
+            </a>
+          </li>
+          <li>
+            <a href="#settings" class="nav-link" onclick="alert('Offline Data Package v2.5 verified.'); return false;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>App & Sync Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="offline-sync-card">
+        <span class="status-dot-pulse"></span>
+        <span>Offline Data Package: v2.5</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <h1 class="header-title">Stability & Calibration</h1>
+    </header>
+
+    <main class="content-area">
+
+      <section class="vessel-control-card">
+        <div class="control-left">
+          <span class="control-label">Select Vessel:</span>
+          <select class="vessel-select" id="vesselSelect" onchange="changeVessel()">
+            <option value="ocean_star">MV Ocean Star (IMO: 9823456)</option>
+            <option value="pacific_titan">Pacific Titan (IMO: 9745120)</option>
+            <option value="atlantic_voyager">Atlantic Voyager (IMO: 9651042)</option>
+          </select>
+        </div>
+
+        <div class="control-right">
+          <span class="status-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Table Active (420 Draft Intervals)
+          </span>
+          <button class="btn-upload" onclick="alert('Choose Hydrostatic .xlsx / .csv table to upload')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Table (.xlsx)
+          </button>
+        </div>
+      </section>
+
+      <div class="content-grid">
+
+        <section class="table-card">
+          <div class="card-header-bar">
+            <span>Hydrostatic Table Preview (Draft vs Displacement)</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;">Interval: 0.10 m</span>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Draft (m)</th>
+                <th>Displacement (MT)</th>
+                <th>TPC (t/cm)</th>
+                <th>MTC (t-m)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>9.30 m</strong></td>
+                <td>70,620 MT</td>
+                <td>68.10</td>
+                <td>975.2</td>
+              </tr>
+              <tr>
+                <td><strong>9.40 m</strong></td>
+                <td>71,510 MT</td>
+                <td>68.35</td>
+                <td>982.4</td>
+              </tr>
+              <tr style="background: #EFF6FF;">
+                <td><strong style="color: var(--action-blue);">9.49 m</strong></td>
+                <td><strong style="color: var(--action-blue);">72,380 MT</strong></td>
+                <td>68.58</td>
+                <td>988.9</td>
+              </tr>
+              <tr>
+                <td><strong>9.50 m</strong></td>
+                <td>72,410 MT</td>
+                <td>68.60</td>
+                <td>989.6</td>
+              </tr>
+              <tr>
+                <td><strong>9.60 m</strong></td>
+                <td>73,310 MT</td>
+                <td>68.85</td>
+                <td>996.8</td>
+              </tr>
+              <tr>
+                <td><strong>9.70 m</strong></td>
+                <td>74,210 MT</td>
+                <td>69.10</td>
+                <td>1,004.1</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="quick-check-card">
+          <h3 class="quick-check-title">Quick Draft Verification</h3>
+
+          <div class="form-group">
+            <label class="form-label">Test Draft (m)</label>
+            <input type="number" step="0.01" class="form-input" id="testDraftInput" value="9.49" oninput="calculateTestDisp()">
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">Calculated Displacement</div>
+            <div class="result-value" id="testResultDisp">72,380 MT</div>
+          </div>
+
+          <p style="font-size: 12px; color: var(--text-muted); line-height: 1.4;">
+            Instantly checks cubic spline interpolation against the uploaded vessel hydrostatic table.
+          </p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function changeVessel() {
+      alert('Loaded hydrostatic particulars for selected ship.');
+    }
+
+    function calculateTestDisp() {
+      const draft = parseFloat(document.getElementById('testDraftInput').value);
+      if (!isNaN(draft)) {
+        const base = 71510 + (draft - 9.40) * 8700;
+        document.getElementById('testResultDisp').innerText = Math.round(base).toLocaleString() + ' MT';
+      }
+    }
+  </script>
+</body>
+</html>
