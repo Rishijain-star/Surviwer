@@ -7,386 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --navy-sidebar: #0B2545;
-      --navy-dark: #071A30;
-      --action-blue: #1363DF;
-      --action-blue-hover: #0F52BA;
-      --canvas-bg: #F4F7FA;
-      --surface-white: #FFFFFF;
-      --border-slate: #E2E8F0;
-      --text-primary: #0F172A;
-      --text-muted: #64748B;
-      --badge-green-bg: #DCFCE7;
-      --badge-green-text: #15803D;
-      --badge-amber-bg: #FEF3C7;
-      --badge-amber-text: #B45309;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--canvas-bg);
-      color: var(--text-primary);
-      min-height: 100vh;
-      display: flex;
-      overflow-x: hidden;
-    }
-
-    .sidebar {
-      width: 260px;
-      background-color: var(--navy-sidebar);
-      color: #FFFFFF;
-      flex-shrink: 0;
-      height: 100vh;
-      position: sticky;
-      top: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-      z-index: 100;
-    }
-
-    .brand-section {
-      padding: 24px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .brand-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon-box {
-      width: 38px;
-      height: 38px;
-      background: linear-gradient(135deg, #1363DF 0%, #0B2545 100%);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #FFFFFF;
-    }
-
-    .brand-name {
-      font-size: 15px;
-      font-weight: 700;
-      color: #FFFFFF;
-    }
-
-    .nav-container {
-      padding: 20px 14px;
-      flex-grow: 1;
-    }
-
-    .nav-menu {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .nav-link {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #94A3B8;
-      text-decoration: none;
-      transition: all 0.15s ease;
-    }
-
-    .nav-link:hover {
-      background-color: rgba(255, 255, 255, 0.06);
-      color: #FFFFFF;
-    }
-
-    .nav-link.active {
-      background-color: var(--action-blue);
-      color: #FFFFFF;
-      font-weight: 600;
-      box-shadow: 0 4px 12px rgba(19, 99, 223, 0.3);
-    }
-
-    .nav-link svg {
-      width: 18px;
-      height: 18px;
-      stroke-width: 2;
-    }
-
-    .sidebar-footer {
-      padding: 16px 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .offline-sync-card {
-      background-color: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 12px;
-      color: #E2E8F0;
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .status-dot-pulse {
-      width: 8px;
-      height: 8px;
-      background-color: #22C55E;
-      border-radius: 50%;
-    }
-
-    .main-wrapper {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .top-header {
-      height: 64px;
-      background-color: var(--surface-white);
-      border-bottom: 1px solid var(--border-slate);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 28px;
-      position: sticky;
-      top: 0;
-      z-index: 90;
-    }
-
-    .header-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 18px;
-      background: var(--action-blue);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(19, 99, 223, 0.25);
-      transition: background 0.15s;
-    }
-
-    .btn-primary:hover {
-      background: var(--action-blue-hover);
-    }
-
-    .content-area {
-      padding: 24px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      max-width: 1440px;
-    }
-
-    .toolbar-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .search-input-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface-white);
-      border: 1px solid var(--border-slate);
-      border-radius: 8px;
-      padding: 8px 14px;
-      width: 320px;
-    }
-
-    .search-input-box input {
-      border: none;
-      outline: none;
-      font-family: inherit;
-      font-size: 14px;
-      width: 100%;
-      color: var(--text-primary);
-    }
-
-    .filter-pills-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background-color: #E2E8F0;
-      padding: 3px;
-      border-radius: 8px;
-    }
-
-    .filter-pill {
-      border: none;
-      background: transparent;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .filter-pill.active {
-      background: #FFFFFF;
-      color: var(--text-primary);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-    }
-
-    .table-card {
-      background: var(--surface-white);
-      border-radius: 12px;
-      border: 1px solid var(--border-slate);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-      overflow: hidden;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    th {
-      background: #F8FAFC;
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 14px 24px;
-      border-bottom: 1px solid var(--border-slate);
-    }
-
-    td {
-      padding: 16px 24px;
-      border-bottom: 1px solid #F1F5F9;
-      font-size: 14px;
-      color: var(--text-primary);
-      vertical-align: middle;
-    }
-
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background-color: #F8FAFC; }
-
-    .surveyor-name {
-      font-weight: 700;
-      color: var(--text-primary);
-      display: block;
-    }
-
-    .surveyor-id {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .badge-active {
-      background: var(--badge-green-bg);
-      color: var(--badge-green-text);
-    }
-
-    .badge-inactive {
-      background: var(--badge-amber-bg);
-      color: var(--badge-amber-text);
-    }
-
-    .btn-action {
-      padding: 6px 12px;
-      background: #F1F5F9;
-      border: 1px solid var(--border-slate);
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .btn-action:hover { background: #E2E8F0; }
-
-    .modal-overlay {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(11, 37, 69, 0.4);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-    }
-
-    .modal-overlay.active { display: flex; }
-
-    .modal-box {
-      background: #FFFFFF;
-      border-radius: 14px;
-      width: 440px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-    }
-
-    .modal-title { font-size: 18px; font-weight: 700; }
-    .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #64748B; }
-
-    .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
-    .form-input {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border-slate);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
-    }
-    .form-input:focus { border-color: var(--action-blue); }
-  </style>
+  <link rel="stylesheet" href="css/surveyors.css">
+  <link rel="stylesheet" href="css/shared.css">
 </head>
 <body>
 
@@ -394,10 +16,14 @@
     <div>
       <div class="brand-section">
         <div class="brand-header">
-          <div class="brand-icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>
-          </div>
-          <div class="brand-name">Vessel Draft Survey</div>
+          <a class="brand-link" href="https://www.codealytix.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Visit Codealytix website (opens in a new tab)">
+            <img class="brand-logo" src="Assets/Logo.png" alt="Codealytix">
+          </a>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-name">Vessel Draft Survey</span>
+          <span class="brand-subtitle">Admin Panel</span>
         </div>
       </div>
 
@@ -483,7 +109,7 @@
               <th>Base Port</th>
               <th>Assigned Vessel</th>
               <th>Status</th>
-              <th style="text-align: right;">Action</th>
+              <th class="text-right">Action</th>
             </tr>
           </thead>
           <tbody id="surveyorsBody">
@@ -495,7 +121,7 @@
               <td>Mumbai Port, IN</td>
               <td>MV Ocean Star</td>
               <td><span class="badge badge-active">Active</span></td>
-              <td style="text-align: right;">
+              <td class="text-right">
                 <button class="btn-action" onclick="editSurveyor('Capt. Rajesh Sharma', 'SURV-IN-0104', 'Mumbai', 'MV Ocean Star')">Edit</button>
               </td>
             </tr>
@@ -508,7 +134,7 @@
               <td>Singapore Port, SG</td>
               <td>Pacific Titan</td>
               <td><span class="badge badge-active">Active</span></td>
-              <td style="text-align: right;">
+              <td class="text-right">
                 <button class="btn-action" onclick="editSurveyor('Eng. Alex Wong', 'SURV-SG-0082', 'Singapore', 'Pacific Titan')">Edit</button>
               </td>
             </tr>
@@ -521,7 +147,7 @@
               <td>Rotterdam, NL</td>
               <td>Nordic Pioneer</td>
               <td><span class="badge badge-active">Active</span></td>
-              <td style="text-align: right;">
+              <td class="text-right">
                 <button class="btn-action" onclick="editSurveyor('Capt. Jan Van Dijk', 'SURV-NL-0044', 'Rotterdam', 'Nordic Pioneer')">Edit</button>
               </td>
             </tr>
@@ -534,7 +160,7 @@
               <td>Hamburg, DE</td>
               <td>Baltic Explorer</td>
               <td><span class="badge badge-inactive">Inactive</span></td>
-              <td style="text-align: right;">
+              <td class="text-right">
                 <button class="btn-action" onclick="editSurveyor('Capt. Klaus Weber', 'SURV-DE-0019', 'Hamburg', 'Baltic Explorer')">Edit</button>
               </td>
             </tr>
@@ -576,7 +202,7 @@
         </select>
       </div>
 
-      <button class="btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;" onclick="saveSurveyor()">
+      <button class="btn-primary button-full-width" onclick="saveSurveyor()">
         Save Surveyor Account
       </button>
     </div>

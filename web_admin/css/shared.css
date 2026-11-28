@@ -1,0 +1,90 @@
+.brand-header {
+  justify-content: center;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.brand-link:focus-visible {
+  outline: 2px solid #7DB2F9;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.brand-logo {
+  display: block;
+  width: min(200px, 100%);
+  height: 50px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.brand-name {
+  text-align: center;
+}
+
+.portal-badge {
+  align-self: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.button-full-width {
+  width: 100%;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.kpi-number-warning {
+  color: #B45309;
+}
+
+.interval-note {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.row-highlight {
+  background: #EFF6FF;
+}
+
+.accent-text {
+  color: var(--action-blue);
+}
+
+.calculation-note {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.value-difference {
+  color: #DC2626;
+  font-weight: 700;
+}
+
+.section-title-spaced {
+  margin-top: 6px;
+}
+
+.brand-subtitle {
+  font-size: 14px;
+  color: #DC2626;
+  text-align: center;
+  margin-top: 4px;
+}
