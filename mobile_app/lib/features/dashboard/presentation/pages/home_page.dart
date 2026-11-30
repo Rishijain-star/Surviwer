@@ -1,23 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/router/route_names.dart';
+import '../../../authentication/data/repositories/api_auth_repository.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/errors/app_exception.dart';
 
-class HomePage extends StatefulWidget {
+final apiAuthRepositoryProvider = Provider<ApiAuthRepository>(
+  (ref) => ApiAuthRepository(ref.watch(apiClientProvider)),
+);
+
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  ConsumerState<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends ConsumerState<HomePage> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isSigningIn = false;
 
   @override
   void dispose() {
@@ -110,8 +119,7 @@ class _HomePageState extends State<HomePage> {
                             width: double.infinity,
                             height: 58,
                             child: FilledButton(
-                              onPressed: () =>
-                                  context.goNamed(RouteNames.dashboard),
+                              onPressed: _isSigningIn ? null : _signIn,
                               style: FilledButton.styleFrom(
                                 backgroundColor: AppColors.referenceActionBlue,
                                 foregroundColor: Colors.white,
@@ -119,8 +127,8 @@ class _HomePageState extends State<HomePage> {
                                   borderRadius: BorderRadius.circular(29),
                                 ),
                               ),
-                              child: const Text(
-                                'Login',
+                              child: Text(
+                                _isSigningIn ? 'Signing in…' : 'Login',
                                 style: TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.w700,
@@ -164,6 +172,33 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
+  }
+
+  Future<void> _signIn() async {
+    final identifier = _usernameController.text.trim();
+    final password = _passwordController.text;
+    if (identifier.isEmpty || password.isEmpty) {
+      _showMessage('Enter your username/email and password.');
+      return;
+    }
+
+    setState(() => _isSigningIn = true);
+    try {
+      await ref
+          .read(apiAuthRepositoryProvider)
+          .signIn(identifier: identifier, password: password);
+      if (mounted) context.goNamed(RouteNames.dashboard);
+    } on AppException catch (error) {
+      if (mounted) _showMessage(error.message);
+    } finally {
+      if (mounted) setState(() => _isSigningIn = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showOfflineNotice() {

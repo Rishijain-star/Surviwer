@@ -382,7 +382,7 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                                   SwitchListTile(
                                     value: allowOcr,
                                     activeThumbColor: badgeGreenText,
-                                    title: const Text('Allow Manual Override of AI OCR Readings', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                                    title: const Text('Allow Manual Override of OCR Readings', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                                     subtitle: const Text('Permit field surveyor to adjust camera draft mark readings', style: TextStyle(fontSize: 11, color: textMuted)),
                                     onChanged: (val) => setDrawerState(() => allowOcr = val),
                                     contentPadding: EdgeInsets.zero,

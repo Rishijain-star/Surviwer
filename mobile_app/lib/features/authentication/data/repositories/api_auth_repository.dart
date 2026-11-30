@@ -1,0 +1,54 @@
+import '../../../../app/config/app_config.dart';
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/network/api_client.dart';
+import '../../domain/entities/authenticated_user.dart';
+
+class ApiAuthRepository {
+  ApiAuthRepository(this._apiClient);
+
+  final ApiClient _apiClient;
+
+  Future<AuthenticatedUser> signIn({
+    required String identifier,
+    required String password,
+  }) async {
+    if (AppConfig.apiBaseUrl.isEmpty) {
+      throw const AuthException(
+        'The application server is not configured. Please contact support.',
+      );
+    }
+
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/auth/login',
+        data: <String, Object?>{
+          'identifier': identifier.trim(),
+          'password': password,
+          'device_name': 'vessel-draft-survey-mobile',
+        },
+      );
+      final body = response.data;
+      final token = body?['token'] as String?;
+      final user = body?['user'];
+      if (token == null || user is! Map<String, dynamic>) {
+        throw const AuthException(
+          'The server returned an invalid login response.',
+        );
+      }
+      await _apiClient.saveAccessToken(token);
+      return AuthenticatedUser(
+        id: user['id'].toString(),
+        email: user['email'] as String? ?? '',
+        displayName: user['name'] as String?,
+      );
+    } on AuthException {
+      rethrow;
+    } on ApiException catch (error) {
+      throw AuthException(error.message, cause: error);
+    } catch (error) {
+      throw AuthException('Unable to sign in right now.', cause: error);
+    }
+  }
+
+  Future<void> signOut() => _apiClient.clearAccessToken();
+}

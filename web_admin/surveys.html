@@ -9,6 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/surveys.css">
   <link rel="stylesheet" href="css/shared.css">
+  <script src="js/auth.js"></script>
+  <script src="js/admin-data.js"></script>
 </head>
 <body>
 
@@ -153,7 +155,7 @@
               <div class="vessel-sub" id="inspSub">SUR-2026-0114-001 • 14 Nov 2026 • Mumbai Port</div>
             </div>
             <div class="inspector-actions">
-              <button class="btn-approve" onclick="alert('Survey officially approved and signed off!')">
+              <button class="btn-approve" id="approveAuditButton" type="button">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 Approve Audit
               </button>
@@ -169,7 +171,7 @@
             <div class="ship-draft-point ship-draft-forward-port">
               <span class="mark-station">Forward Port (FP)</span>
               <strong class="mark-value" id="markFP">9.40 m</strong>
-              <span class="mark-status" id="markFPStatus">AI Verified</span>
+                <span class="mark-status" id="markFPStatus">Survey Verified</span>
             </div>
             <div class="ship-plan">
               <span class="ship-direction">Bow / Forward</span>
@@ -188,27 +190,27 @@
             <div class="ship-draft-point ship-draft-forward-starboard">
               <span class="mark-station">Forward Starboard (FS)</span>
               <strong class="mark-value" id="markFS">9.42 m</strong>
-              <span class="mark-status" id="markFSStatus">AI Verified</span>
+                <span class="mark-status" id="markFSStatus">Survey Verified</span>
             </div>
             <div class="ship-draft-point ship-draft-mid-port">
               <span class="mark-station">Midship Port (MP)</span>
               <strong class="mark-value" id="markMP">9.47 m</strong>
-              <span class="mark-status" id="markMPStatus">AI Verified</span>
+                <span class="mark-status" id="markMPStatus">Survey Verified</span>
             </div>
             <div class="ship-draft-point ship-draft-mid-starboard">
               <span class="mark-station">Midship Starboard (MS)</span>
               <strong class="mark-value" id="markMS">9.50 m</strong>
-              <span class="mark-status" id="markMSStatus">AI Verified</span>
+                <span class="mark-status" id="markMSStatus">Survey Verified</span>
             </div>
             <div class="ship-draft-point ship-draft-aft-port">
               <span class="mark-station">Aft Port (AP)</span>
               <strong class="mark-value" id="markAP">9.55 m</strong>
-              <span class="mark-status" id="markAPStatus">AI Verified</span>
+                <span class="mark-status" id="markAPStatus">Survey Verified</span>
             </div>
             <div class="ship-draft-point ship-draft-aft-starboard">
               <span class="mark-station">Aft Starboard (AS)</span>
               <strong class="mark-value" id="markAS">9.58 m</strong>
-              <span class="mark-status" id="markASStatus">AI Verified</span>
+                <span class="mark-status" id="markASStatus">Survey Verified</span>
             </div>
           </div>
 
@@ -278,7 +280,7 @@
       document.getElementById('markAS').innerText = as + ' m';
       ['FP', 'FS', 'MP', 'MS', 'AP', 'AS'].forEach(mark => {
         const status = document.getElementById('mark' + mark + 'Status');
-        status.innerText = isVerified ? 'AI Verified' : 'Manual Edit';
+        status.innerText = isVerified ? 'Survey Verified' : 'Manual Edit';
         status.style.color = isVerified ? '#15803D' : '#B45309';
       });
 

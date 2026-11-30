@@ -41,6 +41,11 @@ class ApiClient {
   final SecureStorageService _secureStorage;
   final Dio dio;
 
+  Future<void> saveAccessToken(String token) =>
+      _secureStorage.write(_accessTokenKey, token);
+
+  Future<void> clearAccessToken() => _secureStorage.delete(_accessTokenKey);
+
   Future<Response<T>> get<T>(
     String path, {
     Map<String, Object?>? queryParameters,

@@ -46,6 +46,52 @@ class DraftReadings extends Table {
   TextColumn get position => text()();
   RealColumn get reading => real()();
   DateTimeColumn get capturedAt => dateTime()();
+  TextColumn get observationId => text().nullable()();
+  TextColumn get reviewEventId => text().nullable()();
+  RealColumn get confidence => real().nullable()();
+  BoolColumn get isManualOverride =>
+      boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Immutable evidence captured for one OCR/manual reading attempt.
+///
+/// A row is never edited after capture. Corrections belong in
+/// [DraftReadingReviewEvents] so the original model output remains available
+/// for accuracy analysis and retraining.
+class DraftReadingObservations extends Table {
+  TextColumn get id => text()();
+  TextColumn get surveyId => text()();
+  TextColumn get station => text()();
+  DateTimeColumn get capturedAt => dateTime()();
+  TextColumn get imagePath => text().nullable()();
+  TextColumn get imageSha256 => text().nullable()();
+  TextColumn get rawOcrText => text().nullable()();
+  RealColumn get suggestedReading => real().nullable()();
+  RealColumn get confidence => real().nullable()();
+  TextColumn get modelVersion => text().nullable()();
+  TextColumn get source => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Append-only human/operational review history for an observation.
+class DraftReadingReviewEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get observationId => text()();
+  TextColumn get surveyId => text()();
+  TextColumn get station => text()();
+  TextColumn get action => text()();
+  RealColumn get reviewedReading => real().nullable()();
+  TextColumn get correctionReason => text().nullable()();
+  TextColumn get reviewerId => text().nullable()();
+  TextColumn get reviewerRole => text().nullable()();
+  DateTimeColumn get reviewedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -73,6 +119,8 @@ class SyncQueueEntries extends Table {
     ShipParticulars,
     SurveyRecords,
     DraftReadings,
+    DraftReadingObservations,
+    DraftReadingReviewEvents,
     SyncQueueEntries,
   ],
 )
@@ -80,7 +128,24 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(draftReadingObservations);
+        await m.createTable(draftReadingReviewEvents);
+        // The new provenance fields are nullable/defaulted, so existing local
+        // draft rows remain readable during migration.
+        await m.addColumn(draftReadings, draftReadings.observationId);
+        await m.addColumn(draftReadings, draftReadings.reviewEventId);
+        await m.addColumn(draftReadings, draftReadings.confidence);
+        await m.addColumn(draftReadings, draftReadings.isManualOverride);
+      }
+    },
+  );
 }
 
 LazyDatabase _openConnection() {

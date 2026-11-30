@@ -65,7 +65,7 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
       'surveyType': 'Post-Discharge',
       'density': '1.025 t/m³',
       'date': '10 Nov 2026',
-      'badge': 'AI Verified (98%)',
+      'badge': 'Survey Verified (98%)',
       'isFlagged': false,
       'marks': [
         {'name': 'Forward Port (FP)', 'ocr': '7.80 m', 'conf': '98%', 'final': '7.80 m', 'isMatch': true, 'thumb': '7.8'},
@@ -90,7 +90,7 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
       'surveyType': 'Interim Check',
       'density': '1.021 t/m³',
       'date': '05 Nov 2026',
-      'badge': 'AI Verified (96%)',
+      'badge': 'Survey Verified (96%)',
       'isFlagged': false,
       'marks': [
         {'name': 'Forward Port (FP)', 'ocr': '10.10 m', 'conf': '96%', 'final': '10.10 m', 'isMatch': true, 'thumb': '10.1'},
@@ -487,7 +487,7 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
             spacing: 8,
             children: [
               _buildFilterPill('All Surveys (145)', 'ALL'),
-              _buildFilterPill('AI Verified (138)', 'VERIFIED'),
+              _buildFilterPill('Survey Verified (138)', 'VERIFIED'),
               _buildFilterPill('Manual Override Flagged (7)', 'FLAGGED'),
             ],
           ),
@@ -690,7 +690,7 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Section A • Visual Camera & AI OCR Verification Grid', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textPrimary)),
+                const Text('Section A • Visual Camera & OCR Verification Grid', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textPrimary)),
                 const SizedBox(height: 12),
 
                 GridView.count(
@@ -743,7 +743,7 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('AI OCR: ${m['ocr']} (${m['conf']})', style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: actionBlue)),
+                                    Text('OCR Reading: ${m['ocr']} (${m['conf']})', style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: actionBlue)),
                                     Text('Final Saved: ${m['final']}', style: TextStyle(fontSize: 12, fontFamily: 'monospace', fontWeight: FontWeight.bold, color: isMatch ? badgeGreenText : badgeAmberText)),
                                     if (m['note'] != null)
                                       Text('Note: ${m['note']}', style: const TextStyle(fontSize: 10, color: Color(0xFF92400E)), maxLines: 1, overflow: TextOverflow.ellipsis),
