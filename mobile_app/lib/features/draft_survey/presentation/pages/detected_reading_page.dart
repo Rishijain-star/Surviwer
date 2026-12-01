@@ -1,46 +1,39 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../providers/active_survey_provider.dart';
 
-class DetectedReadingPage extends StatefulWidget {
+class DetectedReadingPage extends ConsumerStatefulWidget {
   const DetectedReadingPage({
     super.key,
-    this.initialReading = '9.40',
-    this.confidence = 96,
-    this.stationName = 'Forward - Port (FP)',
+    required this.stationCode,
+    required this.stationName,
+    this.initialReading = '',
+    this.confidence = 0,
+    this.imagePath,
+    this.imageSha256,
+    this.rawOcrText,
   });
 
+  final String stationCode;
+  final String stationName;
   final String initialReading;
   final int confidence;
-  final String stationName;
+  final String? imagePath;
+  final String? imageSha256;
+  final String? rawOcrText;
 
   @override
-  State<DetectedReadingPage> createState() => _DetectedReadingPageState();
+  ConsumerState<DetectedReadingPage> createState() =>
+      _DetectedReadingPageState();
 }
 
-class _DetectedReadingPageState extends State<DetectedReadingPage> {
+class _DetectedReadingPageState extends ConsumerState<DetectedReadingPage> {
   late final TextEditingController _readingController;
-
-  static const _sampleThumbnails = [
-    _ThumbnailData(
-      marks: ['04', '02', '9M', '08'],
-      waterlineIndex: 2,
-    ),
-    _ThumbnailData(
-      marks: ['06', '04', '9M', '08'],
-      waterlineIndex: 2,
-    ),
-    _ThumbnailData(
-      marks: ['08', '06', '9M', '02'],
-      waterlineIndex: 2,
-    ),
-    _ThumbnailData(
-      marks: ['06', '04', '9M', '08'],
-      waterlineIndex: 2,
-    ),
-  ];
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -54,8 +47,46 @@ class _DetectedReadingPageState extends State<DetectedReadingPage> {
     super.dispose();
   }
 
+  Future<void> _confirmReading() async {
+    final parsed = double.tryParse(_readingController.text.trim());
+    if (parsed == null || parsed < 0.5 || parsed > 25.0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid draft reading (0.50 – 25.00 m).'),
+          backgroundColor: Color(0xFFDC2626),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    final suggested = double.tryParse(widget.initialReading);
+    final isEdited =
+        suggested == null || (parsed - suggested).abs() > 0.001;
+
+    await ref.read(activeSurveyProvider.notifier).saveStationReading(
+          stationCode: widget.stationCode,
+          stationName: widget.stationName,
+          reading: parsed,
+          confidence: widget.confidence,
+          imagePath: widget.imagePath,
+          imageSha256: widget.imageSha256,
+          rawOcrText: widget.rawOcrText,
+          suggestedReading: suggested,
+          isManualOverride: isEdited,
+        );
+
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    Navigator.of(context).pop(true);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final hasReading = _readingController.text.trim().isNotEmpty;
+    final hasPhoto =
+        widget.imagePath != null && File(widget.imagePath!).existsSync();
+
     return Scaffold(
       backgroundColor: AppColors.primaryNavy,
       appBar: AppBar(
@@ -63,16 +94,16 @@ class _DetectedReadingPageState extends State<DetectedReadingPage> {
         foregroundColor: Colors.white,
         toolbarHeight: 56,
         centerTitle: true,
-        title: const Text(
-          'Detected Reading',
-          style: TextStyle(
+        title: Text(
+          'Detected • ${widget.stationCode}',
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
         ),
         leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => Navigator.of(context).pop(false),
           icon: const Icon(Icons.arrow_back_rounded, size: 24),
           tooltip: 'Back',
         ),
@@ -86,362 +117,232 @@ class _DetectedReadingPageState extends State<DetectedReadingPage> {
             color: AppColors.background,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 20,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.stationName,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight - 40,
+                const SizedBox(height: 12),
+
+                if (hasPhoto)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.file(
+                      File(widget.imagePath!),
+                      width: double.infinity,
+                      height: 180,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                else
+                  Container(
+                    width: double.infinity,
+                    height: 120,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE2E8F0),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Text(
+                      'No photo attached',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ),
+
+                if (widget.rawOcrText != null &&
+                    widget.rawOcrText!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Text(
+                      'OCR Extracted Text: ${widget.rawOcrText!.replaceAll('\n', ' | ')}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: hasReading
+                        ? const Color(0xFFF0FAF4)
+                        : const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: hasReading
+                          ? const Color(0xFFBBE8D0)
+                          : const Color(0xFFFCD34D),
+                      width: 1.2,
+                    ),
                   ),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Text(
+                        hasReading
+                            ? 'Detected Draft Reading'
+                            : 'No Numeric Draft Mark Detected — Enter Manually',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: hasReading
+                              ? const Color(0xFF0F5A38)
+                              : const Color(0xFF92400E),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
                         children: [
-
-                          SizedBox(
-                            height: 72,
-                            child: Row(
-                              children: List.generate(
-                                _sampleThumbnails.length,
-                                (index) => Expanded(
-                                  child: Padding(
-                                    padding: EdgeInsets.only(
-                                      right: index == _sampleThumbnails.length - 1
-                                          ? 0
-                                          : 8,
-                                    ),
-                                    child: _DraftMarkThumbnail(
-                                      data: _sampleThumbnails[index],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 20,
-                              horizontal: 16,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF0FAF4),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: const Color(0xFFBBE8D0),
-                                width: 1.2,
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                const Text(
-                                  'Final Reading (Suggested)',
-                                  style: TextStyle(
-                                    color: Color(0xFF0F5A38),
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.baseline,
-                                  textBaseline: TextBaseline.alphabetic,
-                                  children: [
-                                    Text(
-                                      _readingController.text.isNotEmpty
-                                          ? _readingController.text
-                                          : widget.initialReading,
-                                      style: const TextStyle(
-                                        color: Color(0xFF08A65A),
-                                        fontSize: 34,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: -0.5,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    const Text(
-                                      'm',
-                                      style: TextStyle(
-                                        color: Color(0xFF08A65A),
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                RichText(
-                                  text: TextSpan(
-                                    text: 'Confidence: ',
-                                    style: const TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                    children: [
-                                      TextSpan(
-                                        text: '${widget.confidence}%',
-                                        style: const TextStyle(
-                                          color: Color(0xFF1677C8),
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-
-                          const Text(
-                            'Edit Reading (If needed)',
+                          Text(
+                            hasReading ? _readingController.text.trim() : '--',
                             style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                              color: hasReading
+                                  ? const Color(0xFF08A65A)
+                                  : const Color(0xFFB45309),
+                              fontSize: 34,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Container(
-                            height: 52,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: TextField(
-                                    controller: _readingController,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                    style: const TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                    decoration: const InputDecoration(
-                                      border: InputBorder.none,
-                                      enabledBorder: InputBorder.none,
-                                      focusedBorder: InputBorder.none,
-                                      disabledBorder: InputBorder.none,
-                                      errorBorder: InputBorder.none,
-                                      filled: false,
-                                      fillColor: Colors.transparent,
-                                      isDense: true,
-                                      contentPadding: EdgeInsets.zero,
-                                    ),
-                                    onChanged: (_) {
-                                      setState(() {});
-                                    },
-                                  ),
-                                ),
-                                const Text(
-                                  'meters',
-                                  style: TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(width: 6),
+                          Text(
+                            'm',
+                            style: TextStyle(
+                              color: hasReading
+                                  ? const Color(0xFF08A65A)
+                                  : const Color(0xFFB45309),
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
                       ),
-
-                      Padding(
-                        padding: const EdgeInsets.only(top: 32, bottom: 8),
-                        child: Row(
-                          children: [
-
-                            Expanded(
-                              child: SizedBox(
-                                height: 52,
-                                child: OutlinedButton(
-                                  onPressed: () => Navigator.of(context).pop(),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppColors.oceanBlue,
-                                    backgroundColor: AppColors.surface,
-                                    side: const BorderSide(
-                                      color: Color(0xFF68AEE8),
-                                      width: 1.5,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Retake',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-
-                            Expanded(
-                              child: SizedBox(
-                                height: 52,
-                                child: FilledButton(
-                                  onPressed: () {
-                                    context.pushNamed(
-                                      RouteNames.draftReadingsSummary,
-                                    );
-                                  },
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor:
-                                        AppColors.referenceActionBlue,
-                                    foregroundColor: Colors.white,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    elevation: 2,
-                                  ),
-                                  child: const Text(
-                                    'Confirm',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                      const SizedBox(height: 6),
+                      Text(
+                        'OCR Confidence: ${widget.confidence}%',
+                        style: const TextStyle(
+                          color: Color(0xFF1677C8),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
                   ),
                 ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
+                const SizedBox(height: 20),
 
-class _ThumbnailData {
-  const _ThumbnailData({
-    required this.marks,
-    required this.waterlineIndex,
-  });
-
-  final List<String> marks;
-  final int waterlineIndex;
-}
-
-class _DraftMarkThumbnail extends StatelessWidget {
-  const _DraftMarkThumbnail({required this.data});
-
-  final _ThumbnailData data;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF1E2D40), width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x140B2D4F),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(11),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-
-            Column(
-              children: [
-
-                Expanded(
-                  flex: 3,
-                  child: Container(color: const Color(0xFF1B2A38)),
+                const Text(
+                  'Confirm or Edit Reading',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-
-                Expanded(
-                  flex: 4,
-                  child: Container(color: const Color(0xFF751E1E)),
+                const SizedBox(height: 8),
+                Container(
+                  height: 52,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _readingController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            hintText: 'e.g. 9.40',
+                            isDense: true,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      const Text(
+                        'meters',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: 24),
 
-                Expanded(
-                  flex: 3,
-                  child: Container(color: const Color(0xFF0F4359)),
+                SizedBox(
+                  height: 52,
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _isSaving ? null : _confirmReading,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.referenceActionBlue,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: _isSaving
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            'Confirm & Save Reading',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                  ),
                 ),
               ],
             ),
-
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: data.marks
-                      .map(
-                        (mark) => Text(
-                          mark,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            height: 1.0,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-            ),
-
-            Positioned(
-              right: 4,
-              bottom: 4,
-              child: Container(
-                width: 14,
-                height: 14,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF08A65A),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 10,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
-

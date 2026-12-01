@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../draft_survey/presentation/providers/active_survey_provider.dart';
 import '../../domain/entities/ship.dart';
 
 class ShipParticularsPage extends StatelessWidget {
@@ -48,7 +50,7 @@ class ShipParticularsPage extends StatelessWidget {
                   children: [
                     _ParticularsCard(ship: ship),
                     const SizedBox(height: 28),
-                    const _ParticularsActions(),
+                    _ParticularsActions(ship: ship),
                   ],
                 ),
               ),
@@ -60,11 +62,13 @@ class ShipParticularsPage extends StatelessWidget {
   }
 }
 
-class _ParticularsActions extends StatelessWidget {
-  const _ParticularsActions();
+class _ParticularsActions extends ConsumerWidget {
+  const _ParticularsActions({required this.ship});
+
+  final Ship ship;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
         _OutlineActionButton(
@@ -83,7 +87,10 @@ class _ParticularsActions extends StatelessWidget {
           height: 52,
           width: double.infinity,
           child: FilledButton(
-            onPressed: () => context.pushNamed(RouteNames.newSurvey),
+            onPressed: () {
+              ref.read(activeSurveyProvider.notifier).selectShip(ship);
+              context.pushNamed(RouteNames.newSurvey);
+            },
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.referenceActionBlue,
               foregroundColor: Colors.white,

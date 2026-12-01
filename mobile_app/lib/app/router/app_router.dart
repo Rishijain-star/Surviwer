@@ -63,9 +63,13 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final extra = state.extra as Map<String, dynamic>?;
         return DetectedReadingPage(
-          initialReading: extra?['reading'] as String? ?? '9.40',
-          confidence: extra?['confidence'] as int? ?? 96,
+          stationCode: extra?['stationCode'] as String? ?? 'FP',
           stationName: extra?['station'] as String? ?? 'Forward - Port (FP)',
+          initialReading: extra?['reading'] as String? ?? '',
+          confidence: extra?['confidence'] as int? ?? 0,
+          imagePath: extra?['imagePath'] as String?,
+          imageSha256: extra?['imageSha256'] as String?,
+          rawOcrText: extra?['rawOcrText'] as String?,
         );
       },
     ),

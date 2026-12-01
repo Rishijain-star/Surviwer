@@ -1,14 +1,114 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../providers/active_survey_provider.dart';
 
-class NewSurveyPage extends StatelessWidget {
+class NewSurveyPage extends ConsumerStatefulWidget {
   const NewSurveyPage({super.key});
 
   @override
+  ConsumerState<NewSurveyPage> createState() => _NewSurveyPageState();
+}
+
+class _NewSurveyPageState extends ConsumerState<NewSurveyPage> {
+  late DateTime _surveyDate;
+  late String _port;
+  late String _surveyType;
+  late final TextEditingController _densityController;
+  late final TextEditingController _blController;
+  late final TextEditingController _shoreController;
+  late final TextEditingController _remarksController;
+
+  static const _ports = [
+    'Mumbai Port',
+    'Kandla Port',
+    'JNPT Port',
+    'Chennai Port',
+    'Singapore Port',
+    'Dubai Port',
+  ];
+
+  static const _surveyTypes = [
+    'Draft Survey',
+    'Pre-Loading',
+    'Post-Discharge',
+    'Interim Check',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final state = ref.read(activeSurveyProvider);
+    _surveyDate = state.surveyDate;
+    _port = _ports.contains(state.port) ? state.port : _ports.first;
+    _surveyType = _surveyTypes.contains(state.surveyType)
+        ? state.surveyType
+        : _surveyTypes.first;
+    _densityController = TextEditingController(
+      text: state.density.toStringAsFixed(3),
+    );
+    _blController = TextEditingController(
+      text: state.blCargoMt != null ? state.blCargoMt!.toStringAsFixed(0) : '',
+    );
+    _shoreController = TextEditingController(
+      text: state.shoreScaleCargoMt != null
+          ? state.shoreScaleCargoMt!.toStringAsFixed(0)
+          : '',
+    );
+    _remarksController = TextEditingController(text: state.remarks);
+  }
+
+  @override
+  void dispose() {
+    _densityController.dispose();
+    _blController.dispose();
+    _shoreController.dispose();
+    _remarksController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _surveyDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2035),
+    );
+    if (picked != null) {
+      setState(() => _surveyDate = picked);
+    }
+  }
+
+  void _startCapture() {
+    final density =
+        double.tryParse(_densityController.text.trim()) ?? 1.025;
+    final blText = _blController.text.replaceAll(',', '').trim();
+    final shoreText = _shoreController.text.replaceAll(',', '').trim();
+    final blVal = blText.isEmpty ? null : double.tryParse(blText);
+    final shoreVal = shoreText.isEmpty ? null : double.tryParse(shoreText);
+
+    ref.read(activeSurveyProvider.notifier).updateDetails(
+          surveyDate: _surveyDate,
+          port: _port,
+          surveyType: _surveyType,
+          density: density.clamp(0.990, 1.040),
+          blCargoMt: blVal,
+          clearBlCargo: blVal == null,
+          shoreScaleCargoMt: shoreVal,
+          clearShoreCargo: shoreVal == null,
+          remarks: _remarksController.text.trim(),
+        );
+    context.pushNamed(RouteNames.captureDrafts);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ship = ref.watch(activeSurveyProvider).ship;
+
     return Scaffold(
       backgroundColor: AppColors.primaryNavy,
       appBar: AppBar(
@@ -32,95 +132,185 @@ class NewSurveyPage extends StatelessWidget {
       ),
       body: SafeArea(
         top: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isCompact = constraints.maxWidth < 360;
-            final horizontalPadding = isCompact ? 16.0 : 20.0;
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Survey Details • ${ship.name}',
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 18),
 
-            return Container(
-              width: double.infinity,
-              height: double.infinity,
-              decoration: const BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  horizontalPadding,
-                  22,
-                  horizontalPadding,
-                  24,
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight - 46,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Survey Details',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                const _FieldLabel(label: 'Survey Date', required: true),
+                const SizedBox(height: 8),
+                InkWell(
+                  onTap: _pickDate,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    height: 52,
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            DateFormat('dd MMM yyyy').format(_surveyDate),
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 18),
-                      const _FieldLabel(label: 'Survey Date', required: true),
-                      const SizedBox(height: 8),
-                      const _SurveyField(
-                        value: '14 Nov 2026',
-                        icon: Icons.calendar_today_outlined,
-                      ),
-                      const SizedBox(height: 16),
-                      const _FieldLabel(
-                        label: 'Location / Port',
-                        required: true,
-                      ),
-                      const SizedBox(height: 8),
-                      const _SurveyField(
-                        value: 'Mumbai',
-                        icon: Icons.keyboard_arrow_down_rounded,
-                      ),
-                      const SizedBox(height: 16),
-                      const _FieldLabel(label: 'Survey Type', required: true),
-                      const SizedBox(height: 8),
-                      const _SurveyField(
-                        value: 'Draft Survey',
-                        icon: Icons.keyboard_arrow_down_rounded,
-                      ),
-                      const SizedBox(height: 16),
-                      const _FieldLabel(
-                        label: 'Cargo Uplift as per B/L (Optional)',
-                      ),
-                      const SizedBox(height: 8),
-                      const _SurveyField(
-                        value: '65,000 MT',
-                        icon: Icons.receipt_long_outlined,
-                      ),
-                      const SizedBox(height: 16),
-                      const _FieldLabel(
-                        label: 'Cargo Figure as per Shore Scale (Optional)',
-                      ),
-                      const SizedBox(height: 8),
-                      const _SurveyField(
-                        value: '65,190 MT',
-                        icon: Icons.scale_outlined,
-                      ),
-                      const SizedBox(height: 16),
-                      const _FieldLabel(label: 'Remarks (Optional)'),
-                      const SizedBox(height: 8),
-                      const _RemarksField(),
-                      SizedBox(height: isCompact ? 36 : 48),
-                      const _StartCaptureButton(),
-                      const SizedBox(height: 8),
-                    ],
+                        const Icon(
+                          Icons.calendar_today_outlined,
+                          color: AppColors.primaryNavy,
+                          size: 20,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+                const SizedBox(height: 16),
+
+                const _FieldLabel(label: 'Location / Port', required: true),
+                const SizedBox(height: 8),
+                _DropdownBox(
+                  value: _port,
+                  items: _ports,
+                  onChanged: (v) {
+                    if (v != null) setState(() => _port = v);
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                const _FieldLabel(label: 'Survey Type', required: true),
+                const SizedBox(height: 8),
+                _DropdownBox(
+                  value: _surveyType,
+                  items: _surveyTypes,
+                  onChanged: (v) {
+                    if (v != null) setState(() => _surveyType = v);
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                const _FieldLabel(
+                  label: 'Dock Water Density (t/m³)',
+                  required: true,
+                ),
+                const SizedBox(height: 8),
+                _InputBox(
+                  controller: _densityController,
+                  hint: '1.025',
+                  suffix: 't/m³',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                const _FieldLabel(
+                  label: 'Cargo Uplift as per B/L (Optional)',
+                ),
+                const SizedBox(height: 8),
+                _InputBox(
+                  controller: _blController,
+                  hint: 'e.g. 65000',
+                  suffix: 'MT',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                const _FieldLabel(
+                  label: 'Cargo Figure as per Shore Scale (Optional)',
+                ),
+                const SizedBox(height: 8),
+                _InputBox(
+                  controller: _shoreController,
+                  hint: 'e.g. 65190',
+                  suffix: 'MT',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                const _FieldLabel(label: 'Remarks (Optional)'),
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: TextField(
+                    controller: _remarksController,
+                    maxLines: 3,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                    ),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      hintText: 'Enter survey remarks...',
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 28),
+
+                SizedBox(
+                  height: 52,
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _startCapture,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.referenceActionBlue,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 2,
+                    ),
+                    child: const Text(
+                      'Start Capture',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -156,11 +346,63 @@ class _FieldLabel extends StatelessWidget {
   }
 }
 
-class _SurveyField extends StatelessWidget {
-  const _SurveyField({required this.value, required this.icon});
+class _DropdownBox extends StatelessWidget {
+  const _DropdownBox({
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
 
   final String value;
-  final IconData icon;
+  final List<String> items;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 52,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: value,
+          isExpanded: true,
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: AppColors.primaryNavy,
+          ),
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
+          items: items
+              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+              .toList(),
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+}
+
+class _InputBox extends StatelessWidget {
+  const _InputBox({
+    required this.controller,
+    required this.hint,
+    required this.suffix,
+    required this.keyboardType,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final String suffix;
+  final TextInputType keyboardType;
 
   @override
   Widget build(BuildContext context) {
@@ -176,74 +418,30 @@ class _SurveyField extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              value,
+            child: TextField(
+              controller: controller,
+              keyboardType: keyboardType,
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                hintText: hint,
+                isDense: true,
+              ),
             ),
           ),
-          Icon(icon, color: AppColors.primaryNavy, size: 22),
+          Text(
+            suffix,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
-      ),
-    );
-  }
-}
-
-class _RemarksField extends StatelessWidget {
-  const _RemarksField();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 104,
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: const Text(
-        'Pre-loading survey',
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-        ),
-      ),
-    );
-  }
-}
-
-class _StartCaptureButton extends StatelessWidget {
-  const _StartCaptureButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 52,
-      width: double.infinity,
-      child: FilledButton(
-        onPressed: () => context.pushNamed(RouteNames.captureDrafts),
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.referenceActionBlue,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          elevation: 2,
-        ),
-        child: const Text(
-          'Start Capture',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.3,
-          ),
-        ),
       ),
     );
   }
