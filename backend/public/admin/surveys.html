@@ -99,9 +99,9 @@
         </div>
 
         <div class="filter-pills-row">
-          <button class="filter-pill active" onclick="setFilter('all', this)">All (145)</button>
-          <button class="filter-pill" onclick="setFilter('verified', this)">Verified (138)</button>
-          <button class="filter-pill" onclick="setFilter('flagged', this)">Flagged (7)</button>
+          <button class="filter-pill active" onclick="setFilter('all', this)">All</button>
+          <button class="filter-pill" onclick="setFilter('verified', this)">Verified</button>
+          <button class="filter-pill" onclick="setFilter('flagged', this)">Flagged</button>
         </div>
       </div>
 
@@ -110,49 +110,15 @@
         <section class="surveys-list-card">
           <div class="list-header">Synced Field Surveys</div>
           <div id="surveysList">
-            <div class="survey-item active" onclick="selectSurvey('SUR-2026-0114-001', 'MV Ocean Star', 'Mumbai Port', '14 Nov 2026', '9.40', '9.42', '9.47', '9.50', '9.55', '9.58', '9.49 m', '0.15 m (Aft)', '72,380 MT', '65,280 MT', 65000, 65280, 65190, true, this)">
-              <div class="item-top">
-                <span class="item-id">SUR-2026-0114-001</span>
-                <span class="badge badge-verified">Verified</span>
-              </div>
-              <div class="item-vessel">MV Ocean Star</div>
-              <div class="item-meta">14 Nov 2026 • Mumbai Port • Diff: +0.43%</div>
-            </div>
-
-            <div class="survey-item" onclick="selectSurvey('SUR-2026-0114-002', 'MV Sea Horizon', 'Singapore Port', '14 Nov 2026', '8.60', '8.62', '8.65', '8.68', '8.70', '8.74', '8.65 m', '0.12 m (Aft)', '58,920 MT', '51,400 MT', 51800, 51400, 51520, false, this)">
-              <div class="item-top">
-                <span class="item-id">SUR-2026-0114-002</span>
-                <span class="badge badge-danger">&gt; 0.5% Alert</span>
-              </div>
-              <div class="item-vessel">MV Sea Horizon</div>
-              <div class="item-meta">14 Nov 2026 • Singapore Port • <span class="value-difference">Diff: -0.77%</span></div>
-            </div>
-
-            <div class="survey-item" onclick="selectSurvey('SUR-2026-0113-007', 'MV Atlantic Voyager', 'Dubai Port', '13 Nov 2026', '10.10', '10.12', '10.15', '10.17', '10.20', '10.22', '10.15 m', '0.10 m (Aft)', '76,200 MT', '68,100 MT', 68000, 68100, 68050, true, this)">
-              <div class="item-top">
-                <span class="item-id">SUR-2026-0113-007</span>
-                <span class="badge badge-verified">Verified</span>
-              </div>
-              <div class="item-vessel">MV Atlantic Voyager</div>
-              <div class="item-meta">13 Nov 2026 • Dubai Port • Diff: +0.15%</div>
-            </div>
-
-            <div class="survey-item" onclick="selectSurvey('SUR-2026-0112-004', 'MV Pacific Titan', 'Rotterdam', '12 Nov 2026', '11.15', '11.18', '11.20', '11.23', '11.25', '11.28', '11.20 m', '0.10 m (Aft)', '84,150 MT', '76,500 MT', 77050, 76500, 76620, true, this)">
-              <div class="item-top">
-                <span class="item-id">SUR-2026-0112-004</span>
-                <span class="badge badge-danger">&gt; 0.5% Alert</span>
-              </div>
-              <div class="item-vessel">MV Pacific Titan</div>
-              <div class="item-meta">12 Nov 2026 • Rotterdam • <span class="value-difference">Diff: -0.71%</span></div>
-            </div>
+            <div style="padding:20px;text-align:center;color:#64748B;font-size:13px;">Loading synced surveys...</div>
           </div>
         </section>
 
         <section class="inspector-card">
           <div class="inspector-header">
             <div>
-              <h2 class="vessel-title" id="inspVessel">MV Ocean Star</h2>
-              <div class="vessel-sub" id="inspSub">SUR-2026-0114-001 • 14 Nov 2026 • Mumbai Port</div>
+              <h2 class="vessel-title" id="inspVessel">—</h2>
+              <div class="vessel-sub" id="inspSub">Select a survey from the list</div>
             </div>
             <div class="inspector-actions">
               <button class="btn-approve" id="approveAuditButton" type="button">
@@ -172,8 +138,8 @@
           <div class="ship-draft-view" aria-label="Bird's-eye view of the vessel with draft readings">
             <div class="ship-draft-point ship-draft-forward-port">
               <span class="mark-station">Forward Port (FP)</span>
-              <strong class="mark-value" id="markFP">9.40 m</strong>
-                <span class="mark-status" id="markFPStatus">Survey Verified</span>
+              <strong class="mark-value" id="markFP">—</strong>
+                <span class="mark-status" id="markFPStatus">—</span>
             </div>
             <div class="ship-plan">
               <span class="ship-direction">Bow / Forward</span>
@@ -191,28 +157,28 @@
             </div>
             <div class="ship-draft-point ship-draft-forward-starboard">
               <span class="mark-station">Forward Starboard (FS)</span>
-              <strong class="mark-value" id="markFS">9.42 m</strong>
-                <span class="mark-status" id="markFSStatus">Survey Verified</span>
+              <strong class="mark-value" id="markFS">—</strong>
+                <span class="mark-status" id="markFSStatus">—</span>
             </div>
             <div class="ship-draft-point ship-draft-mid-port">
               <span class="mark-station">Midship Port (MP)</span>
-              <strong class="mark-value" id="markMP">9.47 m</strong>
-                <span class="mark-status" id="markMPStatus">Survey Verified</span>
+              <strong class="mark-value" id="markMP">—</strong>
+                <span class="mark-status" id="markMPStatus">—</span>
             </div>
             <div class="ship-draft-point ship-draft-mid-starboard">
               <span class="mark-station">Midship Starboard (MS)</span>
-              <strong class="mark-value" id="markMS">9.50 m</strong>
-                <span class="mark-status" id="markMSStatus">Survey Verified</span>
+              <strong class="mark-value" id="markMS">—</strong>
+                <span class="mark-status" id="markMSStatus">—</span>
             </div>
             <div class="ship-draft-point ship-draft-aft-port">
               <span class="mark-station">Aft Port (AP)</span>
-              <strong class="mark-value" id="markAP">9.55 m</strong>
-                <span class="mark-status" id="markAPStatus">Survey Verified</span>
+              <strong class="mark-value" id="markAP">—</strong>
+                <span class="mark-status" id="markAPStatus">—</span>
             </div>
             <div class="ship-draft-point ship-draft-aft-starboard">
               <span class="mark-station">Aft Starboard (AS)</span>
-              <strong class="mark-value" id="markAS">9.58 m</strong>
-                <span class="mark-status" id="markASStatus">Survey Verified</span>
+              <strong class="mark-value" id="markAS">—</strong>
+                <span class="mark-status" id="markASStatus">—</span>
             </div>
           </div>
 
@@ -220,19 +186,19 @@
           <div class="hydro-summary-grid">
             <div class="hydro-tile">
               <div class="hydro-label">Mean Draft</div>
-              <div class="hydro-value" id="hydroMean">9.49 m</div>
+              <div class="hydro-value" id="hydroMean">—</div>
             </div>
             <div class="hydro-tile">
               <div class="hydro-label">Trim (A/F)</div>
-              <div class="hydro-value" id="hydroTrim">0.15 m (Aft)</div>
+              <div class="hydro-value" id="hydroTrim">—</div>
             </div>
             <div class="hydro-tile">
               <div class="hydro-label">Displacement</div>
-              <div class="hydro-value" id="hydroDisp">72,380 MT</div>
+              <div class="hydro-value" id="hydroDisp">—</div>
             </div>
             <div class="hydro-tile">
               <div class="hydro-label">Calculated DWT</div>
-              <div class="hydro-value" id="hydroDwt">65,280 MT</div>
+              <div class="hydro-value" id="hydroDwt">—</div>
             </div>
           </div>
 
@@ -240,26 +206,26 @@
           <div class="hydro-summary-grid">
             <div class="hydro-tile">
               <div class="hydro-label">Cargo Uplift (B/L)</div>
-              <div class="hydro-value" id="finBL">65,000 MT</div>
+              <div class="hydro-value" id="finBL">—</div>
             </div>
             <div class="hydro-tile">
               <div class="hydro-label">Ship Scale (Draft Survey)</div>
-              <div class="hydro-value" id="finDraft">65,280 MT</div>
+              <div class="hydro-value" id="finDraft">—</div>
             </div>
             <div class="hydro-tile hydro-tile-ok" id="finDiscTile">
               <div class="hydro-label">Discrepancy (Shore vs Ship Scale)</div>
-              <div class="hydro-value" id="finDisc">-90 MT (-0.14%)</div>
-              <span class="disc-badge-green" id="finDiscBadge">Within 0.5% Limit</span>
+              <div class="hydro-value" id="finDisc">—</div>
+              <span class="disc-badge-green" id="finDiscBadge">—</span>
             </div>
             <div class="hydro-tile">
               <div class="hydro-label">Cargo (Shore Scale)</div>
-              <div class="hydro-value" id="finShore">65,190 MT</div>
+              <div class="hydro-value" id="finShore">—</div>
             </div>
           </div>
 
           <div class="signed-banner">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="#166534"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-            <span id="signedText">Surveyor Authenticated & Field Verified &bull; SUR-2026-0114-001</span>
+            <span id="signedText">No survey selected</span>
           </div>
         </section>
 
