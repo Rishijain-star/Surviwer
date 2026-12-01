@@ -26,7 +26,7 @@
   function discrepancy(record) {
     const draft = Number(result(record, 'cargo_mt'));
     const shore = Number(record.shore_scale_cargo_mt);
-    if (!Number.isFinite(draft) || !Number.isFinite(shore) || draft === 0) return null;
+    if (!Number.isFinite(draft) || !Number.isFinite(shore) || draft <= 0 || shore <= 0) return null;
     return { mt: shore - draft, pct: ((shore - draft) / draft) * 100 };
   }
 
@@ -57,14 +57,16 @@
       const status = record.status === 'approved' ? 'Approved' : (record.status || 'Draft');
       const statusClass = flagged ? 'badge-danger' : 'badge-verified';
       const diffText = diff ? number(diff.mt, 0) + ' MT (' + (diff.pct > 0 ? '+' : '') + number(diff.pct, 2) + '%)' : '—';
+      const blText = Number(record.bl_cargo_mt) > 0 ? number(record.bl_cargo_mt, 3) + ' MT' : 'Not Entered';
+      const shoreText = Number(record.shore_scale_cargo_mt) > 0 ? number(record.shore_scale_cargo_mt, 3) + ' MT' : 'Not Entered';
       return '<tr data-status="' + (flagged ? 'flagged' : 'verified') + '" align="center">'
         + '<td><span class="survey-id-tag">' + escapeHtml(record.id) + '</span></td>'
         + '<td><span class="vessel-name">' + escapeHtml(record.vessel && record.vessel.name) + '</span><span class="vessel-imo">IMO: ' + escapeHtml(record.vessel && record.vessel.imo_number) + '</span></td>'
         + '<td>' + escapeHtml(record.creator && record.creator.name) + '</td>'
         + '<td><div class="draft-val">' + number(calculation, 3) + ' m</div><div class="disp-sub">' + number(displacement, 3) + ' MT</div></td>'
-        + '<td><div class="draft-val">B/L: ' + number(record.bl_cargo_mt, 3) + ' MT</div><div class="disp-sub">Survey: ' + number(cargo, 3) + ' MT</div></td>'
+        + '<td><div class="draft-val">B/L: ' + escapeHtml(blText) + '</div><div class="disp-sub">Survey: ' + number(cargo, 3) + ' MT</div></td>'
         + '<td><span class="badge ' + statusClass + '">' + escapeHtml(status) + '</span></td>'
-        + '<td><div class="draft-val">' + escapeHtml(diffText) + '</div><div class="disp-sub">Shore: ' + number(record.shore_scale_cargo_mt, 3) + ' MT</div></td>'
+        + '<td><div class="draft-val">' + escapeHtml(diffText) + '</div><div class="disp-sub">Shore: ' + escapeHtml(shoreText) + '</div></td>'
         + '<td><span class="badge ' + statusClass + '">' + escapeHtml(status) + '</span></td>'
         + '<td class="text-right"><a href="surveys.html?survey=' + encodeURIComponent(record.id) + '" class="action-btn">Audit</a></td>'
         + '</tr>';

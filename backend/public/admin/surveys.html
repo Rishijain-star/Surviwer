@@ -257,26 +257,36 @@
       document.getElementById('hydroDisp').innerText = disp;
       document.getElementById('hydroDwt').innerText = dwt;
 
-      const diffMt = shoreMt - draftMt;
-      const diffPct = draftMt > 0 ? (diffMt / draftMt) * 100 : 0;
-      const sign = diffMt > 0 ? '+' : '';
-      const isOverLimit = Math.abs(diffPct) > 0.5;
+      const hasBl = blMt > 0;
+      const hasShore = shoreMt > 0;
 
-      document.getElementById('finBL').innerText = blMt.toLocaleString() + ' MT';
+      document.getElementById('finBL').innerText = hasBl ? blMt.toLocaleString() + ' MT' : 'Not Entered';
       document.getElementById('finDraft').innerText = draftMt.toLocaleString() + ' MT';
-      document.getElementById('finShore').innerText = shoreMt.toLocaleString() + ' MT';
-      document.getElementById('finDisc').innerText = sign + diffMt.toLocaleString() + ' MT (' + sign + diffPct.toFixed(2) + '%)';
+      document.getElementById('finShore').innerText = hasShore ? shoreMt.toLocaleString() + ' MT' : 'Not Entered';
 
       const discTile = document.getElementById('finDiscTile');
       const discBadge = document.getElementById('finDiscBadge');
-      if (isOverLimit) {
-        discTile.className = 'hydro-tile hydro-tile-danger';
-        discBadge.className = 'disc-badge-red';
-        discBadge.innerText = '> 0.5% Discrepancy';
-      } else {
-        discTile.className = 'hydro-tile hydro-tile-ok';
+      if (!hasShore) {
+        document.getElementById('finDisc').innerText = '—';
+        discTile.className = 'hydro-tile';
         discBadge.className = 'disc-badge-green';
-        discBadge.innerText = 'Within 0.5% Limit';
+        discBadge.innerText = 'Awaiting Shore Scale';
+      } else {
+        const diffMt = shoreMt - draftMt;
+        const diffPct = draftMt > 0 ? (diffMt / draftMt) * 100 : 0;
+        const sign = diffMt > 0 ? '+' : '';
+        const isOverLimit = Math.abs(diffPct) > 0.5;
+        document.getElementById('finDisc').innerText = sign + diffMt.toLocaleString() + ' MT (' + sign + diffPct.toFixed(2) + '%)';
+
+        if (isOverLimit) {
+          discTile.className = 'hydro-tile hydro-tile-danger';
+          discBadge.className = 'disc-badge-red';
+          discBadge.innerText = '> 0.5% Discrepancy';
+        } else {
+          discTile.className = 'hydro-tile hydro-tile-ok';
+          discBadge.className = 'disc-badge-green';
+          discBadge.innerText = 'Within 0.5% Limit';
+        }
       }
 
       document.getElementById('signedText').innerText = 'Surveyor Authenticated & Field Verified • ' + id;
