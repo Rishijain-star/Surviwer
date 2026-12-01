@@ -83,6 +83,39 @@ class SurveyController extends Controller
         ]);
     }
 
+    public function update(Request $request, SurveyRecord $survey): JsonResponse
+    {
+        $this->ensureCanAccess($request, $survey);
+        if ($survey->status === 'approved' && ! $request->user()->isAdmin()) {
+            throw new HttpException(409, 'An approved survey cannot be edited by a surveyor.');
+        }
+
+        $data = $request->validate([
+            'port' => ['sometimes', 'nullable', 'string', 'max:190'],
+            'survey_type' => ['sometimes', 'nullable', 'string', 'max:80'],
+            'bl_cargo_mt' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'shore_scale_cargo_mt' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'remarks' => ['sometimes', 'nullable', 'string'],
+            'status' => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
+        ]);
+
+        $survey->update($data);
+
+        return response()->json(['survey' => $survey->fresh(['vessel', 'creator', 'readings'])]);
+    }
+
+    public function destroy(Request $request, SurveyRecord $survey): JsonResponse
+    {
+        $this->ensureCanAccess($request, $survey);
+        if (! $request->user()->isAdmin() && $survey->status !== 'draft') {
+            throw new HttpException(403, 'Only administrators can delete submitted or approved surveys.');
+        }
+
+        $survey->delete();
+
+        return response()->json(['deleted' => true]);
+    }
+
     public function submit(Request $request, SurveyRecord $survey): JsonResponse
     {
         $this->ensureCanAccess($request, $survey);
@@ -116,12 +149,25 @@ class SurveyController extends Controller
             isset($data['density']) ? (float) $data['density'] : null,
             array_map('floatval', $data['deductables'] ?? []),
         );
-        $survey->update([
-            'calculation_results' => $results,
-            'calculation_version' => $results['calculation_version'],
-        ]);
+        DB::transaction(function () use ($survey, $data, $results): void {
+            $survey->update([
+                'calculation_results' => $results,
+                'calculation_version' => $results['calculation_version'],
+            ]);
+            foreach ($data['readings'] as $station => $readingValue) {
+                DraftReading::updateOrCreate(
+                    ['id' => "{$survey->id}:{$station}"],
+                    [
+                        'survey_id' => $survey->id,
+                        'station' => $station,
+                        'reading_m' => $readingValue,
+                        'captured_at' => now(),
+                    ],
+                );
+            }
+        });
 
-        return response()->json(['survey' => $survey->fresh(), 'results' => $results]);
+        return response()->json(['survey' => $survey->fresh(['vessel', 'readings']), 'results' => $results]);
     }
 
     public function storeObservation(Request $request): JsonResponse

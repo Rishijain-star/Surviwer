@@ -179,50 +179,117 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Full Name & Title *</label>
+        <label class="form-label">Full Name &amp; Title *</label>
         <input type="text" class="form-input" id="nameInput" placeholder="e.g. Capt. Rajesh Sharma">
       </div>
 
       <div class="form-group">
-        <label class="form-label">Email / Phone *</label>
-        <input type="text" class="form-input" id="contactInput" placeholder="e.g. r.sharma@maritime-survey.com">
+        <label class="form-label">Username</label>
+        <input type="text" class="form-input" id="usernameInput" placeholder="e.g. rsharma">
       </div>
 
       <div class="form-group">
-        <label class="form-label">Base Port *</label>
-        <input type="text" class="form-input" id="portInput" placeholder="e.g. Mumbai Port, IN">
+        <label class="form-label">Email *</label>
+        <input type="email" class="form-input" id="contactInput" placeholder="e.g. r.sharma@maritime-survey.com">
       </div>
 
       <div class="form-group">
-        <label class="form-label">Assigned Vessel</label>
-        <select class="form-input" id="vesselInput">
-          <option>MV Ocean Star</option>
-          <option>Pacific Titan</option>
-          <option>Atlantic Voyager</option>
-          <option>Nordic Pioneer</option>
-        </select>
+        <label class="form-label" id="passwordLabel">Password *</label>
+        <input type="password" class="form-input" id="passwordInput" placeholder="Minimum 6 characters">
       </div>
 
-      <button class="btn-primary button-full-width" onclick="saveSurveyor()">
-        Save Surveyor Account
+      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label class="form-label">Role *</label>
+          <select class="form-input" id="roleInput">
+            <option value="surveyor">Surveyor</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Status *</label>
+          <select class="form-input" id="activeInput">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary button-full-width" id="saveSurveyorBtn" onclick="saveSurveyor()">
+        Save User Account
       </button>
     </div>
   </div>
 
   <script>
+    let usersCache = [];
+    let editingUserId = null;
+
+    function escapeHtml(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    async function loadUsers() {
+      const auth = window.VesselSurveyAuth;
+      if (!auth || !auth.token()) return;
+      try {
+        const res = await auth.request('/api/v1/admin/users');
+        usersCache = res.users || [];
+        renderUsers(usersCache);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderUsers(list) {
+      const body = document.getElementById('surveyorsBody');
+      if (!list.length) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748B;padding:24px;">No users found.</td></tr>';
+        return;
+      }
+      body.innerHTML = list.map(u => {
+        const active = u.is_active !== false;
+        return `<tr data-status="${active ? 'active' : 'inactive'}">
+          <td>
+            <span class="surveyor-name">${escapeHtml(u.name)}</span>
+            <span class="surveyor-id">${escapeHtml(u.username || ('USR-' + u.id))}</span>
+          </td>
+          <td>${escapeHtml(u.email)}</td>
+          <td><span class="badge">${escapeHtml((u.role || 'surveyor').toUpperCase())}</span></td>
+          <td><span class="badge ${active ? 'badge-active' : 'badge-inactive'}">${active ? 'Active' : 'Inactive'}</span></td>
+          <td class="text-right" style="display:flex;gap:8px;justify-content:flex-end;">
+            <button class="btn-action" onclick="editSurveyor(${u.id})">Edit</button>
+            <button class="btn-action" style="color:#DC2626;border-color:#FECACA;" onclick="deleteSurveyor(${u.id}, '${escapeHtml(u.name)}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
     function openAddSurveyor() {
-      document.getElementById('modalTitle').innerText = 'Add New Surveyor';
+      editingUserId = null;
+      document.getElementById('modalTitle').innerText = 'Add New User';
       document.getElementById('nameInput').value = '';
+      document.getElementById('usernameInput').value = '';
       document.getElementById('contactInput').value = '';
-      document.getElementById('portInput').value = '';
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('passwordLabel').innerText = 'Password *';
+      document.getElementById('roleInput').value = 'surveyor';
+      document.getElementById('activeInput').value = 'true';
       document.getElementById('surveyorModal').classList.add('active');
     }
 
-    function editSurveyor(name, id, port, vessel) {
-      document.getElementById('modalTitle').innerText = 'Edit Surveyor: ' + name;
-      document.getElementById('nameInput').value = name;
-      document.getElementById('contactInput').value = id;
-      document.getElementById('portInput').value = port;
+    function editSurveyor(id) {
+      const u = usersCache.find(x => x.id === id);
+      if (!u) return;
+      editingUserId = id;
+      document.getElementById('modalTitle').innerText = 'Edit User: ' + u.name;
+      document.getElementById('nameInput').value = u.name || '';
+      document.getElementById('usernameInput').value = u.username || '';
+      document.getElementById('contactInput').value = u.email || '';
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('passwordLabel').innerText = 'New Password (optional)';
+      document.getElementById('roleInput').value = u.role || 'surveyor';
+      document.getElementById('activeInput').value = u.is_active === false ? 'false' : 'true';
       document.getElementById('surveyorModal').classList.add('active');
     }
 
@@ -230,35 +297,75 @@
       document.getElementById('surveyorModal').classList.remove('active');
     }
 
-    function saveSurveyor() {
-      alert('Surveyor profile saved successfully!');
-      closeModal();
+    async function saveSurveyor() {
+      const name = document.getElementById('nameInput').value.trim();
+      const username = document.getElementById('usernameInput').value.trim();
+      const email = document.getElementById('contactInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const role = document.getElementById('roleInput').value;
+      const is_active = document.getElementById('activeInput').value === 'true';
+
+      if (!name || !email || (!editingUserId && password.length < 6)) {
+        alert('Name, Email, and Password (min 6 chars for new user) are required.');
+        return;
+      }
+
+      const payload = { name, username: username || null, email, role, is_active };
+      if (password) payload.password = password;
+
+      const btn = document.getElementById('saveSurveyorBtn');
+      btn.disabled = true;
+      try {
+        if (editingUserId) {
+          await window.VesselSurveyAuth.request('/api/v1/admin/users/' + editingUserId, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+          });
+        } else {
+          await window.VesselSurveyAuth.request('/api/v1/admin/users', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+        }
+        closeModal();
+        await loadUsers();
+      } catch (err) {
+        alert(err.message || 'Could not save user.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteSurveyor(id, name) {
+      if (!confirm('Delete user "' + name + '"?')) return;
+      try {
+        await window.VesselSurveyAuth.request('/api/v1/admin/users/' + id, {
+          method: 'DELETE',
+        });
+        await loadUsers();
+      } catch (err) {
+        alert(err.message || 'Could not delete user.');
+      }
     }
 
     function filterSurveyors() {
       const q = document.getElementById('surveyorSearch').value.toLowerCase();
       const rows = document.querySelectorAll('#surveyorsBody tr');
       rows.forEach(r => {
-        const text = r.innerText.toLowerCase();
-        r.style.display = text.includes(q) ? '' : 'none';
+        r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
       });
     }
 
     function setFilter(filter, btn) {
       document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
-
       const rows = document.querySelectorAll('#surveyorsBody tr');
       rows.forEach(row => {
-        if (filter === 'all') {
-          row.style.display = '';
-        } else if (row.getAttribute('data-status') === filter) {
-          row.style.display = '';
-        } else {
-          row.style.display = 'none';
-        }
+        row.style.display = (filter === 'all' || row.getAttribute('data-status') === filter) ? '' : 'none';
       });
     }
+
+    window.addEventListener('vessel-admin-ready', loadUsers);
   </script>
 </body>
 </html>

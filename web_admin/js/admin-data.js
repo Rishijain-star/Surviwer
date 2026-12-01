@@ -154,14 +154,56 @@
       renderDashboard(responses[0], records);
       renderSurveyList(records);
     } catch (_) {
-      // The auth guard owns session expiry. Keep the page usable for a
-      // transient data request failure and let the existing error styling show.
     }
   }
 
-  window.addEventListener('vessel-admin-ready', loadData);
+  async function editSelectedFinancials() {
+    if (!selectedRecord) return;
+    const blInput = window.prompt('Enter Cargo Uplift as per B/L (MT):', selectedRecord.bl_cargo_mt ?? '');
+    if (blInput === null) return;
+    const shoreInput = window.prompt('Enter Cargo Figure as per Shore Scale (MT):', selectedRecord.shore_scale_cargo_mt ?? '');
+    if (shoreInput === null) return;
+    try {
+      await window.VesselSurveyAuth.request('/api/v1/surveys/' + encodeURIComponent(selectedRecord.id), {
+        method: 'PUT',
+        body: JSON.stringify({
+          bl_cargo_mt: blInput.trim() === '' ? null : Number(blInput),
+          shore_scale_cargo_mt: shoreInput.trim() === '' ? null : Number(shoreInput),
+        }),
+      });
+      await loadData();
+    } catch (error) {
+      window.alert(error.message || 'Could not update survey figures.');
+    }
+  }
+
+  async function deleteSelectedSurvey() {
+    if (!selectedRecord) return;
+    if (!window.confirm('Delete survey ' + selectedRecord.id + '?')) return;
+    try {
+      await window.VesselSurveyAuth.request('/api/v1/surveys/' + encodeURIComponent(selectedRecord.id), {
+        method: 'DELETE',
+      });
+      selectedRecord = null;
+      await loadData();
+    } catch (error) {
+      window.alert(error.message || 'Could not delete survey.');
+    }
+  }
+
+  let pollTimer = null;
+  window.addEventListener('vessel-admin-ready', function () {
+    loadData();
+    if (!pollTimer) {
+      pollTimer = window.setInterval(loadData, 15000);
+    }
+  });
   document.addEventListener('DOMContentLoaded', function () {
     const button = document.getElementById('approveAuditButton');
     if (button) button.addEventListener('click', approveSelectedSurvey);
+    const editBtn = document.getElementById('editSurveyButton');
+    if (editBtn) editBtn.addEventListener('click', editSelectedFinancials);
+    const deleteBtn = document.getElementById('deleteSurveyButton');
+    if (deleteBtn) deleteBtn.addEventListener('click', deleteSelectedSurvey);
   });
 }());

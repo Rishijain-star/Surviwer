@@ -231,45 +231,104 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">IMO Number (7 digits) *</label>
+        <label class="form-label">IMO Number (7 digits)</label>
         <input type="text" class="form-input" id="imoInput" placeholder="e.g. 9823456">
       </div>
 
       <div class="form-group">
-        <label class="form-label">Vessel Type *</label>
-        <select class="form-input" id="typeInput">
-          <option>Bulk Carrier</option>
-          <option>Container</option>
-          <option>General Cargo</option>
-          <option>Tanker</option>
-        </select>
+        <label class="form-label">Flag</label>
+        <input type="text" class="form-input" id="flagInput" placeholder="e.g. Panama">
+      </div>
+
+      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label class="form-label">LBP (m) *</label>
+          <input type="number" step="0.01" class="form-input" id="lbpInput" placeholder="222.0">
+        </div>
+        <div>
+          <label class="form-label">LBM (m) *</label>
+          <input type="number" step="0.01" class="form-input" id="lbmInput" placeholder="220.0">
+        </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Deadweight (DWT in MT) *</label>
-        <input type="text" class="form-input" id="dwtInput" placeholder="e.g. 74500">
+        <label class="form-label">Lightship / DWT (MT)</label>
+        <input type="number" step="0.1" class="form-input" id="dwtInput" placeholder="e.g. 7450">
       </div>
 
-      <button class="btn-primary button-full-width" onclick="saveShip()">
+      <button class="btn-primary button-full-width" id="saveShipBtn" onclick="saveShip()">
         Save Vessel
       </button>
     </div>
   </div>
 
   <script>
+    let vesselsCache = [];
+    let editingVesselId = null;
+
+    function escapeHtml(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    async function loadVessels() {
+      const auth = window.VesselSurveyAuth;
+      if (!auth || !auth.token()) return;
+      try {
+        const res = await auth.request('/api/v1/vessels?per_page=100');
+        vesselsCache = res.data || [];
+        renderVessels(vesselsCache);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderVessels(list) {
+      const body = document.getElementById('vesselsBody');
+      if (!list.length) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748B;padding:24px;">No vessels registered yet. Click "+ Add Ship" to create one.</td></tr>';
+        return;
+      }
+      body.innerHTML = list.map(v => {
+        const configured = (v.hydrostatic_points_count || 0) >= 2;
+        return `<tr data-status="${configured ? 'configured' : 'pending'}">
+          <td>
+            <span class="vessel-name">${escapeHtml(v.name)}</span>
+            <span class="vessel-imo">IMO: ${escapeHtml(v.imo_number || '—')}</span>
+          </td>
+          <td>${escapeHtml(v.flag || '—')}</td>
+          <td>${v.lbp_m ? Number(v.lbp_m).toFixed(1) + ' m' : '—'} / ${v.lightship_mt ? Number(v.lightship_mt).toLocaleString() + ' MT' : '—'}</td>
+          <td><span class="badge ${configured ? 'badge-configured' : 'badge-pending'}">${configured ? 'Configured (' + v.hydrostatic_points_count + ' pts)' : 'Stability Pending'}</span></td>
+          <td class="text-right" style="display:flex;gap:8px;justify-content:flex-end;">
+            <button class="btn-edit" onclick="editShip('${escapeHtml(v.id)}')">Edit</button>
+            <button class="btn-edit" style="color:#DC2626;border-color:#FECACA;" onclick="deleteShip('${escapeHtml(v.id)}', '${escapeHtml(v.name)}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
     function openAddShip() {
+      editingVesselId = null;
       document.getElementById('modalTitle').innerText = 'Add New Vessel';
       document.getElementById('shipNameInput').value = '';
       document.getElementById('imoInput').value = '';
-      document.getElementById('dwtInput').value = '';
+      document.getElementById('flagInput').value = '';
+      document.getElementById('lbpInput').value = '222.0';
+      document.getElementById('lbmInput').value = '220.0';
+      document.getElementById('dwtInput').value = '7100';
       document.getElementById('shipModal').classList.add('active');
     }
 
-    function editShip(name, imo, type, dwt) {
-      document.getElementById('modalTitle').innerText = 'Edit Vessel: ' + name;
-      document.getElementById('shipNameInput').value = name;
-      document.getElementById('imoInput').value = imo;
-      document.getElementById('dwtInput').value = dwt;
+    function editShip(id) {
+      const v = vesselsCache.find(x => x.id === id);
+      if (!v) return;
+      editingVesselId = id;
+      document.getElementById('modalTitle').innerText = 'Edit Vessel: ' + v.name;
+      document.getElementById('shipNameInput').value = v.name || '';
+      document.getElementById('imoInput').value = v.imo_number || '';
+      document.getElementById('flagInput').value = v.flag || '';
+      document.getElementById('lbpInput').value = v.lbp_m || '';
+      document.getElementById('lbmInput').value = v.lbm_m || '';
+      document.getElementById('dwtInput').value = v.lightship_mt || '';
       document.getElementById('shipModal').classList.add('active');
     }
 
@@ -277,35 +336,81 @@
       document.getElementById('shipModal').classList.remove('active');
     }
 
-    function saveShip() {
-      alert('Vessel particulars saved successfully!');
-      closeModal();
+    async function saveShip() {
+      const name = document.getElementById('shipNameInput').value.trim();
+      const imo = document.getElementById('imoInput').value.trim();
+      const flag = document.getElementById('flagInput').value.trim();
+      const lbp = parseFloat(document.getElementById('lbpInput').value);
+      const lbm = parseFloat(document.getElementById('lbmInput').value);
+      const lightship = document.getElementById('dwtInput').value.trim();
+
+      if (!name || !lbp || !lbm) {
+        alert('Ship Name, LBP, and LBM are required.');
+        return;
+      }
+
+      const payload = {
+        name,
+        imo_number: imo || null,
+        flag: flag || null,
+        lbp_m: lbp,
+        lbm_m: lbm,
+        lightship_mt: lightship ? parseFloat(lightship) : null,
+      };
+
+      const btn = document.getElementById('saveShipBtn');
+      btn.disabled = true;
+      try {
+        if (editingVesselId) {
+          await window.VesselSurveyAuth.request('/api/v1/vessels/' + encodeURIComponent(editingVesselId), {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+          });
+        } else {
+          await window.VesselSurveyAuth.request('/api/v1/vessels', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+        }
+        closeModal();
+        await loadVessels();
+      } catch (err) {
+        alert(err.message || 'Could not save vessel.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteShip(id, name) {
+      if (!confirm('Delete vessel "' + name + '"?')) return;
+      try {
+        await window.VesselSurveyAuth.request('/api/v1/vessels/' + encodeURIComponent(id), {
+          method: 'DELETE',
+        });
+        await loadVessels();
+      } catch (err) {
+        alert(err.message || 'Could not delete vessel.');
+      }
     }
 
     function filterShips() {
       const q = document.getElementById('shipSearch').value.toLowerCase();
       const rows = document.querySelectorAll('#vesselsBody tr');
       rows.forEach(r => {
-        const text = r.innerText.toLowerCase();
-        r.style.display = text.includes(q) ? '' : 'none';
+        r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
       });
     }
 
     function setFilter(filter, btn) {
       document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
-
       const rows = document.querySelectorAll('#vesselsBody tr');
       rows.forEach(row => {
-        if (filter === 'all') {
-          row.style.display = '';
-        } else if (row.getAttribute('data-status') === filter) {
-          row.style.display = '';
-        } else {
-          row.style.display = 'none';
-        }
+        row.style.display = (filter === 'all' || row.getAttribute('data-status') === filter) ? '' : 'none';
       });
     }
+
+    window.addEventListener('vessel-admin-ready', loadVessels);
   </script>
 </body>
 

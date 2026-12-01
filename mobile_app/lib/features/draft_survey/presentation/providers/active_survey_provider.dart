@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/local_database/app_database.dart'
-    show SurveyRecordsCompanion;
+    show SurveyRecordsCompanion, SyncQueueEntriesCompanion;
 import '../../../../core/storage/local_database/database_provider.dart';
 import '../../../ships/domain/entities/ship.dart';
 import '../../data/repositories/draft_reading_evidence_repository.dart';
@@ -349,6 +349,18 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
               updatedAt: DateTime.now().toUtc(),
             ),
           );
+      await db.into(db.syncQueueEntries).insertOnConflictUpdate(
+            SyncQueueEntriesCompanion.insert(
+              id: 'survey:${state.surveyId}',
+              entityType: 'survey',
+              entityId: state.surveyId,
+              operation: 'upsert',
+              payloadJson: jsonEncode(payload),
+              status: 'pending',
+              availableAt: DateTime.now().toUtc(),
+              createdAt: DateTime.now().toUtc(),
+            ),
+          );
     } catch (_) {
     }
 
@@ -356,8 +368,11 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
     var message = 'Saved Offline • Ready to Sync';
 
     try {
-      final api = ref.read(apiClientProvider);
-      await api.post<dynamic>('/api/v1/surveys', data: payload);
+      await _pushSurveyPayload(payload);
+      final db = ref.read(appDatabaseProvider);
+      await (db.delete(db.syncQueueEntries)
+            ..where((row) => row.id.equals('survey:${state.surveyId}')))
+          .go();
       synced = true;
       message = 'Synced with Live Server';
     } catch (_) {
@@ -370,5 +385,53 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
       isSyncedToServer: synced,
       syncStatusMessage: message,
     );
+  }
+
+  Future<void> _pushSurveyPayload(Map<String, dynamic> payload) async {
+    final api = ref.read(apiClientProvider);
+    final vesselsRes = await api.get<Map<String, dynamic>>(
+      '/api/v1/vessels',
+      queryParameters: {'search': payload['ship_name']},
+    );
+    final list = (vesselsRes.data?['data'] as List<dynamic>?) ?? [];
+    String? vesselId;
+    if (list.isNotEmpty) {
+      vesselId = (list.first as Map<String, dynamic>)['id'] as String?;
+    } else {
+      final allRes = await api.get<Map<String, dynamic>>('/api/v1/vessels');
+      final allList = (allRes.data?['data'] as List<dynamic>?) ?? [];
+      if (allList.isNotEmpty) {
+        vesselId = (allList.first as Map<String, dynamic>)['id'] as String?;
+      }
+    }
+    if (vesselId == null) {
+      throw StateError('No vessel configured on server.');
+    }
+
+    final surveyId = payload['id'] as String;
+    await api.post<dynamic>(
+      '/api/v1/surveys',
+      data: {
+        'id': surveyId,
+        'vessel_id': vesselId,
+        'survey_date': payload['survey_date'],
+        'port': payload['port'],
+        'survey_type': payload['survey_type'],
+        'bl_cargo_mt': payload['bl_cargo_mt'],
+        'shore_scale_cargo_mt': payload['shore_scale_cargo_mt'],
+        'remarks': payload['remarks'],
+        'status': 'submitted',
+      },
+    );
+
+    await api.post<dynamic>(
+      '/api/v1/surveys/$surveyId/calculate',
+      data: {
+        'readings': payload['readings'],
+        'density': payload['density'],
+      },
+    );
+
+    await api.post<dynamic>('/api/v1/surveys/$surveyId/submit');
   }
 }

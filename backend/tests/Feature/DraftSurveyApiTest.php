@@ -167,6 +167,45 @@ class DraftSurveyApiTest extends TestCase
         $this->assertNotNull($survey->fresh()->calculation_results);
     }
 
+    public function test_admin_can_crud_users_vessels_hydrostatics_and_surveys(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $token = $admin->createToken('admin-web', ['admin'])->plainTextToken;
+
+        $createUser = $this->withToken($token)->postJson('/api/v1/admin/users', [
+            'name' => 'Capt. Vikram',
+            'username' => 'vikram',
+            'email' => 'vikram@example.com',
+            'password' => 'secret123',
+            'role' => 'surveyor',
+        ]);
+        $createUser->assertCreated();
+        $userId = $createUser->json('user.id');
+
+        $this->withToken($token)->putJson("/api/v1/admin/users/{$userId}", [
+            'is_active' => false,
+        ])->assertOk()->assertJsonPath('user.is_active', false);
+
+        $createVessel = $this->withToken($token)->postJson('/api/v1/vessels', [
+            'name' => 'MV Arabian Sea',
+            'imo_number' => '9911223',
+            'lbp_m' => 210,
+            'lbm_m' => 200,
+        ]);
+        $createVessel->assertCreated();
+        $vesselId = $createVessel->json('vessel.id');
+
+        $this->withToken($token)->postJson("/api/v1/vessels/{$vesselId}/hydrostatics", [
+            'points' => [
+                ['draft_m' => 5.0, 'displacement_mt' => 15000, 'tpc_mt_per_cm' => 30, 'lcf_m' => 1.0, 'mtc_mt_m' => 220],
+                ['draft_m' => 10.0, 'displacement_mt' => 35000, 'tpc_mt_per_cm' => 40, 'lcf_m' => 1.5, 'mtc_mt_m' => 320],
+            ],
+        ])->assertOk()->assertJsonPath('vessel.hydrostatic_points_count', 2);
+
+        $this->withToken($token)->deleteJson("/api/v1/vessels/{$vesselId}")->assertOk();
+        $this->withToken($token)->deleteJson("/api/v1/admin/users/{$userId}")->assertOk();
+    }
+
     private function createVesselWithTable(): Vessel
     {
         $vessel = Vessel::create([
