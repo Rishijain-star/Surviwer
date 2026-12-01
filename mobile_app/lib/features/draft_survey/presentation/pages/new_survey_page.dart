@@ -278,6 +278,10 @@ class _NewSurveyPageState extends ConsumerState<NewSurveyPage> {
                     ),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      contentPadding: EdgeInsets.zero,
                       hintText: 'Enter survey remarks...',
                       isDense: true,
                     ),
@@ -428,6 +432,10 @@ class _InputBox extends StatelessWidget {
               ),
               decoration: InputDecoration(
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                contentPadding: EdgeInsets.zero,
                 hintText: hint,
                 isDense: true,
               ),

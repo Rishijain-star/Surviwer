@@ -289,6 +289,10 @@ class _DetectedReadingPageState extends ConsumerState<DetectedReadingPage> {
                           ),
                           decoration: const InputDecoration(
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: EdgeInsets.zero,
                             hintText: 'e.g. 9.40',
                             isDense: true,
                           ),

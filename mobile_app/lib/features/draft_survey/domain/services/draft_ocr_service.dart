@@ -43,14 +43,38 @@ class DraftOcrService {
     try {
       final recognized = await recognizer.processImage(inputImage);
       final rawText = recognized.text.trim();
-      final parsed = extractReadingFromText(rawText);
+
+      double? bestReading;
+      int bestConfidence = 0;
+      double bestScore = -1;
+
+      for (final block in recognized.blocks) {
+        for (final line in block.lines) {
+          final parsed = extractReadingFromText(line.text);
+          if (parsed.reading != null) {
+            final box = line.boundingBox;
+            final score = (box.height * 2.0) + (box.bottom * 0.1);
+            if (score > bestScore) {
+              bestScore = score;
+              bestReading = parsed.reading;
+              bestConfidence = parsed.confidence;
+            }
+          }
+        }
+      }
+
+      if (bestReading == null) {
+        final fallback = extractReadingFromText(rawText);
+        bestReading = fallback.reading;
+        bestConfidence = fallback.confidence;
+      }
 
       return DraftOcrResult(
         imagePath: imagePath,
         imageSha256: digest,
         rawOcrText: rawText,
-        parsedReading: parsed.reading,
-        confidence: parsed.confidence,
+        parsedReading: bestReading,
+        confidence: bestConfidence,
       );
     } finally {
       await recognizer.close();
