@@ -31,6 +31,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   Future<void> _loadRecentSurveys() async {
     setState(() => _isLoading = true);
     try {
+      await ref.read(activeSurveyProvider.notifier).syncPendingSurveys();
+    } catch (_) {
+    }
+    try {
       final api = ref.read(apiClientProvider);
       final res = await api.get<Map<String, dynamic>>(
         '/api/v1/surveys',

@@ -60,6 +60,9 @@ class SurveyController extends Controller
         if ($existing && $existing->status === 'approved' && ! $request->user()->isAdmin()) {
             throw new HttpException(409, 'An approved survey cannot be changed by a surveyor.');
         }
+        if ($existing && $existing->trashed()) {
+            $existing->restore();
+        }
 
         $survey = SurveyRecord::updateOrCreate(
             ['id' => $id],

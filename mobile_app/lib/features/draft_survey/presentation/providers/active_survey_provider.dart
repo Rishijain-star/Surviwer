@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/local_database/app_database.dart'
     show SurveyRecordsCompanion, SyncQueueEntriesCompanion;
@@ -220,13 +221,14 @@ final activeSurveyProvider =
     );
 
 class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
+  String _generateSurveyId(DateTime now) =>
+      'SUR-${DateFormat('yyyy-MMdd-HHmmss').format(now)}-${(now.millisecond % 900 + 100)}';
+
   @override
   ActiveSurveyState build() {
     final now = DateTime.now();
-    final id =
-        'SUR-${DateFormat('yyyy-MMdd').format(now)}-${(now.millisecond % 900 + 100)}';
     return ActiveSurveyState(
-      surveyId: id,
+      surveyId: _generateSurveyId(now),
       ship: Ship.sample,
       surveyDate: now,
       port: 'Mumbai Port',
@@ -237,8 +239,17 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
   }
 
   void selectShip(Ship ship, {List<HydrostaticPoint>? hydrostaticTable}) {
+    final now = DateTime.now();
     state = state.copyWith(
+      surveyId: _generateSurveyId(now),
       ship: ship,
+      surveyDate: now,
+      readings: const {},
+      clearBlCargo: true,
+      clearShoreCargo: true,
+      remarks: '',
+      isSyncedToServer: false,
+      syncStatusMessage: 'Saved Locally • Ready to Sync',
       hydrostaticTable: hydrostaticTable ?? const [],
     );
   }
@@ -414,9 +425,13 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
           .go();
       synced = true;
       message = 'Synced with Live Server';
-    } catch (_) {
+    } catch (error) {
       synced = false;
-      message = 'Saved Offline • Queued for Server Sync';
+      if (error is ApiException && error.statusCode != null) {
+        message = 'Sync Failed (${error.statusCode}): ${error.message}';
+      } else {
+        message = 'Saved Offline • Queued for Server Sync';
+      }
     }
 
     state = state.copyWith(
