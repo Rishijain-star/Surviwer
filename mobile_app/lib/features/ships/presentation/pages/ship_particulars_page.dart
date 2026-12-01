@@ -1,9 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/storage/local_database/app_database.dart'
+    show ShipParticularsCompanion;
+import '../../../../core/storage/local_database/database_provider.dart';
+import '../../../draft_survey/domain/services/draft_survey_calculator.dart';
 import '../../../draft_survey/presentation/providers/active_survey_provider.dart';
 import '../../domain/entities/ship.dart';
 
@@ -67,6 +74,61 @@ class _ParticularsActions extends ConsumerWidget {
 
   final Ship ship;
 
+  Future<List<HydrostaticPoint>> _loadHydrostaticPoints(
+    WidgetRef ref,
+    Ship ship,
+  ) async {
+    if (ship.id.isEmpty) return const [];
+    final db = ref.read(appDatabaseProvider);
+    try {
+      final api = ref.read(apiClientProvider);
+      final res = await api.get<Map<String, dynamic>>(
+        '/api/v1/vessels/${ship.id}',
+      );
+      final rawPoints =
+          (res.data?['hydrostatic_points'] as List<dynamic>?) ?? [];
+      if (rawPoints.isNotEmpty) {
+        await db.into(db.shipParticulars).insertOnConflictUpdate(
+              ShipParticularsCompanion.insert(
+                id: 'vessel:${ship.id}',
+                shipId: ship.id,
+                payloadJson: jsonEncode(rawPoints),
+                updatedAt: DateTime.now().toUtc(),
+              ),
+            );
+      }
+      return _parsePoints(rawPoints);
+    } catch (_) {
+      try {
+        final row = await (db.select(
+          db.shipParticulars,
+        )..where((t) => t.shipId.equals(ship.id))).getSingleOrNull();
+        if (row != null) {
+          final decoded = jsonDecode(row.payloadJson) as List<dynamic>;
+          return _parsePoints(decoded);
+        }
+      } catch (_) {}
+      return const [];
+    }
+  }
+
+  List<HydrostaticPoint> _parsePoints(List<dynamic> rawPoints) {
+    double toDouble(dynamic v) =>
+        v is num ? v.toDouble() : (double.tryParse(v.toString()) ?? 0.0);
+    return rawPoints
+        .whereType<Map<String, dynamic>>()
+        .map(
+          (p) => HydrostaticPoint(
+            draft: toDouble(p['draft_m']),
+            displacement: toDouble(p['displacement_mt']),
+            lcf: toDouble(p['lcf_m']),
+            tpc: toDouble(p['tpc_mt_per_cm']),
+            mctc: toDouble(p['mtc_mt_m']),
+          ),
+        )
+        .toList();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
@@ -87,9 +149,14 @@ class _ParticularsActions extends ConsumerWidget {
           height: 52,
           width: double.infinity,
           child: FilledButton(
-            onPressed: () {
-              ref.read(activeSurveyProvider.notifier).selectShip(ship);
-              context.pushNamed(RouteNames.newSurvey);
+            onPressed: () async {
+              final points = await _loadHydrostaticPoints(ref, ship);
+              ref
+                  .read(activeSurveyProvider.notifier)
+                  .selectShip(ship, hydrostaticTable: points);
+              if (context.mounted) {
+                context.pushNamed(RouteNames.newSurvey);
+              }
             },
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.referenceActionBlue,

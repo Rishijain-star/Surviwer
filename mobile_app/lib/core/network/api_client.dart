@@ -65,9 +65,24 @@ class ApiClient {
     }
   }
 
-  ApiException _mapError(DioException error) => ApiException(
-    error.message ?? 'The request could not be completed.',
-    cause: error,
-    statusCode: error.response?.statusCode,
-  );
+  ApiException _mapError(DioException error) {
+    final data = error.response?.data;
+    String? serverMessage;
+    if (data is Map<String, dynamic>) {
+      final msg = data['message'];
+      if (msg is String && msg.trim().isNotEmpty) {
+        serverMessage = msg.trim();
+      }
+    }
+    if (serverMessage == null &&
+        (error.response?.statusCode == 401 ||
+            error.response?.statusCode == 422)) {
+      serverMessage = 'Invalid credentials. Please check your username/email and password.';
+    }
+    return ApiException(
+      serverMessage ?? error.message ?? 'The request could not be completed.',
+      cause: error,
+      statusCode: error.response?.statusCode,
+    );
+  }
 }

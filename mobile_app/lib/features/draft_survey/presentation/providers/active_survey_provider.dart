@@ -47,6 +47,7 @@ class ActiveSurveyState {
     required this.surveyType,
     required this.density,
     required this.readings,
+    this.hydrostaticTable = const [],
     this.blCargoMt,
     this.shoreScaleCargoMt,
     this.remarks = '',
@@ -65,6 +66,7 @@ class ActiveSurveyState {
   final double? shoreScaleCargoMt;
   final String remarks;
   final Map<String, StationReadingRecord> readings;
+  final List<HydrostaticPoint> hydrostaticTable;
   final bool isSubmitting;
   final bool isSyncedToServer;
   final String syncStatusMessage;
@@ -119,6 +121,17 @@ class ActiveSurveyState {
   );
 
   DraftSurveyCalculation get calculation {
+    final profile = ShipHydrostaticProfile(
+      lbp: ship.lbpM,
+      lbm: ship.lbmM,
+      lightShip: ship.lightshipMt,
+      forwardMarkDistance: ship.forwardMarkDistanceM,
+      midMarkDistance: ship.midMarkDistanceM,
+      aftMarkDistance: ship.aftMarkDistanceM,
+    );
+    final table = hydrostaticTable.length >= 2
+        ? hydrostaticTable
+        : defaultHydrostaticTable;
     return DraftSurveyCalculator.calculate(
       readings: DraftSurveyReadings(
         forwardPort: fp,
@@ -128,15 +141,15 @@ class ActiveSurveyState {
         aftPort: ap,
         aftStarboard: asDraft,
       ),
-      profile: defaultProfile,
-      hydrostaticTable: defaultHydrostaticTable,
+      profile: profile,
+      hydrostaticTable: table,
       deductables: const [],
       density: density,
     );
   }
 
   double get draftSurveyCargoMt =>
-      math.max(0, calculation.netDisplacement - defaultProfile.lightShip);
+      math.max(0, calculation.netDisplacement - ship.lightshipMt);
 
   double? get discrepancyMt {
     if (blCargoMt == null || blCargoMt == 0) return null;
@@ -166,6 +179,7 @@ class ActiveSurveyState {
     bool clearShoreCargo = false,
     String? remarks,
     Map<String, StationReadingRecord>? readings,
+    List<HydrostaticPoint>? hydrostaticTable,
     bool? isSubmitting,
     bool? isSyncedToServer,
     String? syncStatusMessage,
@@ -183,6 +197,7 @@ class ActiveSurveyState {
           : (shoreScaleCargoMt ?? this.shoreScaleCargoMt),
       remarks: remarks ?? this.remarks,
       readings: readings ?? this.readings,
+      hydrostaticTable: hydrostaticTable ?? this.hydrostaticTable,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       isSyncedToServer: isSyncedToServer ?? this.isSyncedToServer,
       syncStatusMessage: syncStatusMessage ?? this.syncStatusMessage,
@@ -221,8 +236,32 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
     );
   }
 
-  void selectShip(Ship ship) {
-    state = state.copyWith(ship: ship);
+  void selectShip(Ship ship, {List<HydrostaticPoint>? hydrostaticTable}) {
+    state = state.copyWith(
+      ship: ship,
+      hydrostaticTable: hydrostaticTable ?? const [],
+    );
+  }
+
+  Future<int> syncPendingSurveys() async {
+    final db = ref.read(appDatabaseProvider);
+    final pending = await (db.select(
+      db.syncQueueEntries,
+    )..where((row) => row.entityType.equals('survey'))).get();
+
+    var syncedCount = 0;
+    for (final entry in pending) {
+      try {
+        final payload = jsonDecode(entry.payloadJson) as Map<String, dynamic>;
+        await _pushSurveyPayload(payload);
+        await (db.delete(
+          db.syncQueueEntries,
+        )..where((row) => row.id.equals(entry.id))).go();
+        syncedCount++;
+      } catch (_) {
+      }
+    }
+    return syncedCount;
   }
 
   void updateDetails({

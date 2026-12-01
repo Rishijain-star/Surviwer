@@ -1,39 +1,114 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/storage/local_database/app_database.dart'
+    show ShipsCompanion;
+import '../../../../core/storage/local_database/database_provider.dart';
 import '../../domain/entities/ship.dart';
 
-class SelectShipPage extends StatefulWidget {
+class SelectShipPage extends ConsumerStatefulWidget {
   const SelectShipPage({super.key});
 
   @override
-  State<SelectShipPage> createState() => _SelectShipPageState();
+  ConsumerState<SelectShipPage> createState() => _SelectShipPageState();
 }
 
-class _SelectShipPageState extends State<SelectShipPage> {
+class _SelectShipPageState extends ConsumerState<SelectShipPage> {
+  List<Ship> _ships = const [];
+  bool _isLoading = true;
+  String _searchQuery = '';
   int _selectedShipIndex = 0;
 
-  static const _ships = <Ship>[
-    Ship(name: 'MV Ocean Star', imo: '9823456', alignment: Alignment.topCenter),
-    Ship(name: 'MV Sea Horizon', imo: '9745612', alignment: Alignment.center),
-    Ship(
-      name: 'MV Blue Ridge',
-      imo: '9667321',
-      alignment: Alignment.bottomCenter,
-      showPlaceholder: true,
-    ),
-    Ship(
-      name: 'MV Global Pearl',
-      imo: '9812277',
-      alignment: Alignment.bottomRight,
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadShips();
+  }
+
+  Future<void> _loadShips() async {
+    setState(() => _isLoading = true);
+    try {
+      final api = ref.read(apiClientProvider);
+      final res = await api.get<Map<String, dynamic>>(
+        '/api/v1/vessels',
+        queryParameters: {'per_page': 100},
+      );
+      final rawList = (res.data?['data'] as List<dynamic>?) ?? [];
+      final loaded = rawList
+          .whereType<Map<String, dynamic>>()
+          .map(Ship.fromJson)
+          .toList();
+
+      final db = ref.read(appDatabaseProvider);
+      for (final item in rawList.whereType<Map<String, dynamic>>()) {
+        final id = (item['id'] ?? '').toString();
+        if (id.isEmpty) continue;
+        await db.into(db.ships).insertOnConflictUpdate(
+              ShipsCompanion.insert(
+                id: id,
+                name: (item['name'] ?? '').toString(),
+                imoNumber: Value((item['imo_number'] ?? '').toString()),
+                updatedAt: DateTime.now().toUtc(),
+              ),
+            );
+      }
+
+      if (mounted) {
+        setState(() {
+          _ships = loaded;
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      try {
+        final db = ref.read(appDatabaseProvider);
+        final cached = await db.select(db.ships).get();
+        final loaded = cached
+            .map(
+              (row) => Ship(
+                id: row.id,
+                name: row.name,
+                imo: row.imoNumber ?? '—',
+                alignment: Alignment.topCenter,
+              ),
+            )
+            .toList();
+        if (mounted) {
+          setState(() {
+            _ships = loaded;
+            _isLoading = false;
+          });
+        }
+      } catch (_) {
+        if (mounted) setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  List<Ship> get _filteredShips {
+    if (_searchQuery.trim().isEmpty) return _ships;
+    final q = _searchQuery.trim().toLowerCase();
+    return _ships
+        .where(
+          (s) =>
+              s.name.toLowerCase().contains(q) ||
+              s.imo.toLowerCase().contains(q),
+        )
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final visibleShips = _filteredShips;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -54,6 +129,13 @@ class _SelectShipPageState extends State<SelectShipPage> {
           icon: const Icon(Icons.arrow_back_rounded, size: 24),
           tooltip: 'Back',
         ),
+        actions: [
+          IconButton(
+            onPressed: _loadShips,
+            icon: const Icon(Icons.refresh_rounded, size: 22),
+            tooltip: 'Refresh Ships',
+          ),
+        ],
       ),
       body: SafeArea(
         top: false,
@@ -62,35 +144,74 @@ class _SelectShipPageState extends State<SelectShipPage> {
             final isCompact = constraints.maxWidth < 360;
             final horizontalPadding = isCompact ? 12.0 : 16.0;
 
-            return ListView.separated(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                14,
-                horizontalPadding,
-                AppSpacing.xl,
-              ),
-              itemCount: _ships.length + 1,
-              separatorBuilder: (_, index) =>
-                  SizedBox(height: index == 0 ? 14 : 10),
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return const _ShipSearchField();
-                }
+            if (_isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-                final shipIndex = index - 1;
-                return _ShipCard(
-                  ship: _ships[shipIndex],
-                  selected: shipIndex == _selectedShipIndex,
-                  compact: isCompact,
-                  onTap: () {
-                    setState(() => _selectedShipIndex = shipIndex);
-                    context.pushNamed(
-                      RouteNames.shipParticulars,
-                      extra: _ships[shipIndex],
+            return RefreshIndicator(
+              onRefresh: _loadShips,
+              child: ListView.separated(
+                padding: EdgeInsets.fromLTRB(
+                  horizontalPadding,
+                  14,
+                  horizontalPadding,
+                  AppSpacing.xl,
+                ),
+                itemCount: visibleShips.isEmpty ? 2 : visibleShips.length + 1,
+                separatorBuilder: (_, index) =>
+                    SizedBox(height: index == 0 ? 14 : 10),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return _ShipSearchField(
+                      onChanged: (val) => setState(() => _searchQuery = val),
                     );
-                  },
-                );
-              },
+                  }
+
+                  if (visibleShips.isEmpty) {
+                    return Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: const Column(
+                        children: [
+                          Icon(
+                            Icons.directions_boat_outlined,
+                            size: 36,
+                            color: AppColors.textSecondary,
+                          ),
+                          SizedBox(height: 10),
+                          Text(
+                            'No ships found.\nAdd a ship from the Web Admin Panel and pull to refresh.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  final shipIndex = index - 1;
+                  final ship = visibleShips[shipIndex];
+                  return _ShipCard(
+                    ship: ship,
+                    selected: shipIndex == _selectedShipIndex,
+                    compact: isCompact,
+                    onTap: () {
+                      setState(() => _selectedShipIndex = shipIndex);
+                      context.pushNamed(
+                        RouteNames.shipParticulars,
+                        extra: ship,
+                      );
+                    },
+                  );
+                },
+              ),
             );
           },
         ),
@@ -100,13 +221,16 @@ class _SelectShipPageState extends State<SelectShipPage> {
 }
 
 class _ShipSearchField extends StatelessWidget {
-  const _ShipSearchField();
+  const _ShipSearchField({required this.onChanged});
+
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 52,
       child: TextField(
+        onChanged: onChanged,
         textInputAction: TextInputAction.search,
         style: const TextStyle(
           color: AppColors.textPrimary,
@@ -194,7 +318,7 @@ class _ShipCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              _ShipThumbnail(ship: ship, compact: compact),
+              _ShipThumbnail(ship: ship),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -237,10 +361,9 @@ class _ShipCard extends StatelessWidget {
 }
 
 class _ShipThumbnail extends StatelessWidget {
-  const _ShipThumbnail({required this.ship, required this.compact});
+  const _ShipThumbnail({required this.ship});
 
   final Ship ship;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -261,3 +384,6 @@ class _ShipThumbnail extends StatelessWidget {
     );
   }
 }
+
+// Keep jsonEncode reachable if needed for future offline table caching.
+String encodeShipJson(Map<String, dynamic> map) => jsonEncode(map);

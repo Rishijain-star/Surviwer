@@ -2,15 +2,56 @@ import 'package:flutter/material.dart';
 
 class Ship {
   const Ship({
+    this.id = '',
     required this.name,
     required this.imo,
     required this.alignment,
     this.showPlaceholder = false,
-    this.length = '229.0 m',
-    this.breadth = '32.2 m',
-    this.depth = '20.5 m',
-    this.deadweight = '74,500 MT',
+    this.flag = '—',
+    this.length = '—',
+    this.breadth = '—',
+    this.depth = '—',
+    this.deadweight = '—',
+    this.lbpM = 222.0,
+    this.lbmM = 220.0,
+    this.lightshipMt = 7100.0,
+    this.forwardMarkDistanceM = 0.0,
+    this.midMarkDistanceM = 0.0,
+    this.aftMarkDistanceM = 0.0,
   });
+
+  factory Ship.fromJson(Map<String, dynamic> json) {
+    double parseNum(dynamic val, double fallback) {
+      if (val == null) return fallback;
+      if (val is num) return val.toDouble();
+      return double.tryParse(val.toString()) ?? fallback;
+    }
+
+    final lbp = parseNum(json['lbp_m'], 222.0);
+    final lbm = parseNum(json['lbm_m'], lbp);
+    final lightship = parseNum(json['lightship_mt'], 7100.0);
+    final lengthVal = json['length_m'];
+    final breadthVal = json['breadth_m'];
+    final maxDraftVal = json['max_draft_m'];
+
+    return Ship(
+      id: (json['id'] ?? '').toString(),
+      name: (json['name'] ?? 'Unknown Ship').toString(),
+      imo: (json['imo_number'] ?? '—').toString(),
+      alignment: Alignment.topCenter,
+      flag: (json['flag'] ?? '—').toString(),
+      length: lengthVal != null ? '$lengthVal m' : '${lbp.toStringAsFixed(1)} m',
+      breadth: breadthVal != null ? '$breadthVal m' : '—',
+      depth: maxDraftVal != null ? '$maxDraftVal m' : '—',
+      deadweight: lightship > 0 ? '${lightship.toStringAsFixed(0)} MT' : '—',
+      lbpM: lbp,
+      lbmM: lbm > 0 ? lbm : lbp,
+      lightshipMt: lightship,
+      forwardMarkDistanceM: parseNum(json['forward_mark_distance_m'], 0.0),
+      midMarkDistanceM: parseNum(json['mid_mark_distance_m'], 0.0),
+      aftMarkDistanceM: parseNum(json['aft_mark_distance_m'], 0.0),
+    );
+  }
 
   static const sample = Ship(
     name: 'MV Ocean Star',
@@ -18,12 +59,20 @@ class Ship {
     alignment: Alignment.topCenter,
   );
 
+  final String id;
   final String name;
   final String imo;
   final Alignment alignment;
   final bool showPlaceholder;
+  final String flag;
   final String length;
   final String breadth;
   final String depth;
   final String deadweight;
+  final double lbpM;
+  final double lbmM;
+  final double lightshipMt;
+  final double forwardMarkDistanceM;
+  final double midMarkDistanceM;
+  final double aftMarkDistanceM;
 }

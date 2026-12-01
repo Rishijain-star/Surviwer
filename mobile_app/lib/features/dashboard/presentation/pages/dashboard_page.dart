@@ -1,25 +1,102 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/router/route_names.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/storage/local_database/database_provider.dart';
+import '../../../draft_survey/presentation/providers/active_survey_provider.dart';
 
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
-  static const _recentSurveys = <_RecentSurvey>[
-    _RecentSurvey(
-      vesselName: 'MV Ocean Star',
-      date: '14 Nov 2026',
-      imageAlignment: Alignment.topCenter,
-    ),
-    _RecentSurvey(
-      vesselName: 'MV Blue Ridge',
-      date: '10 Nov 2026',
-      imageAlignment: Alignment.bottomCenter,
-    ),
-  ];
+  @override
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends ConsumerState<DashboardPage> {
+  List<_RecentSurvey> _recentSurveys = const [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecentSurveys();
+  }
+
+  Future<void> _loadRecentSurveys() async {
+    setState(() => _isLoading = true);
+    try {
+      final api = ref.read(apiClientProvider);
+      final res = await api.get<Map<String, dynamic>>(
+        '/api/v1/surveys',
+        queryParameters: {'per_page': 10},
+      );
+      final list = (res.data?['data'] as List<dynamic>?) ?? [];
+      final mapped = list.whereType<Map<String, dynamic>>().map((s) {
+        final vessel = s['vessel'] as Map<String, dynamic>?;
+        return _RecentSurvey(
+          vesselName: (vessel?['name'] ?? s['id'] ?? 'Survey').toString(),
+          date: (s['survey_date'] ?? '—').toString(),
+          status: (s['status'] ?? 'draft').toString(),
+        );
+      }).toList();
+
+      if (mounted) {
+        setState(() {
+          _recentSurveys = mapped;
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      try {
+        final db = ref.read(appDatabaseProvider);
+        final rows = await db.select(db.surveyRecords).get();
+        final mapped = rows.reversed.take(10).map((row) {
+          String shipName = row.shipId;
+          String date = 'Offline';
+          try {
+            final payload = jsonDecode(row.payloadJson) as Map<String, dynamic>;
+            shipName = (payload['ship_name'] ?? row.shipId).toString();
+            date = (payload['survey_date'] ?? 'Offline').toString();
+          } catch (_) {}
+          return _RecentSurvey(
+            vesselName: shipName,
+            date: date,
+            status: row.status,
+          );
+        }).toList();
+        if (mounted) {
+          setState(() {
+            _recentSurveys = mapped;
+            _isLoading = false;
+          });
+        }
+      } catch (_) {
+        if (mounted) setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  Future<void> _syncNow() async {
+    final count =
+        await ref.read(activeSurveyProvider.notifier).syncPendingSurveys();
+    await _loadRecentSurveys();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          count > 0
+              ? 'Synced $count offline survey(s) to server.'
+              : 'All surveys are up to date.',
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,16 +115,11 @@ class DashboardPage extends StatelessWidget {
             color: Colors.white,
           ),
         ),
-        leading: IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.menu_rounded, size: 24),
-          tooltip: 'Open menu',
-        ),
         actions: [
           IconButton(
-            onPressed: () {},
-            tooltip: 'Notifications',
-            icon: const _NotificationIcon(),
+            onPressed: _loadRecentSurveys,
+            tooltip: 'Refresh',
+            icon: const Icon(Icons.refresh_rounded, size: 22),
           ),
         ],
       ),
@@ -63,98 +135,99 @@ class DashboardPage extends StatelessWidget {
             const actionIconSize = 32.0;
             const actionFontSize = 15.0;
 
-            return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                18,
-                horizontalPadding,
-                AppSpacing.xl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: gridGap,
-                    crossAxisSpacing: gridGap,
-                    childAspectRatio: actionAspectRatio,
-                    children: [
-                      _DashboardAction(
-                        label: 'New Survey',
-                        icon: _ActionIcon.newSurvey,
-                        highlighted: true,
-                        iconSize: actionIconSize,
-                        fontSize: actionFontSize,
-                        onTap: () => context.pushNamed(RouteNames.selectShip),
-                      ),
-                      _DashboardAction(
-                        label: 'Surveys',
-                        icon: _ActionIcon.surveys,
-                        iconSize: actionIconSize,
-                        fontSize: actionFontSize,
-                      ),
-                      _DashboardAction(
-                        label: 'Ships',
-                        icon: _ActionIcon.ships,
-                        iconSize: actionIconSize,
-                        fontSize: actionFontSize,
-                        onTap: () => context.pushNamed(RouteNames.selectShip),
-                      ),
-                      _DashboardAction(
-                        label: 'Sync',
-                        icon: _ActionIcon.sync,
-                        iconSize: actionIconSize,
-                        fontSize: actionFontSize,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'Recent Surveys',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+            return RefreshIndicator(
+              onRefresh: _loadRecentSurveys,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  horizontalPadding,
+                  18,
+                  horizontalPadding,
+                  AppSpacing.xl,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: gridGap,
+                      crossAxisSpacing: gridGap,
+                      childAspectRatio: actionAspectRatio,
+                      children: [
+                        _DashboardAction(
+                          label: 'New Survey',
+                          icon: Icons.assignment_add,
+                          highlighted: true,
+                          iconSize: actionIconSize,
+                          fontSize: actionFontSize,
+                          onTap: () => context.pushNamed(RouteNames.selectShip),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: () {},
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.oceanBlue,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        _DashboardAction(
+                          label: 'Surveys',
+                          icon: Icons.fact_check_outlined,
+                          iconSize: actionIconSize,
+                          fontSize: actionFontSize,
+                          onTap: _loadRecentSurveys,
                         ),
-                        child: const Text(
-                          'View All',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        _DashboardAction(
+                          label: 'Ships',
+                          icon: Icons.directions_boat_outlined,
+                          iconSize: actionIconSize,
+                          fontSize: actionFontSize,
+                          onTap: () => context.pushNamed(RouteNames.selectShip),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  ..._recentSurveys.map(
-                    (survey) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _RecentSurveyCard(
-                        survey: survey,
-                        compact: isCompact,
+                        _DashboardAction(
+                          label: 'Sync',
+                          icon: Icons.sync_rounded,
+                          iconSize: actionIconSize,
+                          fontSize: actionFontSize,
+                          onTap: _syncNow,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Recent Surveys',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                    if (_isLoading)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(20),
+                          child: CircularProgressIndicator(),
+                        ),
+                      )
+                    else if (_recentSurveys.isEmpty)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: const Text(
+                          'No surveys synced yet. Tap "New Survey" to start.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
+                      )
+                    else
+                      ..._recentSurveys.map(
+                        (survey) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _RecentSurveyCard(survey: survey),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             );
           },
@@ -164,66 +237,66 @@ class DashboardPage extends StatelessWidget {
   }
 }
 
+class _RecentSurvey {
+  const _RecentSurvey({
+    required this.vesselName,
+    required this.date,
+    required this.status,
+  });
+
+  final String vesselName;
+  final String date;
+  final String status;
+}
+
 class _DashboardAction extends StatelessWidget {
   const _DashboardAction({
     required this.label,
     required this.icon,
-    this.highlighted = false,
     required this.iconSize,
     required this.fontSize,
+    this.highlighted = false,
     this.onTap,
   });
 
   final String label;
-  final _ActionIcon icon;
-  final bool highlighted;
+  final IconData icon;
   final double iconSize;
   final double fontSize;
+  final bool highlighted;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: highlighted ? const Color(0xFFFFFBF0) : AppColors.surface,
-      borderRadius: BorderRadius.circular(14),
+      color: highlighted ? const Color(0xFFEDF6FF) : AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Ink(
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: highlighted ? const Color(0xFFF3D26A) : AppColors.border,
+              color: highlighted ? AppColors.oceanBlue : AppColors.border,
               width: highlighted ? 1.5 : 1.0,
             ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0D0B2D4F),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                _iconData(icon),
-                color: AppColors.primaryNavy,
+                icon,
                 size: iconSize,
+                color: highlighted ? AppColors.oceanBlue : AppColors.primaryNavy,
               ),
               const SizedBox(height: 10),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
@@ -231,137 +304,83 @@ class _DashboardAction extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  IconData _iconData(_ActionIcon value) {
-    return switch (value) {
-      _ActionIcon.newSurvey => Icons.add_rounded,
-      _ActionIcon.surveys => Icons.receipt_long_outlined,
-      _ActionIcon.ships => Icons.directions_boat_filled,
-      _ActionIcon.sync => Icons.cloud_upload_outlined,
-    };
   }
 }
 
 class _RecentSurveyCard extends StatelessWidget {
-  const _RecentSurveyCard({required this.survey, required this.compact});
+  const _RecentSurveyCard({required this.survey});
 
   final _RecentSurvey survey;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: () {},
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        child: Container(
-          height: 74,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0D0B2D4F),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF4FE),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.directions_boat_filled,
+              color: AppColors.primaryNavy,
+              size: 22,
+            ),
           ),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: SizedBox(
-                  width: 52,
-                  height: 52,
-                  child: Image.asset(
-                    'assets/images/rinson-chory-2vPGGOU-wLA-unsplash.jpg',
-                    fit: BoxFit.cover,
-                    alignment: survey.imageAlignment,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  survey.vesselName,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      survey.vesselName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      survey.date,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 2),
+                Text(
+                  survey.date,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.oceanBlue,
-                size: 24,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: survey.status == 'approved'
+                  ? const Color(0xFFDCFCE7)
+                  : const Color(0xFFEFF6FF),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              survey.status.toUpperCase(),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: survey.status == 'approved'
+                    ? const Color(0xFF15803D)
+                    : AppColors.oceanBlue,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
-
-class _NotificationIcon extends StatelessWidget {
-  const _NotificationIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        const Icon(Icons.notifications_none_rounded, size: 24),
-        Positioned(
-          top: 0,
-          right: 0,
-          child: Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(
-              color: Color(0xFFFFC107),
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _RecentSurvey {
-  const _RecentSurvey({
-    required this.vesselName,
-    required this.date,
-    required this.imageAlignment,
-  });
-
-  final String vesselName;
-  final String date;
-  final Alignment imageAlignment;
-}
-
-enum _ActionIcon { newSurvey, surveys, ships, sync }
