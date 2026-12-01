@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Completed Surveys & OCR Audit — Vessel Draft Survey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/surveys.css">
+  <link rel="stylesheet" href="css/shared.css">
+  <script src="js/auth.js"></script>
+  <script src="js/admin-data.js"></script>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand-section">
+        <div class="brand-header">
+          <a class="brand-link" href="https://www.codealytix.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Visit Codealytix website (opens in a new tab)">
+            <img class="brand-logo" src="Assets/Logo.png" alt="Codealytix">
+          </a>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-name">Vessel Draft Survey</span>
+          <span class="brand-subtitle">Admin Panel</span>
+        </div>
+      </div>
+
+      <nav class="nav-container">
+        <ul class="nav-menu">
+          <li>
+            <a href="index.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="fleet.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><line x1="12" y1="1" x2="12" y2="5"/></svg>
+              <span>Fleet / Ships</span>
+            </a>
+          </li>
+          <li>
+            <a href="stability.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 12h20"/><path d="M12 2v20"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m4.93 19.07 4.24-4.24"/></svg>
+              <span>Stability & Calibration</span>
+            </a>
+          </li>
+          <li>
+            <a href="surveyors.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Surveyors</span>
+            </a>
+          </li>
+          <li>
+            <a href="surveys.html" class="nav-link active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Completed Surveys</span>
+            </a>
+          </li>
+          <li>
+            <a href="#settings" class="nav-link" onclick="alert('Offline Data Package v2.5 verified.'); return false;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>App & Sync Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="offline-sync-card">
+        <div class="offline-status-row">
+          <span class="status-dot-pulse"></span>
+          <span>Offline Data Package: v2.5</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <h1 class="header-title">Completed Surveys & OCR Audit</h1>
+      <button class="btn-secondary" onclick="alert('Exporting full surveys CSV log...')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export CSV</span>
+      </button>
+    </header>
+
+    <main class="content-area">
+
+      <div class="toolbar-row">
+        <div class="search-input-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="surveySearch" placeholder="Search survey ID or ship..." oninput="filterSurveys()">
+        </div>
+
+        <div class="filter-pills-row">
+          <button class="filter-pill active" onclick="setFilter('all', this)">All (145)</button>
+          <button class="filter-pill" onclick="setFilter('verified', this)">Verified (138)</button>
+          <button class="filter-pill" onclick="setFilter('flagged', this)">Flagged (7)</button>
+        </div>
+      </div>
+
+      <div class="master-detail-grid">
+
+        <section class="surveys-list-card">
+          <div class="list-header">Synced Field Surveys</div>
+          <div id="surveysList">
+            <div class="survey-item active" onclick="selectSurvey('SUR-2026-0114-001', 'MV Ocean Star', 'Mumbai Port', '14 Nov 2026', '9.40', '9.42', '9.47', '9.50', '9.55', '9.58', '9.49 m', '0.15 m (Aft)', '72,380 MT', '65,280 MT', 65000, 65280, 65190, true, this)">
+              <div class="item-top">
+                <span class="item-id">SUR-2026-0114-001</span>
+                <span class="badge badge-verified">Verified</span>
+              </div>
+              <div class="item-vessel">MV Ocean Star</div>
+              <div class="item-meta">14 Nov 2026 • Mumbai Port • Diff: +0.43%</div>
+            </div>
+
+            <div class="survey-item" onclick="selectSurvey('SUR-2026-0114-002', 'MV Sea Horizon', 'Singapore Port', '14 Nov 2026', '8.60', '8.62', '8.65', '8.68', '8.70', '8.74', '8.65 m', '0.12 m (Aft)', '58,920 MT', '51,400 MT', 51800, 51400, 51520, false, this)">
+              <div class="item-top">
+                <span class="item-id">SUR-2026-0114-002</span>
+                <span class="badge badge-danger">&gt; 0.5% Alert</span>
+              </div>
+              <div class="item-vessel">MV Sea Horizon</div>
+              <div class="item-meta">14 Nov 2026 • Singapore Port • <span class="value-difference">Diff: -0.77%</span></div>
+            </div>
+
+            <div class="survey-item" onclick="selectSurvey('SUR-2026-0113-007', 'MV Atlantic Voyager', 'Dubai Port', '13 Nov 2026', '10.10', '10.12', '10.15', '10.17', '10.20', '10.22', '10.15 m', '0.10 m (Aft)', '76,200 MT', '68,100 MT', 68000, 68100, 68050, true, this)">
+              <div class="item-top">
+                <span class="item-id">SUR-2026-0113-007</span>
+                <span class="badge badge-verified">Verified</span>
+              </div>
+              <div class="item-vessel">MV Atlantic Voyager</div>
+              <div class="item-meta">13 Nov 2026 • Dubai Port • Diff: +0.15%</div>
+            </div>
+
+            <div class="survey-item" onclick="selectSurvey('SUR-2026-0112-004', 'MV Pacific Titan', 'Rotterdam', '12 Nov 2026', '11.15', '11.18', '11.20', '11.23', '11.25', '11.28', '11.20 m', '0.10 m (Aft)', '84,150 MT', '76,500 MT', 77050, 76500, 76620, true, this)">
+              <div class="item-top">
+                <span class="item-id">SUR-2026-0112-004</span>
+                <span class="badge badge-danger">&gt; 0.5% Alert</span>
+              </div>
+              <div class="item-vessel">MV Pacific Titan</div>
+              <div class="item-meta">12 Nov 2026 • Rotterdam • <span class="value-difference">Diff: -0.71%</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="inspector-card">
+          <div class="inspector-header">
+            <div>
+              <h2 class="vessel-title" id="inspVessel">MV Ocean Star</h2>
+              <div class="vessel-sub" id="inspSub">SUR-2026-0114-001 • 14 Nov 2026 • Mumbai Port</div>
+            </div>
+            <div class="inspector-actions">
+              <button class="btn-approve" id="approveAuditButton" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Approve Audit
+              </button>
+              <button class="btn-pdf" id="editSurveyButton" type="button">Edit B/L</button>
+              <button class="btn-pdf" id="deleteSurveyButton" type="button" style="color:#DC2626;border-color:#FECACA;">Delete</button>
+              <button class="btn-pdf" onclick="window.print()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                PDF Report
+              </button>
+            </div>
+          </div>
+
+          <div class="section-title">Verified Draft Readings (m) · Bird's-eye view</div>
+          <div class="ship-draft-view" aria-label="Bird's-eye view of the vessel with draft readings">
+            <div class="ship-draft-point ship-draft-forward-port">
+              <span class="mark-station">Forward Port (FP)</span>
+              <strong class="mark-value" id="markFP">9.40 m</strong>
+                <span class="mark-status" id="markFPStatus">Survey Verified</span>
+            </div>
+            <div class="ship-plan">
+              <span class="ship-direction">Bow / Forward</span>
+              <svg class="ship-plan-svg" viewBox="0 0 180 360" role="img" aria-label="Top-down ship outline; bow forward, stern aft">
+                <path class="ship-hull" d="M90 8 C66 34 31 52 27 99 L18 290 Q18 336 90 352 Q162 336 162 290 L153 99 C149 52 114 34 90 8Z"/>
+                <path class="ship-deck" d="M90 28 C70 49 43 65 40 104 L33 286 Q33 321 90 337 Q147 321 147 286 L140 104 C137 65 110 49 90 28Z"/>
+                <rect class="ship-bridge" x="70" y="61" width="40" height="34" rx="5"/>
+                <rect class="ship-hatch" x="48" y="111" width="84" height="43" rx="4"/>
+                <rect class="ship-hatch" x="45" y="164" width="90" height="43" rx="4"/>
+                <rect class="ship-hatch" x="42" y="217" width="96" height="43" rx="4"/>
+                <path class="ship-stern-mark" d="M63 291 H117 M70 302 H110 M77 313 H103"/>
+                <text class="ship-centerline-label" x="90" y="187" text-anchor="middle">VESSEL</text>
+              </svg>
+              <span class="ship-direction">Stern / Aft</span>
+            </div>
+            <div class="ship-draft-point ship-draft-forward-starboard">
+              <span class="mark-station">Forward Starboard (FS)</span>
+              <strong class="mark-value" id="markFS">9.42 m</strong>
+                <span class="mark-status" id="markFSStatus">Survey Verified</span>
+            </div>
+            <div class="ship-draft-point ship-draft-mid-port">
+              <span class="mark-station">Midship Port (MP)</span>
+              <strong class="mark-value" id="markMP">9.47 m</strong>
+                <span class="mark-status" id="markMPStatus">Survey Verified</span>
+            </div>
+            <div class="ship-draft-point ship-draft-mid-starboard">
+              <span class="mark-station">Midship Starboard (MS)</span>
+              <strong class="mark-value" id="markMS">9.50 m</strong>
+                <span class="mark-status" id="markMSStatus">Survey Verified</span>
+            </div>
+            <div class="ship-draft-point ship-draft-aft-port">
+              <span class="mark-station">Aft Port (AP)</span>
+              <strong class="mark-value" id="markAP">9.55 m</strong>
+                <span class="mark-status" id="markAPStatus">Survey Verified</span>
+            </div>
+            <div class="ship-draft-point ship-draft-aft-starboard">
+              <span class="mark-station">Aft Starboard (AS)</span>
+              <strong class="mark-value" id="markAS">9.58 m</strong>
+                <span class="mark-status" id="markASStatus">Survey Verified</span>
+            </div>
+          </div>
+
+          <div class="section-title section-title-spaced">Hydrostatic Summary</div>
+          <div class="hydro-summary-grid">
+            <div class="hydro-tile">
+              <div class="hydro-label">Mean Draft</div>
+              <div class="hydro-value" id="hydroMean">9.49 m</div>
+            </div>
+            <div class="hydro-tile">
+              <div class="hydro-label">Trim (A/F)</div>
+              <div class="hydro-value" id="hydroTrim">0.15 m (Aft)</div>
+            </div>
+            <div class="hydro-tile">
+              <div class="hydro-label">Displacement</div>
+              <div class="hydro-value" id="hydroDisp">72,380 MT</div>
+            </div>
+            <div class="hydro-tile">
+              <div class="hydro-label">Calculated DWT</div>
+              <div class="hydro-value" id="hydroDwt">65,280 MT</div>
+            </div>
+          </div>
+
+          <div class="section-title section-title-spaced">Cargo &amp; Financial Reconciliation</div>
+          <div class="hydro-summary-grid">
+            <div class="hydro-tile">
+              <div class="hydro-label">Cargo Uplift (B/L)</div>
+              <div class="hydro-value" id="finBL">65,000 MT</div>
+            </div>
+            <div class="hydro-tile">
+              <div class="hydro-label">Ship Scale (Draft Survey)</div>
+              <div class="hydro-value" id="finDraft">65,280 MT</div>
+            </div>
+            <div class="hydro-tile hydro-tile-ok" id="finDiscTile">
+              <div class="hydro-label">Discrepancy (Shore vs Ship Scale)</div>
+              <div class="hydro-value" id="finDisc">-90 MT (-0.14%)</div>
+              <span class="disc-badge-green" id="finDiscBadge">Within 0.5% Limit</span>
+            </div>
+            <div class="hydro-tile">
+              <div class="hydro-label">Cargo (Shore Scale)</div>
+              <div class="hydro-value" id="finShore">65,190 MT</div>
+            </div>
+          </div>
+
+          <div class="signed-banner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#166534"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <span id="signedText">Surveyor Authenticated & Field Verified &bull; SUR-2026-0114-001</span>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function selectSurvey(id, vessel, port, date, fp, fs, mp, ms, ap, as, mean, trim, disp, dwt, blMt, draftMt, shoreMt, isVerified, el) {
+      document.querySelectorAll('.survey-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+
+      document.getElementById('inspVessel').innerText = vessel;
+      document.getElementById('inspSub').innerText = id + ' • ' + date + ' • ' + port;
+      document.getElementById('markFP').innerText = fp + ' m';
+      document.getElementById('markFS').innerText = fs + ' m';
+      document.getElementById('markMP').innerText = mp + ' m';
+      document.getElementById('markMS').innerText = ms + ' m';
+      document.getElementById('markAP').innerText = ap + ' m';
+      document.getElementById('markAS').innerText = as + ' m';
+      ['FP', 'FS', 'MP', 'MS', 'AP', 'AS'].forEach(mark => {
+        const status = document.getElementById('mark' + mark + 'Status');
+        status.innerText = isVerified ? 'Survey Verified' : 'Manual Edit';
+        status.style.color = isVerified ? '#15803D' : '#B45309';
+      });
+
+      document.getElementById('hydroMean').innerText = mean;
+      document.getElementById('hydroTrim').innerText = trim;
+      document.getElementById('hydroDisp').innerText = disp;
+      document.getElementById('hydroDwt').innerText = dwt;
+
+      const diffMt = shoreMt - draftMt;
+      const diffPct = draftMt > 0 ? (diffMt / draftMt) * 100 : 0;
+      const sign = diffMt > 0 ? '+' : '';
+      const isOverLimit = Math.abs(diffPct) > 0.5;
+
+      document.getElementById('finBL').innerText = blMt.toLocaleString() + ' MT';
+      document.getElementById('finDraft').innerText = draftMt.toLocaleString() + ' MT';
+      document.getElementById('finShore').innerText = shoreMt.toLocaleString() + ' MT';
+      document.getElementById('finDisc').innerText = sign + diffMt.toLocaleString() + ' MT (' + sign + diffPct.toFixed(2) + '%)';
+
+      const discTile = document.getElementById('finDiscTile');
+      const discBadge = document.getElementById('finDiscBadge');
+      if (isOverLimit) {
+        discTile.className = 'hydro-tile hydro-tile-danger';
+        discBadge.className = 'disc-badge-red';
+        discBadge.innerText = '> 0.5% Discrepancy';
+      } else {
+        discTile.className = 'hydro-tile hydro-tile-ok';
+        discBadge.className = 'disc-badge-green';
+        discBadge.innerText = 'Within 0.5% Limit';
+      }
+
+      document.getElementById('signedText').innerText = 'Surveyor Authenticated & Field Verified • ' + id;
+    }
+
+    function filterSurveys() {
+      const q = document.getElementById('surveySearch').value.toLowerCase();
+      const items = document.querySelectorAll('.survey-item');
+      items.forEach(it => {
+        const text = it.innerText.toLowerCase();
+        it.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+
+    function setFilter(filter, btn) {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+
+      const items = document.querySelectorAll('.survey-item');
+      items.forEach(it => {
+        if (filter === 'all') {
+          it.style.display = '';
+        } else if (filter === 'verified') {
+          it.style.display = it.innerText.includes('Verified') ? '' : 'none';
+        } else if (filter === 'flagged') {
+          it.style.display = (it.innerText.includes('Flagged') || it.innerText.includes('Alert')) ? '' : 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

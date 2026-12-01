@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Vessel Draft Survey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/shared.css">
+  <script src="js/auth.js"></script>
+  <script src="js/admin-data.js"></script>
+</head>
+
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand-section">
+        <div class="brand-header">
+          <a class="brand-link" href="https://www.codealytix.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Visit Codealytix website (opens in a new tab)">
+            <img class="brand-logo" src="Assets/Logo.png" alt="Codealytix Logo" />
+          </a>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-name">Vessel Draft Survey</span>
+          <span class="brand-subtitle">Admin Panel</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-container">
+      <ul class="nav-menu">
+        <li>
+          <a href="index.html" class="nav-link active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
+            </svg>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="fleet.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+              <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76" />
+              <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" />
+              <line x1="12" y1="1" x2="12" y2="5" />
+            </svg>
+            <span>Fleet / Ships</span>
+          </a>
+        </li>
+        <li>
+          <a href="stability.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M2 12h20" />
+              <path d="M12 2v20" />
+              <path d="m4.93 4.93 4.24 4.24" />
+              <path d="m14.83 9.17 4.24-4.24" />
+              <path d="m14.83 14.83 4.24 4.24" />
+              <path d="m4.93 19.07 4.24-4.24" />
+            </svg>
+            <span>Stability & Calibration</span>
+          </a>
+        </li>
+        <li>
+          <a href="surveyors.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Surveyors</span>
+          </a>
+        </li>
+        <li>
+          <a href="surveys.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            <span>Completed Surveys</span>
+          </a>
+        </li>
+        <li>
+          <a href="#settings" class="nav-link" onclick="alert('Offline Data Package v2.5 verified.'); return false;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span>App & Sync Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="offline-sync-card">
+        <div class="offline-status-row">
+          <span class="status-dot-pulse"></span>
+          <span>Offline Data Package: v2.5</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+
+    <header class="top-header">
+      <h1 class="header-title">Admin Dashboard</h1>
+      <div class="header-actions">
+        <div class="user-profile">
+          <div class="avatar-circle">AD</div>
+          <span class="user-name-text">Admin User</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <span class="kpi-label">Registered Ships</span>
+            <span class="kpi-number">24</span>
+          </div>
+          <div class="kpi-icon-box kpi-icon-blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+              <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <span class="kpi-label">Active Surveyors</span>
+            <span class="kpi-number">12</span>
+          </div>
+          <div class="kpi-icon-box kpi-icon-teal">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <span class="kpi-label">Surveys This Month</span>
+            <span class="kpi-number">145</span>
+          </div>
+          <div class="kpi-icon-box kpi-icon-indigo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 11 12 14 22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <span class="kpi-label">Needs Review</span>
+            <span class="kpi-number kpi-number-warning">3</span>
+          </div>
+          <div class="kpi-icon-box kpi-icon-amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-container-card">
+        <div class="table-header-toolbar">
+          <h2 class="table-title">Recent Synced Surveys</h2>
+          <div class="filter-pills-row">
+            <button class="filter-pill active" onclick="setFilter('all', this)">All</button>
+            <button class="filter-pill" onclick="setFilter('verified', this)">Verified</button>
+            <button class="filter-pill" onclick="setFilter('flagged', this)">Flagged</button>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr align="center">
+              <th>Survey ID</th>
+              <th>Vessel Name</th>
+              <th>Surveyor</th>
+              <th>Hydro. Draft & Disp.</th>
+              <th>Cargo (B/L vs Survey)</th>
+              <th>Short / Excess Lift (Target - B/L)</th>
+              <th>Discrepancy (Shore vs Ship)</th>
+              <th>Status</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="surveysBody">
+            <tr data-status="verified" align="center">
+              <td><span class="survey-id-tag">SUR-2026-0114-001</span></td>
+              <td>
+                <span class="vessel-name">MV Ocean Star</span>
+                <span class="vessel-imo">IMO: 9823456</span>
+              </td>
+              <td>Capt. R. Sharma</td>
+              <td>
+                <div class="draft-val">9.49 m</div>
+                <div class="disp-sub">72,380 MT</div>
+              </td>
+              <td>
+                <div class="draft-val">B/L: 65,000 MT</div>
+                <div class="disp-sub">Target: 65,280 MT</div>
+              </td>
+              <td><span class="badge badge-verified">+280 MT Excess (+0.43%)</span></td>
+              <td>
+                <div class="draft-val">-90 MT (-0.14%)</div>
+                <div class="disp-sub">Shore: 65,190 · Ship: 65,280 MT</div>
+              </td>
+              <td><span class="badge badge-verified">Survey Verified</span></td>
+              <td class="text-right">
+                <a href="surveys.html" class="action-btn">Audit</a>
+              </td>
+            </tr>
+
+            <tr data-status="flagged" align="center">
+              <td><span class="survey-id-tag">SUR-2026-0114-002</span></td>
+              <td>
+                <span class="vessel-name">MV Sea Horizon</span>
+                <span class="vessel-imo">IMO: 9745612</span>
+              </td>
+              <td>Capt. J. Van Dijk</td>
+              <td>
+                <div class="draft-val">8.65 m</div>
+                <div class="disp-sub">58,920 MT</div>
+              </td>
+              <td>
+                <div class="draft-val">B/L: 51,800 MT</div>
+                <div class="disp-sub">Target: 51,400 MT</div>
+              </td>
+              <td><span class="badge badge-danger">-400 MT Shortage (-0.77%)</span></td>
+              <td>
+                <div class="draft-val">+120 MT (+0.23%)</div>
+                <div class="disp-sub">Shore: 51,520 · Ship: 51,400 MT</div>
+              </td>
+              <td><span class="badge badge-flagged">Manual Override</span></td>
+              <td class="text-right">
+                <a href="surveys.html" class="action-btn">Audit</a>
+              </td>
+            </tr>
+
+            <tr data-status="verified" align="center">
+              <td><span class="survey-id-tag">SUR-2026-0113-007</span></td>
+              <td>
+                <span class="vessel-name">MV Atlantic Voyager</span>
+                <span class="vessel-imo">IMO: 9651042</span>
+              </td>
+              <td>Capt. S. Al-Mansoori</td>
+              <td>
+                <div class="draft-val">10.15 m</div>
+                <div class="disp-sub">76,200 MT</div>
+              </td>
+              <td>
+                <div class="draft-val">B/L: 68,000 MT</div>
+                <div class="disp-sub">Target: 68,100 MT</div>
+              </td>
+              <td><span class="badge badge-verified">+100 MT Excess (+0.15%)</span></td>
+              <td>
+                <div class="draft-val">-50 MT (-0.07%)</div>
+                <div class="disp-sub">Shore: 68,050 · Ship: 68,100 MT</div>
+              </td>
+              <td><span class="badge badge-verified">Survey Verified</span></td>
+              <td class="text-right">
+                <a href="surveys.html" class="action-btn">Audit</a>
+              </td>
+            </tr>
+
+            <tr data-status="flagged" align="center">
+              <td><span class="survey-id-tag">SUR-2026-0112-004</span></td>
+              <td>
+                <span class="vessel-name">MV Pacific Titan</span>
+                <span class="vessel-imo">IMO: 9745120</span>
+              </td>
+              <td>Eng. Alex Wong</td>
+              <td>
+                <div class="draft-val">11.20 m</div>
+                <div class="disp-sub">84,150 MT</div>
+              </td>
+              <td>
+                <div class="draft-val">B/L: 77,050 MT</div>
+                <div class="disp-sub">Target: 76,500 MT</div>
+              </td>
+              <td><span class="badge badge-danger">-550 MT Shortage (-0.71%)</span></td>
+              <td>
+                <div class="draft-val">+120 MT (+0.16%)</div>
+                <div class="disp-sub">Shore: 76,620 · Ship: 76,500 MT</div>
+              </td>
+              <td><span class="badge badge-verified">Survey Verified</span></td>
+              <td class="text-right">
+                <a href="surveys.html" class="action-btn">Audit</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function setFilter(status, btn) {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+
+      const rows = document.querySelectorAll('#surveysBody tr');
+      rows.forEach(row => {
+        if (status === 'all') {
+          row.style.display = '';
+        } else if (row.getAttribute('data-status') === status) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrator Sign In — Vessel Draft Survey</title>
+  <link rel="stylesheet" href="css/login.css">
+  <script src="js/auth.js"></script>
+</head>
+<body>
+  <main class="login-shell">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="brand-mark" aria-hidden="true">⚓</div>
+      <p class="eyebrow">VESSEL DRAFT SURVEY</p>
+      <h1 id="login-title">Administrator sign in</h1>
+      <p class="intro">Access completed surveys, draft evidence and review controls.</p>
+      <form id="loginForm" novalidate>
+        <label for="identifier">Username or email</label>
+        <input id="identifier" name="identifier" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <details>
+          <summary>Server connection</summary>
+          <label for="serverUrl">API base URL</label>
+          <input id="serverUrl" name="serverUrl" value="https://surviwer-production.up.railway.app" inputmode="url">
+        </details>
+        <p id="loginError" class="login-error" role="alert" hidden></p>
+        <button id="loginButton" type="submit">Sign in</button>
+      </form>
+    </section>
+  </main>
+  <script>
+    (function () {
+      const form = document.getElementById('loginForm');
+      const button = document.getElementById('loginButton');
+      const error = document.getElementById('loginError');
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        error.hidden = true;
+        button.disabled = true;
+        button.textContent = 'Signing in…';
+        try {
+          await window.VesselSurveyAuth.adminLogin(
+            document.getElementById('identifier').value,
+            document.getElementById('password').value,
+            document.getElementById('serverUrl').value,
+          );
+          window.location.href = 'index.html';
+        } catch (err) {
+          error.textContent = err.message || 'Sign-in failed.';
+          error.hidden = false;
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Sign in';
+        }
+      });
+    }());
+  </script>
+</body>
+</html>

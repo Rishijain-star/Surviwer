@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stability & Calibration — Vessel Draft Survey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/stability.css">
+  <link rel="stylesheet" href="css/shared.css">
+  <script src="js/auth.js"></script>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand-section">
+        <div class="brand-header">
+          <a class="brand-link" href="https://www.codealytix.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Visit Codealytix website (opens in a new tab)">
+            <img class="brand-logo" src="Assets/Logo.png" alt="Codealytix">
+          </a>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-name">Vessel Draft Survey</span>
+          <span class="brand-subtitle">Admin Panel</span>
+        </div>
+      </div>
+
+      <nav class="nav-container">
+        <ul class="nav-menu">
+          <li>
+            <a href="index.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="fleet.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><line x1="12" y1="1" x2="12" y2="5"/></svg>
+              <span>Fleet / Ships</span>
+            </a>
+          </li>
+          <li>
+            <a href="stability.html" class="nav-link active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 12h20"/><path d="M12 2v20"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m4.93 19.07 4.24-4.24"/></svg>
+              <span>Stability & Calibration</span>
+            </a>
+          </li>
+          <li>
+            <a href="surveyors.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Surveyors</span>
+            </a>
+          </li>
+          <li>
+            <a href="surveys.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Completed Surveys</span>
+            </a>
+          </li>
+          <li>
+            <a href="#settings" class="nav-link" onclick="alert('Offline Data Package v2.5 verified.'); return false;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>App & Sync Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="offline-sync-card">
+        <span class="status-dot-pulse"></span>
+        <span>Offline Data Package: v2.5</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <h1 class="header-title">Stability & Calibration</h1>
+    </header>
+
+    <main class="content-area">
+
+      <section class="vessel-control-card">
+        <div class="control-left">
+          <span class="control-label">Select Vessel:</span>
+          <select class="vessel-select" id="vesselSelect" onchange="changeVessel()">
+            <option value="ocean_star">MV Ocean Star (IMO: 9823456)</option>
+            <option value="pacific_titan">Pacific Titan (IMO: 9745120)</option>
+            <option value="atlantic_voyager">Atlantic Voyager (IMO: 9651042)</option>
+          </select>
+        </div>
+
+        <div class="control-right">
+          <span class="status-badge" id="tableStatusBadge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Loading Table...
+          </span>
+          <input type="file" id="csvUploadInput" accept=".csv" style="display:none" onchange="handleCsvUpload(event)">
+          <button class="btn-upload" onclick="document.getElementById('csvUploadInput').click()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Table (.csv)
+          </button>
+        </div>
+      </section>
+
+      <div class="content-grid">
+
+        <section class="table-card">
+          <div class="card-header-bar">
+            <span>Hydrostatic Table Preview (Draft vs Displacement)</span>
+            <span class="interval-note" id="intervalNote">Live Database</span>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Draft (m)</th>
+                <th>Displacement (MT)</th>
+                <th>TPC (t/cm)</th>
+                <th>LCF (m)</th>
+                <th>MTC (t-m)</th>
+              </tr>
+            </thead>
+            <tbody id="hydroBody">
+              <tr><td colspan="5" style="text-align:center;color:#64748B;padding:20px;">Select a vessel to inspect hydrostatic points.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="quick-check-card">
+          <h3 class="quick-check-title">Quick Draft Verification</h3>
+
+          <div class="form-group">
+            <label class="form-label">Test Draft (m)</label>
+            <input type="number" step="0.01" class="form-input" id="testDraftInput" value="9.49" oninput="calculateTestDisp()">
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">Interpolated Displacement</div>
+            <div class="result-value" id="testResultDisp">—</div>
+          </div>
+
+          <p class="calculation-note">
+            Linearly interpolates directly against the live vessel hydrostatic table stored in the database.
+          </p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let hydroPoints = [];
+
+    async function loadStabilityVessels() {
+      const auth = window.VesselSurveyAuth;
+      if (!auth || !auth.token()) return;
+      try {
+        const res = await auth.request('/api/v1/vessels?per_page=100');
+        const vessels = res.data || [];
+        const sel = document.getElementById('vesselSelect');
+        sel.innerHTML = vessels.map(v => `<option value="${v.id}">${v.name} (IMO: ${v.imo_number || '—'})</option>`).join('');
+        if (vessels.length) {
+          await changeVessel();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function changeVessel() {
+      const id = document.getElementById('vesselSelect').value;
+      if (!id) return;
+      try {
+        const res = await window.VesselSurveyAuth.request('/api/v1/vessels/' + encodeURIComponent(id));
+        hydroPoints = res.hydrostatic_points || [];
+        document.getElementById('tableStatusBadge').innerText = hydroPoints.length >= 2
+          ? 'Table Active (' + hydroPoints.length + ' Draft Intervals)'
+          : 'No Hydrostatic Data';
+        const body = document.getElementById('hydroBody');
+        if (!hydroPoints.length) {
+          body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748B;padding:20px;">No hydrostatic points uploaded yet. Upload a CSV (draft_m,displacement_mt,tpc_mt_per_cm,lcf_m,mtc_mt_m).</td></tr>';
+        } else {
+          body.innerHTML = hydroPoints.slice(0, 60).map(p => `<tr>
+            <td><strong>${Number(p.draft_m).toFixed(2)} m</strong></td>
+            <td>${Number(p.displacement_mt).toLocaleString()} MT</td>
+            <td>${Number(p.tpc_mt_per_cm || 0).toFixed(2)}</td>
+            <td>${Number(p.lcf_m || 0).toFixed(2)}</td>
+            <td>${Number(p.mtc_mt_m || 0).toFixed(1)}</td>
+          </tr>`).join('');
+          document.getElementById('testDraftInput').value = Number(hydroPoints[Math.floor(hydroPoints.length / 2)].draft_m).toFixed(2);
+          calculateTestDisp();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function calculateTestDisp() {
+      const draft = parseFloat(document.getElementById('testDraftInput').value);
+      const out = document.getElementById('testResultDisp');
+      if (isNaN(draft) || hydroPoints.length < 2) {
+        out.innerText = '—';
+        return;
+      }
+      const first = hydroPoints[0];
+      const last = hydroPoints[hydroPoints.length - 1];
+      if (draft < Number(first.draft_m) || draft > Number(last.draft_m)) {
+        out.innerText = 'Out of range';
+        return;
+      }
+      for (let i = 0; i < hydroPoints.length - 1; i++) {
+        const a = hydroPoints[i];
+        const b = hydroPoints[i + 1];
+        const da = Number(a.draft_m);
+        const db = Number(b.draft_m);
+        if (draft >= da && draft <= db) {
+          const frac = db === da ? 0 : (draft - da) / (db - da);
+          const disp = Number(a.displacement_mt) + (Number(b.displacement_mt) - Number(a.displacement_mt)) * frac;
+          out.innerText = Math.round(disp).toLocaleString() + ' MT';
+          return;
+        }
+      }
+    }
+
+    async function handleCsvUpload(event) {
+      const file = event.target.files[0];
+      const vesselId = document.getElementById('vesselSelect').value;
+      if (!file || !vesselId) return;
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const points = [];
+      for (const line of lines) {
+        const cols = line.split(',').map(c => parseFloat(c.trim()));
+        if (cols.length >= 5 && cols.every(n => !isNaN(n))) {
+          points.push({
+            draft_m: cols[0],
+            displacement_mt: cols[1],
+            tpc_mt_per_cm: cols[2],
+            lcf_m: cols[3],
+            mtc_mt_m: cols[4],
+          });
+        }
+      }
+      if (points.length < 2) {
+        alert('CSV must contain at least 2 numeric rows: draft_m,displacement_mt,tpc_mt_per_cm,lcf_m,mtc_mt_m');
+        return;
+      }
+      try {
+        await window.VesselSurveyAuth.request('/api/v1/vessels/' + encodeURIComponent(vesselId) + '/hydrostatics', {
+          method: 'POST',
+          body: JSON.stringify({ points }),
+        });
+        alert('Uploaded ' + points.length + ' hydrostatic intervals successfully!');
+        await changeVessel();
+      } catch (err) {
+        alert(err.message || 'Upload failed.');
+      }
+    }
+
+    window.addEventListener('vessel-admin-ready', loadStabilityVessels);
+  </script>
+</body>
+</html>

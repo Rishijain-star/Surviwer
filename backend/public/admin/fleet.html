@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fleet / Ships — Vessel Draft Survey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/fleet.css">
+  <link rel="stylesheet" href="css/shared.css">
+  <script src="js/auth.js"></script>
+</head>
+
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand-section">
+        <div class="brand-header">
+          <a class="brand-link" href="https://www.codealytix.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Visit Codealytix website (opens in a new tab)">
+            <img class="brand-logo" src="Assets/Logo.png" alt="Codealytix">
+          </a>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-name">Vessel Draft Survey</span>
+          <span class="brand-subtitle">Admin Panel</span>
+        </div>
+      </div>
+
+      <nav class="nav-container">
+        <ul class="nav-menu">
+          <li>
+            <a href="index.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="3" y="3" width="7" height="9" rx="1" />
+                <rect x="14" y="3" width="7" height="5" rx="1" />
+                <rect x="14" y="12" width="7" height="9" rx="1" />
+                <rect x="3" y="16" width="7" height="5" rx="1" />
+              </svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="fleet.html" class="nav-link active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.5 0 2.5 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+                <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76" />
+                <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" />
+                <line x1="12" y1="1" x2="12" y2="5" />
+              </svg>
+              <span>Fleet / Ships</span>
+            </a>
+          </li>
+          <li>
+            <a href="stability.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M2 12h20" />
+                <path d="M12 2v20" />
+                <path d="m4.93 4.93 4.24 4.24" />
+                <path d="m14.83 9.17 4.24-4.24" />
+                <path d="m14.83 14.83 4.24 4.24" />
+                <path d="m4.93 19.07 4.24-4.24" />
+              </svg>
+              <span>Stability & Calibration</span>
+            </a>
+          </li>
+          <li>
+            <a href="surveyors.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              <span>Surveyors</span>
+            </a>
+          </li>
+          <li>
+            <a href="surveys.html" class="nav-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+              <span>Completed Surveys</span>
+            </a>
+          </li>
+          <li>
+            <a href="#settings" class="nav-link" onclick="alert('Offline Data Package v2.5 verified.'); return false;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <span>App & Sync Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="offline-sync-card">
+        <div class="offline-status-row">
+          <span class="status-dot-pulse"></span>
+          <span>Offline Data Package: v2.5</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <h1 class="header-title">Fleet / Ships Management</h1>
+      <div class="header-actions">
+        <button class="btn-primary" onclick="openAddShip()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Add New Ship</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <div class="toolbar-row">
+        <div class="search-input-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="text" id="shipSearch" placeholder="Search ship name or IMO..." oninput="filterShips()">
+        </div>
+
+        <div class="filter-pills-row">
+          <button class="filter-pill active" onclick="setFilter('all', this)">All Ships (24)</button>
+          <button class="filter-pill" onclick="setFilter('configured', this)">Configured (22)</button>
+          <button class="filter-pill" onclick="setFilter('pending', this)">Pending (2)</button>
+        </div>
+      </div>
+
+      <section class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Vessel Name & IMO</th>
+              <th>Vessel Type</th>
+              <th>Deadweight (DWT)</th>
+              <th>Stability Status</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="vesselsBody">
+            <tr data-status="configured">
+              <td>
+                <span class="vessel-name">MV Ocean Star</span>
+                <span class="vessel-imo">IMO: 9823456</span>
+              </td>
+              <td>Bulk Carrier</td>
+              <td><strong>74,500 MT</strong></td>
+              <td><span class="badge badge-configured">Configured</span></td>
+              <td class="text-right">
+                <button class="btn-edit"
+                  onclick="editShip('MV Ocean Star', '9823456', 'Bulk Carrier', '74,500')">Edit</button>
+              </td>
+            </tr>
+
+            <tr data-status="configured">
+              <td>
+                <span class="vessel-name">Pacific Titan</span>
+                <span class="vessel-imo">IMO: 9745120</span>
+              </td>
+              <td>Capesize Bulk</td>
+              <td><strong>180,000 MT</strong></td>
+              <td><span class="badge badge-configured">Configured</span></td>
+              <td class="text-right">
+                <button class="btn-edit"
+                  onclick="editShip('Pacific Titan', '9745120', 'Capesize Bulk', '180,000')">Edit</button>
+              </td>
+            </tr>
+
+            <tr data-status="pending">
+              <td>
+                <span class="vessel-name">Atlantic Voyager</span>
+                <span class="vessel-imo">IMO: 9651042</span>
+              </td>
+              <td>Container (5,500 TEU)</td>
+              <td><strong>68,200 MT</strong></td>
+              <td><span class="badge badge-pending">Pending Config</span></td>
+              <td class="text-right">
+                <button class="btn-edit"
+                  onclick="editShip('Atlantic Voyager', '9651042', 'Container', '68,200')">Edit</button>
+              </td>
+            </tr>
+
+            <tr data-status="configured">
+              <td>
+                <span class="vessel-name">Nordic Pioneer</span>
+                <span class="vessel-imo">IMO: 9882314</span>
+              </td>
+              <td>Panamax Bulk</td>
+              <td><strong>82,000 MT</strong></td>
+              <td><span class="badge badge-configured">Configured</span></td>
+              <td class="text-right">
+                <button class="btn-edit"
+                  onclick="editShip('Nordic Pioneer', '9882314', 'Panamax Bulk', '82,000')">Edit</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="shipModal" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Add New Vessel</h3>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Ship Name *</label>
+        <input type="text" class="form-input" id="shipNameInput" placeholder="e.g. MV Ocean Star">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">IMO Number (7 digits)</label>
+        <input type="text" class="form-input" id="imoInput" placeholder="e.g. 9823456">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Flag</label>
+        <input type="text" class="form-input" id="flagInput" placeholder="e.g. Panama">
+      </div>
+
+      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label class="form-label">LBP (m) *</label>
+          <input type="number" step="0.01" class="form-input" id="lbpInput" placeholder="222.0">
+        </div>
+        <div>
+          <label class="form-label">LBM (m) *</label>
+          <input type="number" step="0.01" class="form-input" id="lbmInput" placeholder="220.0">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Lightship / DWT (MT)</label>
+        <input type="number" step="0.1" class="form-input" id="dwtInput" placeholder="e.g. 7450">
+      </div>
+
+      <button class="btn-primary button-full-width" id="saveShipBtn" onclick="saveShip()">
+        Save Vessel
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let vesselsCache = [];
+    let editingVesselId = null;
+
+    function escapeHtml(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    async function loadVessels() {
+      const auth = window.VesselSurveyAuth;
+      if (!auth || !auth.token()) return;
+      try {
+        const res = await auth.request('/api/v1/vessels?per_page=100');
+        vesselsCache = res.data || [];
+        renderVessels(vesselsCache);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderVessels(list) {
+      const body = document.getElementById('vesselsBody');
+      if (!list.length) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748B;padding:24px;">No vessels registered yet. Click "+ Add Ship" to create one.</td></tr>';
+        return;
+      }
+      body.innerHTML = list.map(v => {
+        const configured = (v.hydrostatic_points_count || 0) >= 2;
+        return `<tr data-status="${configured ? 'configured' : 'pending'}">
+          <td>
+            <span class="vessel-name">${escapeHtml(v.name)}</span>
+            <span class="vessel-imo">IMO: ${escapeHtml(v.imo_number || '—')}</span>
+          </td>
+          <td>${escapeHtml(v.flag || '—')}</td>
+          <td>${v.lbp_m ? Number(v.lbp_m).toFixed(1) + ' m' : '—'} / ${v.lightship_mt ? Number(v.lightship_mt).toLocaleString() + ' MT' : '—'}</td>
+          <td><span class="badge ${configured ? 'badge-configured' : 'badge-pending'}">${configured ? 'Configured (' + v.hydrostatic_points_count + ' pts)' : 'Stability Pending'}</span></td>
+          <td class="text-right" style="display:flex;gap:8px;justify-content:flex-end;">
+            <button class="btn-edit" onclick="editShip('${escapeHtml(v.id)}')">Edit</button>
+            <button class="btn-edit" style="color:#DC2626;border-color:#FECACA;" onclick="deleteShip('${escapeHtml(v.id)}', '${escapeHtml(v.name)}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function openAddShip() {
+      editingVesselId = null;
+      document.getElementById('modalTitle').innerText = 'Add New Vessel';
+      document.getElementById('shipNameInput').value = '';
+      document.getElementById('imoInput').value = '';
+      document.getElementById('flagInput').value = '';
+      document.getElementById('lbpInput').value = '222.0';
+      document.getElementById('lbmInput').value = '220.0';
+      document.getElementById('dwtInput').value = '7100';
+      document.getElementById('shipModal').classList.add('active');
+    }
+
+    function editShip(id) {
+      const v = vesselsCache.find(x => x.id === id);
+      if (!v) return;
+      editingVesselId = id;
+      document.getElementById('modalTitle').innerText = 'Edit Vessel: ' + v.name;
+      document.getElementById('shipNameInput').value = v.name || '';
+      document.getElementById('imoInput').value = v.imo_number || '';
+      document.getElementById('flagInput').value = v.flag || '';
+      document.getElementById('lbpInput').value = v.lbp_m || '';
+      document.getElementById('lbmInput').value = v.lbm_m || '';
+      document.getElementById('dwtInput').value = v.lightship_mt || '';
+      document.getElementById('shipModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('shipModal').classList.remove('active');
+    }
+
+    async function saveShip() {
+      const name = document.getElementById('shipNameInput').value.trim();
+      const imo = document.getElementById('imoInput').value.trim();
+      const flag = document.getElementById('flagInput').value.trim();
+      const lbp = parseFloat(document.getElementById('lbpInput').value);
+      const lbm = parseFloat(document.getElementById('lbmInput').value);
+      const lightship = document.getElementById('dwtInput').value.trim();
+
+      if (!name || !lbp || !lbm) {
+        alert('Ship Name, LBP, and LBM are required.');
+        return;
+      }
+
+      const payload = {
+        name,
+        imo_number: imo || null,
+        flag: flag || null,
+        lbp_m: lbp,
+        lbm_m: lbm,
+        lightship_mt: lightship ? parseFloat(lightship) : null,
+      };
+
+      const btn = document.getElementById('saveShipBtn');
+      btn.disabled = true;
+      try {
+        if (editingVesselId) {
+          await window.VesselSurveyAuth.request('/api/v1/vessels/' + encodeURIComponent(editingVesselId), {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+          });
+        } else {
+          await window.VesselSurveyAuth.request('/api/v1/vessels', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+        }
+        closeModal();
+        await loadVessels();
+      } catch (err) {
+        alert(err.message || 'Could not save vessel.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteShip(id, name) {
+      if (!confirm('Delete vessel "' + name + '"?')) return;
+      try {
+        await window.VesselSurveyAuth.request('/api/v1/vessels/' + encodeURIComponent(id), {
+          method: 'DELETE',
+        });
+        await loadVessels();
+      } catch (err) {
+        alert(err.message || 'Could not delete vessel.');
+      }
+    }
+
+    function filterShips() {
+      const q = document.getElementById('shipSearch').value.toLowerCase();
+      const rows = document.querySelectorAll('#vesselsBody tr');
+      rows.forEach(r => {
+        r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    function setFilter(filter, btn) {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const rows = document.querySelectorAll('#vesselsBody tr');
+      rows.forEach(row => {
+        row.style.display = (filter === 'all' || row.getAttribute('data-status') === filter) ? '' : 'none';
+      });
+    }
+
+    window.addEventListener('vessel-admin-ready', loadVessels);
+  </script>
+</body>
+
+</html>
