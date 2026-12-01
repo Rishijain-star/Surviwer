@@ -1,5 +1,8 @@
 abstract final class AppConfig {
-  static const apiBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static const apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://surviwer-production.up.railway.app',
+  );
   static const firebaseEnabled =
       String.fromEnvironment('FIREBASE_ENABLED', defaultValue: 'false') ==
       'true';

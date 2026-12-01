@@ -1,7 +1,7 @@
 (function () {
   const tokenKey = 'vessel_draft_admin_token';
   const apiKey = 'vessel_draft_api_base_url';
-  const defaultApiBase = 'http://127.0.0.1:8001';
+  const defaultApiBase = 'https://surviwer-production.up.railway.app';
 
   function apiBase() {
     return (window.localStorage.getItem(apiKey) || defaultApiBase).replace(/\/$/, '');
