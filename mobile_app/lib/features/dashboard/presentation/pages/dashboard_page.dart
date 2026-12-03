@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/config/app_config.dart';
 import '../../../../app/router/route_names.dart';
@@ -96,7 +97,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           data: s,
           vesselName: (vessel?['name'] ?? s['id'] ?? 'Survey').toString(),
           imo: (vessel?['imo_number'] ?? s['imo'] ?? '—').toString(),
-          date: (s['survey_date'] ?? '—').toString(),
+          date: _formatSurveyDate(
+            s['survey_date'],
+            timestamp: s['created_at'] ?? s['updated_at'],
+          ),
           surveyType: (s['survey_type'] ?? 'Draft Survey').toString(),
           status: (s['status'] ?? 'draft').toString(),
         );
@@ -125,7 +129,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           try {
             payload = jsonDecode(row.payloadJson) as Map<String, dynamic>;
             shipName = (payload['ship_name'] ?? row.shipId).toString();
-            date = (payload['survey_date'] ?? 'Offline').toString();
+            date = _formatSurveyDate(
+              payload['survey_date'],
+              timestamp: row.updatedAt.toIso8601String(),
+            );
           } catch (_) {}
           return _RecentSurvey(
             data: payload,
@@ -540,6 +547,21 @@ class _DashboardAction extends StatelessWidget {
       ),
     );
   }
+}
+
+String _formatSurveyDate(Object? dateValue, {Object? timestamp}) {
+  final timestampValue = DateTime.tryParse(timestamp?.toString() ?? '');
+  if (timestampValue != null) {
+    return DateFormat('dd MMM yyyy, HH:mm').format(timestampValue.toLocal());
+  }
+
+  final date = DateTime.tryParse(dateValue?.toString() ?? '');
+  if (date != null) {
+    return DateFormat('dd MMM yyyy').format(date.toLocal());
+  }
+
+  final fallback = dateValue?.toString().trim();
+  return fallback == null || fallback.isEmpty ? '—' : fallback;
 }
 
 class _RecentSurveyCard extends StatelessWidget {
