@@ -9,10 +9,13 @@ use App\Notifications\LoginOtpNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class AuthController extends Controller
 {
@@ -48,7 +51,7 @@ class AuthController extends Controller
             'code_hash' => Hash::make($code),
             'expires_at' => now()->addMinutes(10),
         ]);
-        Notification::route('mail', $user->email)->notify(new LoginOtpNotification($code));
+        $this->sendLoginOtp($user, $code);
 
         $payload = [
             'message' => 'If the account exists, a verification code has been sent.',
@@ -216,6 +219,40 @@ class AuthController extends Controller
                     ->orWhere('phone', $identifier);
             })
             ->first();
+    }
+
+    private function sendLoginOtp(User $user, string $code): void
+    {
+        $brevoKey = (string) config('services.brevo.key');
+        if ($brevoKey !== '') {
+            $response = Http::acceptJson()
+                ->withHeaders(['api-key' => $brevoKey])
+                ->timeout(15)
+                ->post((string) config('services.brevo.endpoint'), [
+                    'sender' => [
+                        'email' => (string) config('mail.from.address'),
+                        'name' => (string) config('mail.from.name'),
+                    ],
+                    'to' => [
+                        ['email' => $user->email],
+                    ],
+                    'subject' => 'Your Vessel Draft Survey login code',
+                    'textContent' => "Your one-time login code is {$code}. This code expires in 10 minutes and can be used only once. If you did not request this code, contact your administrator.",
+                    'htmlContent' => '<p>Your one-time login code is <strong>'.e($code).'</strong>.</p><p>This code expires in 10 minutes and can be used only once.</p><p>If you did not request this code, contact your administrator.</p>',
+                ]);
+
+            if ($response->failed()) {
+                Log::error('Brevo OTP delivery failed', [
+                    'status' => $response->status(),
+                    'response' => $response->json(),
+                ]);
+                throw new RuntimeException('Unable to send the verification code.');
+            }
+
+            return;
+        }
+
+        Notification::route('mail', $user->email)->notify(new LoginOtpNotification($code));
     }
 
     private function tokenResponse(User $user, string $deviceName): JsonResponse
