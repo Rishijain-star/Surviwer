@@ -88,7 +88,9 @@ class _ParticularsActions extends ConsumerWidget {
       final rawPoints =
           (res.data?['hydrostatic_points'] as List<dynamic>?) ?? [];
       if (rawPoints.isNotEmpty) {
-        await db.into(db.shipParticulars).insertOnConflictUpdate(
+        await db
+            .into(db.shipParticulars)
+            .insertOnConflictUpdate(
               ShipParticularsCompanion.insert(
                 id: 'vessel:${ship.id}',
                 shipId: ship.id,
@@ -136,13 +138,36 @@ class _ParticularsActions extends ConsumerWidget {
         _OutlineActionButton(
           icon: Icons.description_outlined,
           label: 'Stability Booklet',
-          onPressed: () {},
+          onPressed: () async {
+            final points = await _loadHydrostaticPoints(ref, ship);
+            if (!context.mounted) return;
+            showDialog<void>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('Stability Booklet'),
+                content: Text(
+                  points.isEmpty
+                      ? 'No hydrostatic table is cached for this ship yet.'
+                      : '${points.length} hydrostatic points are available for calculation.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text('Close'),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
         const SizedBox(height: 10),
         _OutlineActionButton(
           icon: Icons.content_paste_search_rounded,
           label: 'Survey History',
-          onPressed: () {},
+          onPressed: () => context.pushNamed(
+            RouteNames.surveyHistory,
+            extra: {'vesselId': ship.id, 'vesselName': ship.name},
+          ),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -360,10 +385,7 @@ class _OutlineActionButton extends StatelessWidget {
         icon: Icon(icon, size: 20),
         label: Text(
           label,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.oceanBlue,

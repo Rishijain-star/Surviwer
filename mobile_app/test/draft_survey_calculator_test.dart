@@ -89,61 +89,64 @@ void main() {
     );
   });
 
-  test('matches real-world maritime benchmark problem (LBP 175m, density 1.018)', () {
-    const benchProfile = ShipHydrostaticProfile(
-      lbp: 175.0,
-      lbm: 175.0,
-      lightShip: 3000.0,
-      forwardMarkDistance: 0.0,
-      midMarkDistance: 0.0,
-      aftMarkDistance: 0.0,
-    );
-    const benchReadings = DraftSurveyReadings(
-      forwardPort: 5.20,
-      forwardStarboard: 5.20,
-      midPort: 5.62,
-      midStarboard: 5.62,
-      aftPort: 6.00,
-      aftStarboard: 6.00,
-    );
-    const benchTable = [
-      HydrostaticPoint(
-        draft: 5.00,
-        displacement: 13462.5,
-        lcf: 1.50,
-        tpc: 25.0,
-        mctc: 199.262,
-      ),
-      HydrostaticPoint(
-        draft: 5.615,
-        displacement: 15000.0,
-        lcf: 1.50,
-        tpc: 25.0,
-        mctc: 200.000,
-      ),
-      HydrostaticPoint(
-        draft: 6.20,
-        displacement: 16462.5,
-        lcf: 1.50,
-        tpc: 25.0,
-        mctc: 200.702,
-      ),
-    ];
+  test(
+    'matches real-world maritime benchmark problem (LBP 175m, density 1.018)',
+    () {
+      const benchProfile = ShipHydrostaticProfile(
+        lbp: 175.0,
+        lbm: 175.0,
+        lightShip: 3000.0,
+        forwardMarkDistance: 0.0,
+        midMarkDistance: 0.0,
+        aftMarkDistance: 0.0,
+      );
+      const benchReadings = DraftSurveyReadings(
+        forwardPort: 5.20,
+        forwardStarboard: 5.20,
+        midPort: 5.62,
+        midStarboard: 5.62,
+        aftPort: 6.00,
+        aftStarboard: 6.00,
+      );
+      const benchTable = [
+        HydrostaticPoint(
+          draft: 5.00,
+          displacement: 13462.5,
+          lcf: 1.50,
+          tpc: 25.0,
+          mctc: 199.262,
+        ),
+        HydrostaticPoint(
+          draft: 5.615,
+          displacement: 15000.0,
+          lcf: 1.50,
+          tpc: 25.0,
+          mctc: 200.000,
+        ),
+        HydrostaticPoint(
+          draft: 6.20,
+          displacement: 16462.5,
+          lcf: 1.50,
+          tpc: 25.0,
+          mctc: 200.702,
+        ),
+      ];
 
-    final res = DraftSurveyCalculator.calculate(
-      readings: benchReadings,
-      profile: benchProfile,
-      hydrostaticTable: benchTable,
-      deductables: const [],
-      density: 1.018,
-    );
+      final res = DraftSurveyCalculator.calculate(
+        readings: benchReadings,
+        profile: benchProfile,
+        hydrostaticTable: benchTable,
+        deductables: const [],
+        density: 1.018,
+      );
 
-    expect(res.quarterMeanDraft, 5.615);
-    expect(res.realTrim, 0.8);
-    expect(res.swDisplacement, 15000.0);
-    expect(res.firstTrimCorrection, 17.143);
-    expect(res.secondTrimCorrection, 0.219);
-    expect(res.densityCorrection, -102.558);
-    expect(res.finalDisplacement, closeTo(14914.805, 0.001));
-  });
+      expect(res.quarterMeanDraft, 5.615);
+      expect(res.realTrim, 0.8);
+      expect(res.swDisplacement, 15000.0);
+      expect(res.firstTrimCorrection, 17.143);
+      expect(res.secondTrimCorrection, 0.219);
+      expect(res.densityCorrection, -102.558);
+      expect(res.finalDisplacement, closeTo(14914.805, 0.001));
+    },
+  );
 }

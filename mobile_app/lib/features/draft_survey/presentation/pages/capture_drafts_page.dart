@@ -18,36 +18,42 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
   int _activeStationIndex = 0;
   bool _isProcessingOcr = false;
   final ImagePicker _picker = ImagePicker();
+  final Map<String, List<double>> _samplesByStation = {};
 
-  static const _stations = [
-    _DraftStation(
-      stepText: '1 OF 4',
-      title: 'Forward - Port (FP)',
-      code: 'FP',
-      pinFraction: 0.18,
-    ),
-    _DraftStation(
-      stepText: '2 OF 4',
-      title: 'Forward - Starboard (FS)',
-      code: 'FS',
-      pinFraction: 0.18,
-    ),
-    _DraftStation(
-      stepText: '3 OF 4',
-      title: 'Aft - Port (AP)',
-      code: 'AP',
-      pinFraction: 0.82,
-    ),
-    _DraftStation(
-      stepText: '4 OF 4',
-      title: 'Aft - Starboard (AS)',
-      code: 'AS',
-      pinFraction: 0.82,
-    ),
-  ];
+  List<_DraftStation> get _stations {
+    final starboard =
+        ref.read(activeSurveyProvider).alongsideSide == 'starboard';
+    final codes = starboard
+        ? const ['FS', 'MS', 'AS', 'MP']
+        : const ['FP', 'MP', 'AP', 'MS'];
+    return codes
+        .asMap()
+        .entries
+        .map((entry) {
+          final code = entry.value;
+          final side = code.endsWith('S') ? 'Starboard' : 'Port';
+          final area = code.startsWith('F')
+              ? 'Forward'
+              : code.startsWith('A')
+              ? 'Aft'
+              : 'Mid';
+          return _DraftStation(
+            stepText: '${entry.key + 1} OF 4',
+            title: '$area - $side ($code)',
+            code: code,
+            pinFraction: area == 'Aft'
+                ? 0.82
+                : area == 'Forward'
+                ? 0.18
+                : 0.50,
+          );
+        })
+        .toList(growable: false);
+  }
 
   Future<void> _captureAndExtract(ImageSource source) async {
-    final currentStation = _stations[_activeStationIndex];
+    final stations = _stations;
+    final currentStation = stations[_activeStationIndex];
     try {
       final XFile? file = await _picker.pickImage(
         source: source,
@@ -57,11 +63,66 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
       if (file == null || !mounted) return;
 
       setState(() => _isProcessingOcr = true);
-      final ocrResult =
-          await ref.read(draftOcrServiceProvider).analyzeImage(file.path);
+      final ocrResult = await ref
+          .read(draftOcrServiceProvider)
+          .analyzeImage(file.path);
 
       if (!mounted) return;
       setState(() => _isProcessingOcr = false);
+
+      final parsed = ocrResult.parsedReading;
+      final samples = _samplesByStation.putIfAbsent(
+        currentStation.code,
+        () => [],
+      );
+      if (parsed != null) {
+        samples.add(parsed);
+        final recent = samples.length >= 3
+            ? samples.sublist(samples.length - 3)
+            : samples;
+        final stable =
+            recent.length >= 3 &&
+            (recent.reduce((a, b) => a > b ? a : b) -
+                        recent.reduce((a, b) => a < b ? a : b))
+                    .abs() <=
+                0.03;
+        if (samples.length < 3 || (!stable && samples.length < 6)) {
+          if (mounted) {
+            setState(() {});
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Sample ${samples.length} captured. Repeat until three successive readings match within 0.03 m.',
+                ),
+              ),
+            );
+          }
+          return;
+        }
+        final mean = samples.reduce((a, b) => a + b) / samples.length;
+        final saved = await context.pushNamed<bool>(
+          RouteNames.detectedReading,
+          extra: {
+            'stationCode': currentStation.code,
+            'station': currentStation.title,
+            'reading': mean.toStringAsFixed(2),
+            'confidence': ocrResult.confidence,
+            'imagePath': ocrResult.imagePath,
+            'imageSha256': ocrResult.imageSha256,
+            'rawOcrText': ocrResult.rawOcrText,
+            'sampleReadings': List<double>.from(samples),
+          },
+        );
+        if (saved == true && mounted) {
+          _samplesByStation.remove(currentStation.code);
+          if (_activeStationIndex < stations.length - 1) {
+            setState(() => _activeStationIndex++);
+          } else {
+            context.pushNamed(RouteNames.draftReadingsSummary);
+          }
+        }
+        return;
+      }
 
       final saved = await context.pushNamed<bool>(
         RouteNames.detectedReading,
@@ -79,7 +140,7 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
       );
 
       if (saved == true && mounted) {
-        if (_activeStationIndex < _stations.length - 1) {
+        if (_activeStationIndex < stations.length - 1) {
           setState(() => _activeStationIndex++);
         } else {
           context.pushNamed(RouteNames.draftReadingsSummary);
@@ -97,11 +158,28 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
     }
   }
 
+  Future<void> _openLiveCamera() async {
+    final station = _stations[_activeStationIndex];
+    final saved = await context.pushNamed<bool>(
+      RouteNames.liveDraftCamera,
+      extra: {'stationCode': station.code, 'stationName': station.title},
+    );
+    if (!mounted || saved != true) return;
+    if (_activeStationIndex < _stations.length - 1) {
+      setState(() => _activeStationIndex++);
+    } else {
+      context.pushNamed(RouteNames.draftReadingsSummary);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentStation = _stations[_activeStationIndex];
     final surveyState = ref.watch(activeSurveyProvider);
-    final capturedCount = _stations
+    final stations = _stations;
+    final currentSamples =
+        _samplesByStation[currentStation.code] ?? const <double>[];
+    final capturedCount = stations
         .where((s) => surveyState.readings.containsKey(s.code))
         .length;
 
@@ -179,8 +257,8 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
                                 spacing: 8,
                                 runSpacing: 8,
                                 alignment: WrapAlignment.center,
-                                children: List.generate(_stations.length, (i) {
-                                  final st = _stations[i];
+                                children: List.generate(stations.length, (i) {
+                                  final st = stations[i];
                                   final rec = surveyState.readings[st.code];
                                   final isSelected = i == _activeStationIndex;
                                   return ChoiceChip(
@@ -219,7 +297,7 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
                             children: [
                               const SizedBox(height: 20),
                               const Text(
-                                'Take a clear photo of the draft mark\nfor automatic OCR extraction.',
+                                'Capture repeated draft samples\nfor a stable mean reading.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: AppColors.textPrimary,
@@ -230,7 +308,7 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
                               ),
                               const SizedBox(height: 8),
                               const Text(
-                                'Keep the waterline and draft numerals in focus.',
+                                'The reading stays red until successive samples agree.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
@@ -245,15 +323,13 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
                                 child: FilledButton.icon(
                                   onPressed: _isProcessingOcr
                                       ? null
-                                      : () => _captureAndExtract(
-                                            ImageSource.camera,
-                                          ),
+                                      : _openLiveCamera,
                                   icon: const Icon(
                                     Icons.camera_alt_outlined,
                                     size: 22,
                                   ),
                                   label: const Text(
-                                    'Capture Photo (Camera)',
+                                    'Capture Drafts',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
@@ -269,6 +345,31 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
                                   ),
                                 ),
                               ),
+                              if (currentSamples.isNotEmpty) ...[
+                                const SizedBox(height: 12),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: currentSamples.length >= 3
+                                        ? const Color(0xFFEAF8EF)
+                                        : const Color(0xFFFFF7E6),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: currentSamples.length >= 3
+                                          ? const Color(0xFF9AD7AE)
+                                          : const Color(0xFFF1C56B),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Samples: ${currentSamples.map((value) => value.toStringAsFixed(2)).join(' • ')}\n${currentSamples.length >= 3 ? 'Check stability, then confirm the mean.' : 'Capture at least three samples.'}',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
                               const SizedBox(height: 12),
 
                               SizedBox(
@@ -278,8 +379,8 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
                                   onPressed: _isProcessingOcr
                                       ? null
                                       : () => _captureAndExtract(
-                                            ImageSource.gallery,
-                                          ),
+                                          ImageSource.gallery,
+                                        ),
                                   icon: const Icon(
                                     Icons.photo_library_outlined,
                                     size: 22,
@@ -316,7 +417,9 @@ class _CaptureDraftsPageState extends ConsumerState<CaptureDraftsPage> {
                                         RouteNames.draftReadingsSummary,
                                       );
                                     },
-                                    icon: const Icon(Icons.check_circle_outline),
+                                    icon: const Icon(
+                                      Icons.check_circle_outline,
+                                    ),
                                     label: Text(
                                       'Review Captured Readings ($capturedCount/4)',
                                       style: const TextStyle(
@@ -411,18 +514,15 @@ class _ShipDraftIllustration extends StatelessWidget {
             children: [
               CustomPaint(
                 size: Size(totalWidth, totalHeight),
-                painter: _ShipPainter(
-                  fpX: fpX,
-                  mpX: mpX,
-                  apX: apX,
-                ),
+                painter: _ShipPainter(fpX: fpX, mpX: mpX, apX: apX),
               ),
               Positioned(
                 left: fpX - 22,
                 top: 112,
                 child: _StationPinBadge(
                   label: 'FWD',
-                  isSelected: activeStationIndex == 0 || activeStationIndex == 1,
+                  isSelected:
+                      activeStationIndex == 0 || activeStationIndex == 1,
                   onTap: () => onSelectStation(0),
                 ),
               ),
@@ -431,7 +531,8 @@ class _ShipDraftIllustration extends StatelessWidget {
                 top: 112,
                 child: _StationPinBadge(
                   label: 'AFT',
-                  isSelected: activeStationIndex == 2 || activeStationIndex == 3,
+                  isSelected:
+                      activeStationIndex == 2 || activeStationIndex == 3,
                   onTap: () => onSelectStation(2),
                 ),
               ),
@@ -486,11 +587,7 @@ class _StationPinBadge extends StatelessWidget {
 }
 
 class _ShipPainter extends CustomPainter {
-  const _ShipPainter({
-    required this.fpX,
-    required this.mpX,
-    required this.apX,
-  });
+  const _ShipPainter({required this.fpX, required this.mpX, required this.apX});
 
   final double fpX;
   final double mpX;

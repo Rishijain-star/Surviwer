@@ -2,10 +2,14 @@ abstract final class RouteNames {
   static const home = 'home';
   static const authentication = 'authentication';
   static const dashboard = 'dashboard';
+  static const profile = 'profile';
+  static const surveyDetails = 'surveyDetails';
+  static const surveyHistory = 'surveyHistory';
   static const selectShip = 'selectShip';
   static const shipParticulars = 'shipParticulars';
   static const newSurvey = 'newSurvey';
   static const captureDrafts = 'captureDrafts';
+  static const liveDraftCamera = 'liveDraftCamera';
   static const detectedReading = 'detectedReading';
   static const draftReadingsSummary = 'draftReadingsSummary';
   static const calculatedDrafts = 'calculatedDrafts';

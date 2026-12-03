@@ -111,7 +111,11 @@ class SurveySummaryPage extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  const Divider(height: 1, thickness: 1, color: AppColors.divider),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.divider,
+                  ),
                   const SizedBox(height: 6),
 
                   _summaryRow(
@@ -119,37 +123,62 @@ class SurveySummaryPage extends ConsumerWidget {
                     label: 'Date',
                     value: survey.formattedDate,
                   ),
-                  const Divider(height: 1, thickness: 1, color: AppColors.divider),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.divider,
+                  ),
                   _summaryRow(
                     icon: Icons.location_on_outlined,
                     label: 'Location',
                     value: survey.port,
                   ),
-                  const Divider(height: 1, thickness: 1, color: AppColors.divider),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.divider,
+                  ),
                   _summaryRow(
                     icon: Icons.straighten_rounded,
                     label: 'Mean Draft',
                     value: '${calc.quarterMeanDraft.toStringAsFixed(2)} m',
                   ),
-                  const Divider(height: 1, thickness: 1, color: AppColors.divider),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.divider,
+                  ),
                   _summaryRow(
                     icon: Icons.scale_outlined,
                     label: 'Displacement',
-                    value: '${numFmt.format(calc.finalDisplacement.round())} MT',
+                    value:
+                        '${numFmt.format(calc.finalDisplacement.round())} MT',
                   ),
-                  const Divider(height: 1, thickness: 1, color: AppColors.divider),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.divider,
+                  ),
                   _summaryRow(
                     icon: Icons.receipt_long_outlined,
                     label: 'Cargo Uplift (B/L)',
                     value: blText,
                   ),
-                  const Divider(height: 1, thickness: 1, color: AppColors.divider),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.divider,
+                  ),
                   _summaryRow(
                     icon: Icons.inventory_2_outlined,
                     label: 'Cargo (Draft Survey)',
                     value: draftCargoText,
                   ),
-                  const Divider(height: 1, thickness: 1, color: AppColors.divider),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.divider,
+                  ),
                   _summaryRow(
                     icon: Icons.monitor_weight_outlined,
                     label: 'Shore Scale Figure',
@@ -207,9 +236,18 @@ class SurveySummaryPage extends ConsumerWidget {
                       onPressed: survey.isSubmitting
                           ? null
                           : () async {
-                              await ref
-                                  .read(activeSurveyProvider.notifier)
-                                  .submitSurvey();
+                              try {
+                                await ref
+                                    .read(activeSurveyProvider.notifier)
+                                    .submitSurvey();
+                              } catch (error) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(error.toString())),
+                                  );
+                                  return;
+                                }
+                              }
                               if (context.mounted) {
                                 context.pushNamed(RouteNames.surveySuccess);
                               }

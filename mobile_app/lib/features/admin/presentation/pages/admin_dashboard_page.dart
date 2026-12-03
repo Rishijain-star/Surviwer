@@ -10,7 +10,6 @@ class AdminDashboardPage extends StatefulWidget {
 }
 
 class _AdminDashboardPageState extends State<AdminDashboardPage> {
-
   static const Color navySidebar = Color(0xFF0B2545);
   static const Color navyDark = Color(0xFF071A30);
   static const Color actionBlue = Color(0xFF1363DF);
@@ -119,17 +118,29 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   List<Map<String, dynamic>> get _filteredSurveys {
     return _allSurveys.where((survey) {
       if (_selectedFilter == 'Verified' && !survey['isVerified']) return false;
-      if (_selectedFilter == 'Manual Override Flagged' && survey['isVerified']) {
+      if (_selectedFilter == 'Manual Override Flagged' &&
+          survey['isVerified']) {
         return false;
       }
       if (_searchQuery.isNotEmpty) {
         final query = _searchQuery.toLowerCase();
-        final matchShip = survey['shipName'].toString().toLowerCase().contains(query);
+        final matchShip = survey['shipName'].toString().toLowerCase().contains(
+          query,
+        );
         final matchImo = survey['imo'].toString().toLowerCase().contains(query);
         final matchId = survey['id'].toString().toLowerCase().contains(query);
-        final matchPort = survey['port'].toString().toLowerCase().contains(query);
-        final matchSurveyor = survey['surveyor'].toString().toLowerCase().contains(query);
-        if (!matchShip && !matchImo && !matchId && !matchPort && !matchSurveyor) {
+        final matchPort = survey['port'].toString().toLowerCase().contains(
+          query,
+        );
+        final matchSurveyor = survey['surveyor']
+            .toString()
+            .toLowerCase()
+            .contains(query);
+        if (!matchShip &&
+            !matchImo &&
+            !matchId &&
+            !matchPort &&
+            !matchSurveyor) {
           return false;
         }
       }
@@ -137,7 +148,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     }).toList();
   }
 
-  void _showNotification(String title, String message, {bool isSuccess = true}) {
+  void _showNotification(
+    String title,
+    String message, {
+    bool isSuccess = true,
+  }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -199,14 +214,19 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildReportRow('Vessel Name', '${survey['shipName']} (IMO: ${survey['imo']})'),
+              _buildReportRow(
+                'Vessel Name',
+                '${survey['shipName']} (IMO: ${survey['imo']})',
+              ),
               _buildReportRow('Survey Location', survey['port'] as String),
               _buildReportRow('Surveyor', survey['surveyor'] as String),
               _buildReportRow('Mean Draft', survey['meanDraft'] as String),
               _buildReportRow('Displacement', survey['displacement'] as String),
               _buildReportRow(
                 'OCR Audit Status',
-                survey['isVerified'] == true ? 'Survey Verified (98% confidence)' : 'Manual Override by Surveyor',
+                survey['isVerified'] == true
+                    ? 'Survey Verified (98% confidence)'
+                    : 'Manual Override by Surveyor',
               ),
               _buildReportRow('Sync Timestamp', survey['syncedTime'] as String),
               const Divider(height: 24, color: borderSlate),
@@ -253,7 +273,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             label: const Text('Download Signed PDF'),
             onPressed: () {
               Navigator.pop(ctx);
-              _showNotification('Export Complete', 'Downloaded report for ${survey['id']}');
+              _showNotification(
+                'Export Complete',
+                'Downloaded report for ${survey['id']}',
+              );
             },
           ),
         ],
@@ -342,7 +365,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       color: navySidebar,
       child: Column(
         children: [
-
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             decoration: BoxDecoration(
@@ -362,7 +384,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.2),
+                    ),
                   ),
                   child: const Icon(
                     Icons.directions_boat_filled,
@@ -385,7 +409,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     ),
                     const SizedBox(height: 2),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(4),
@@ -411,11 +438,27 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
               children: [
                 _buildNavItem(0, 'Dashboard', Icons.space_dashboard_outlined),
-                _buildNavItem(1, 'Fleet / Ships', Icons.directions_boat_outlined),
-                _buildNavItem(2, 'Stability & Calibration', Icons.balance_outlined),
+                _buildNavItem(
+                  1,
+                  'Fleet / Ships',
+                  Icons.directions_boat_outlined,
+                ),
+                _buildNavItem(
+                  2,
+                  'Stability & Calibration',
+                  Icons.balance_outlined,
+                ),
                 _buildNavItem(3, 'Surveyors', Icons.badge_outlined),
-                _buildNavItem(4, 'Completed Surveys', Icons.assignment_turned_in_outlined),
-                _buildNavItem(5, 'App & Sync Settings', Icons.settings_outlined),
+                _buildNavItem(
+                  4,
+                  'Completed Surveys',
+                  Icons.assignment_turned_in_outlined,
+                ),
+                _buildNavItem(
+                  5,
+                  'App & Sync Settings',
+                  Icons.settings_outlined,
+                ),
               ],
             ),
           ),
@@ -534,7 +577,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-
           const Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -550,17 +592,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               SizedBox(height: 2),
               Text(
                 'Overview of fleet, stability configurations & field surveys',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: textMuted,
-                ),
+                style: TextStyle(fontSize: 12, color: textMuted),
               ),
             ],
           ),
 
           Row(
             children: [
-
               SizedBox(
                 width: 280,
                 height: 38,
@@ -575,7 +613,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   decoration: InputDecoration(
                     hintText: 'Search ship name, IMO, or Survey ID...',
                     hintStyle: const TextStyle(fontSize: 12, color: textMuted),
-                    prefixIcon: const Icon(Icons.search, size: 18, color: textMuted),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      size: 18,
+                      color: textMuted,
+                    ),
                     contentPadding: const EdgeInsets.symmetric(vertical: 0),
                     filled: true,
                     fillColor: canvasBg,
@@ -595,9 +637,15 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               Stack(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.notifications_none, color: textMuted),
+                    icon: const Icon(
+                      Icons.notifications_none,
+                      color: textMuted,
+                    ),
                     onPressed: () {
-                      _showNotification('Notifications', 'All 24 vessel configurations are up to date.');
+                      _showNotification(
+                        'Notifications',
+                        'All 24 vessel configurations are up to date.',
+                      );
                     },
                   ),
                   Positioned(
@@ -618,7 +666,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
               InkWell(
                 onTap: () {
-                  _showNotification('Admin Profile', 'Logged in as Chief Maritime Surveyor');
+                  _showNotification(
+                    'Admin Profile',
+                    'Logged in as Chief Maritime Surveyor',
+                  );
                 },
                 borderRadius: BorderRadius.circular(20),
                 child: Row(
@@ -650,10 +701,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                         ),
                         Text(
                           'Super Admin',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: textMuted,
-                          ),
+                          style: TextStyle(fontSize: 11, color: textMuted),
                         ),
                       ],
                     ),
@@ -866,7 +914,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-
           Padding(
             padding: const EdgeInsets.all(20),
             child: Row(
@@ -893,7 +940,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 ),
                 TextButton(
                   onPressed: () {
-                    _showNotification('Full Archive', 'Showing all historical surveys in fleet repository.');
+                    _showNotification(
+                      'Full Archive',
+                      'Showing all historical surveys in fleet repository.',
+                    );
                   },
                   child: const Row(
                     children: [
@@ -921,7 +971,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 1100),
               child: DataTable(
-                headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                headingRowColor: WidgetStateProperty.all(
+                  const Color(0xFFF8FAFC),
+                ),
                 headingTextStyle: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -948,7 +1000,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   final isVerified = s['isVerified'] == true;
                   return DataRow(
                     cells: [
-
                       DataCell(
                         Text(
                           s['id'] as String,
@@ -1015,7 +1066,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
                       DataCell(
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: isVerified ? badgeGreenBg : badgeAmberBg,
                             borderRadius: BorderRadius.circular(6),
@@ -1024,17 +1078,25 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                isVerified ? Icons.check_circle : Icons.edit_note,
+                                isVerified
+                                    ? Icons.check_circle
+                                    : Icons.edit_note,
                                 size: 14,
-                                color: isVerified ? badgeGreenText : badgeAmberText,
+                                color: isVerified
+                                    ? badgeGreenText
+                                    : badgeAmberText,
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                isVerified ? 'Survey Verified (98%)' : 'Manual Edit',
+                                isVerified
+                                    ? 'Survey Verified (98%)'
+                                    : 'Manual Edit',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  color: isVerified ? badgeGreenText : badgeAmberText,
+                                  color: isVerified
+                                      ? badgeGreenText
+                                      : badgeAmberText,
                                 ),
                               ),
                             ],
@@ -1045,7 +1107,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       DataCell(
                         Text(
                           s['syncedTime'] as String,
-                          style: const TextStyle(fontSize: 12, color: textMuted),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: textMuted,
+                          ),
                         ),
                       ),
 
@@ -1055,7 +1120,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                           children: [
                             TextButton(
                               style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
@@ -1071,12 +1138,19 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                             ),
                             const SizedBox(width: 8),
                             IconButton(
-                              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18, color: textMuted),
+                              icon: const Icon(
+                                Icons.picture_as_pdf_outlined,
+                                size: 18,
+                                color: textMuted,
+                              ),
                               tooltip: 'Download PDF',
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(),
                               onPressed: () {
-                                _showNotification('Download PDF', 'Generating PDF for ${s['id']}...');
+                                _showNotification(
+                                  'Download PDF',
+                                  'Generating PDF for ${s['id']}...',
+                                );
                               },
                             ),
                           ],
@@ -1119,9 +1193,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           decoration: BoxDecoration(
             color: isSelected ? actionBlue : canvasBg,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isSelected ? actionBlue : borderSlate,
-            ),
+            border: Border.all(color: isSelected ? actionBlue : borderSlate),
           ),
           child: Text(
             filterName,

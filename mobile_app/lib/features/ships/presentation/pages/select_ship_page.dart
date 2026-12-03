@@ -15,7 +15,9 @@ import '../../../../core/storage/local_database/database_provider.dart';
 import '../../domain/entities/ship.dart';
 
 class SelectShipPage extends ConsumerStatefulWidget {
-  const SelectShipPage({super.key});
+  const SelectShipPage({this.selectionOnly = false, super.key});
+
+  final bool selectionOnly;
 
   @override
   ConsumerState<SelectShipPage> createState() => _SelectShipPageState();
@@ -51,7 +53,9 @@ class _SelectShipPageState extends ConsumerState<SelectShipPage> {
       for (final item in rawList.whereType<Map<String, dynamic>>()) {
         final id = (item['id'] ?? '').toString();
         if (id.isEmpty) continue;
-        await db.into(db.ships).insertOnConflictUpdate(
+        await db
+            .into(db.ships)
+            .insertOnConflictUpdate(
               ShipsCompanion.insert(
                 id: id,
                 name: (item['name'] ?? '').toString(),
@@ -204,10 +208,14 @@ class _SelectShipPageState extends ConsumerState<SelectShipPage> {
                     compact: isCompact,
                     onTap: () {
                       setState(() => _selectedShipIndex = shipIndex);
-                      context.pushNamed(
-                        RouteNames.shipParticulars,
-                        extra: ship,
-                      );
+                      if (widget.selectionOnly) {
+                        context.pop(ship);
+                      } else {
+                        context.pushNamed(
+                          RouteNames.shipParticulars,
+                          extra: ship,
+                        );
+                      }
                     },
                   );
                 },
@@ -265,7 +273,10 @@ class _ShipSearchField extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.oceanBlue, width: 1.5),
+            borderSide: const BorderSide(
+              color: AppColors.oceanBlue,
+              width: 1.5,
+            ),
           ),
         ),
       ),
@@ -304,10 +315,7 @@ class _ShipCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: borderColor,
-              width: selected ? 1.5 : 1.0,
-            ),
+            border: Border.all(color: borderColor, width: selected ? 1.5 : 1.0),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x0A0B2D4F),

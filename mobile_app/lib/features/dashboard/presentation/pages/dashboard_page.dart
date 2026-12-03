@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/config/app_config.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/storage/local_database/database_provider.dart';
 import '../../../draft_survey/presentation/providers/active_survey_provider.dart';
 
@@ -20,32 +22,82 @@ class DashboardPage extends ConsumerStatefulWidget {
 
 class _DashboardPageState extends ConsumerState<DashboardPage> {
   List<_RecentSurvey> _recentSurveys = const [];
+  Map<String, dynamic> _user = const {};
   bool _isLoading = true;
+  String _searchQuery = '';
+  bool _sortAscending = false;
 
   @override
   void initState() {
     super.initState();
+    _loadUser();
     _loadRecentSurveys();
+  }
+
+  Future<void> _loadUser() async {
+    try {
+      final response = await ref
+          .read(apiClientProvider)
+          .get<Map<String, dynamic>>('/api/v1/auth/me');
+      if (mounted) {
+        setState(
+          () => _user =
+              response.data?['user'] as Map<String, dynamic>? ?? const {},
+        );
+      }
+    } catch (error) {
+      if (error is ApiException && error.statusCode != null) {
+        await ref.read(apiClientProvider).clearAccessToken();
+        await ref.read(apiClientProvider).clearCachedUser();
+        if (mounted) context.goNamed(RouteNames.home);
+        return;
+      }
+      final cached = await ref.read(apiClientProvider).readCachedUser();
+      if (mounted) {
+        if (cached != null) {
+          setState(() => _user = cached);
+        } else {
+          context.goNamed(RouteNames.home);
+        }
+      }
+    }
+  }
+
+  Future<void> _logout() async {
+    try {
+      await ref.read(apiClientProvider).post<dynamic>('/api/v1/auth/logout');
+    } catch (_) {
+    } finally {
+      await ref.read(apiClientProvider).clearAccessToken();
+      await ref.read(apiClientProvider).clearCachedUser();
+      if (mounted) context.goNamed(RouteNames.home);
+    }
   }
 
   Future<void> _loadRecentSurveys() async {
     setState(() => _isLoading = true);
     try {
       await ref.read(activeSurveyProvider.notifier).syncPendingSurveys();
-    } catch (_) {
-    }
+    } catch (_) {}
     try {
       final api = ref.read(apiClientProvider);
       final res = await api.get<Map<String, dynamic>>(
         '/api/v1/surveys',
-        queryParameters: {'per_page': 10},
+        queryParameters: {
+          'per_page': 50,
+          if (_searchQuery.trim().isNotEmpty) 'search': _searchQuery.trim(),
+          'sort': _sortAscending ? 'asc' : 'desc',
+        },
       );
       final list = (res.data?['data'] as List<dynamic>?) ?? [];
       final mapped = list.whereType<Map<String, dynamic>>().map((s) {
         final vessel = s['vessel'] as Map<String, dynamic>?;
         return _RecentSurvey(
+          data: s,
           vesselName: (vessel?['name'] ?? s['id'] ?? 'Survey').toString(),
+          imo: (vessel?['imo_number'] ?? s['imo'] ?? '—').toString(),
           date: (s['survey_date'] ?? '—').toString(),
+          surveyType: (s['survey_type'] ?? 'Draft Survey').toString(),
           status: (s['status'] ?? 'draft').toString(),
         );
       }).toList();
@@ -56,21 +108,31 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           _isLoading = false;
         });
       }
-    } catch (_) {
+    } catch (error) {
+      if (error is ApiException && error.statusCode != null) {
+        await ref.read(apiClientProvider).clearAccessToken();
+        await ref.read(apiClientProvider).clearCachedUser();
+        if (mounted) context.goNamed(RouteNames.home);
+        return;
+      }
       try {
         final db = ref.read(appDatabaseProvider);
         final rows = await db.select(db.surveyRecords).get();
         final mapped = rows.reversed.take(10).map((row) {
           String shipName = row.shipId;
           String date = 'Offline';
+          Map<String, dynamic> payload = const {};
           try {
-            final payload = jsonDecode(row.payloadJson) as Map<String, dynamic>;
+            payload = jsonDecode(row.payloadJson) as Map<String, dynamic>;
             shipName = (payload['ship_name'] ?? row.shipId).toString();
             date = (payload['survey_date'] ?? 'Offline').toString();
           } catch (_) {}
           return _RecentSurvey(
+            data: payload,
             vesselName: shipName,
+            imo: (payload['imo'] ?? '—').toString(),
             date: date,
+            surveyType: (payload['survey_type'] ?? 'Draft Survey').toString(),
             status: row.status,
           );
         }).toList();
@@ -87,8 +149,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   }
 
   Future<void> _syncNow() async {
-    final count =
-        await ref.read(activeSurveyProvider.notifier).syncPendingSurveys();
+    final count = await ref
+        .read(activeSurveyProvider.notifier)
+        .syncPendingSurveys();
     await _loadRecentSurveys();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -106,6 +169,28 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: SafeArea(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            FloatingActionButton.extended(
+              heroTag: 'new-survey-fab',
+              onPressed: () => context.pushNamed(RouteNames.selectShip),
+              icon: const Icon(Icons.add_task),
+              label: const Text('New Survey'),
+            ),
+            const SizedBox(width: 10),
+            FloatingActionButton.extended(
+              heroTag: 'quick-read-fab',
+              backgroundColor: AppColors.teal,
+              onPressed: () => context.pushNamed(RouteNames.captureDrafts),
+              icon: const Icon(Icons.camera_alt_outlined),
+              label: const Text('Quick Read Draft'),
+            ),
+          ],
+        ),
+      ),
       appBar: AppBar(
         backgroundColor: AppColors.primaryNavy,
         foregroundColor: Colors.white,
@@ -120,6 +205,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           ),
         ),
         actions: [
+          IconButton(
+            onPressed: () => context.pushNamed(RouteNames.profile),
+            tooltip: 'Profile',
+            icon: const Icon(Icons.person_outline_rounded, size: 22),
+          ),
+          IconButton(
+            onPressed: _logout,
+            tooltip: 'Log out',
+            icon: const Icon(Icons.logout_rounded, size: 22),
+          ),
           IconButton(
             onPressed: _loadRecentSurveys,
             tooltip: 'Refresh',
@@ -136,6 +231,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             final horizontalPadding = isCompact ? 14.0 : 18.0;
             final gridGap = isCompact ? 12.0 : 16.0;
             final actionAspectRatio = isCompact ? 1.12 : 1.20;
+            final canManageShips =
+                (_user['role'] ?? 'user').toString() != 'user';
             const actionIconSize = 32.0;
             const actionFontSize = 15.0;
 
@@ -147,11 +244,43 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   horizontalPadding,
                   18,
                   horizontalPadding,
-                  AppSpacing.xl,
+                  AppSpacing.xl + 90,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    _ProfileHeader(user: _user),
+                    const SizedBox(height: 16),
+                    TextField(
+                      onChanged: (value) {
+                        setState(() => _searchQuery = value);
+                        _loadRecentSurveys();
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Search ship, IMO, port or survey type',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: IconButton(
+                          tooltip: _sortAscending
+                              ? 'Newest first'
+                              : 'Oldest first',
+                          onPressed: () {
+                            setState(() => _sortAscending = !_sortAscending);
+                            _loadRecentSurveys();
+                          },
+                          icon: Icon(
+                            _sortAscending
+                                ? Icons.arrow_upward
+                                : Icons.arrow_downward,
+                          ),
+                        ),
+                        filled: true,
+                        fillColor: AppColors.surface,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     GridView.count(
                       crossAxisCount: 2,
                       shrinkWrap: true,
@@ -175,13 +304,15 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                           fontSize: actionFontSize,
                           onTap: _loadRecentSurveys,
                         ),
-                        _DashboardAction(
-                          label: 'Ships',
-                          icon: Icons.directions_boat_outlined,
-                          iconSize: actionIconSize,
-                          fontSize: actionFontSize,
-                          onTap: () => context.pushNamed(RouteNames.selectShip),
-                        ),
+                        if (canManageShips)
+                          _DashboardAction(
+                            label: 'Ships',
+                            icon: Icons.directions_boat_outlined,
+                            iconSize: actionIconSize,
+                            fontSize: actionFontSize,
+                            onTap: () =>
+                                context.pushNamed(RouteNames.selectShip),
+                          ),
                         _DashboardAction(
                           label: 'Sync',
                           icon: Icons.sync_rounded,
@@ -227,7 +358,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                       ..._recentSurveys.map(
                         (survey) => Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: _RecentSurveyCard(survey: survey),
+                          child: _RecentSurveyCard(
+                            survey: survey,
+                            onTap: () => context.pushNamed(
+                              RouteNames.surveyDetails,
+                              extra: survey.data,
+                            ),
+                          ),
                         ),
                       ),
                   ],
@@ -243,14 +380,106 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
 class _RecentSurvey {
   const _RecentSurvey({
+    required this.data,
     required this.vesselName,
+    required this.imo,
     required this.date,
+    required this.surveyType,
     required this.status,
   });
 
+  final Map<String, dynamic> data;
   final String vesselName;
+  final String imo;
   final String date;
+  final String surveyType;
   final String status;
+}
+
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.user});
+
+  final Map<String, dynamic> user;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = (user['name'] ?? 'Surveyor').toString();
+    final role = (user['role'] ?? 'surveyor').toString();
+    final description = (user['profile_description'] ?? '').toString();
+    final photoUrl = (user['photo_url'] ?? '').toString();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 26,
+            backgroundColor: const Color(0xFFE5F0FA),
+            backgroundImage: photoUrl.isEmpty
+                ? null
+                : NetworkImage(
+                    photoUrl.startsWith('http')
+                        ? photoUrl
+                        : '${AppConfig.apiBaseUrl}$photoUrl',
+                  ),
+            child: photoUrl.isEmpty
+                ? const Icon(
+                    Icons.person,
+                    color: AppColors.primaryNavy,
+                    size: 30,
+                  )
+                : null,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  role.toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.oceanBlue,
+                  ),
+                ),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: () => context.pushNamed(RouteNames.profile),
+            icon: const Icon(Icons.edit_outlined),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _DashboardAction extends StatelessWidget {
@@ -292,7 +521,9 @@ class _DashboardAction extends StatelessWidget {
               Icon(
                 icon,
                 size: iconSize,
-                color: highlighted ? AppColors.oceanBlue : AppColors.primaryNavy,
+                color: highlighted
+                    ? AppColors.oceanBlue
+                    : AppColors.primaryNavy,
               ),
               const SizedBox(height: 10),
               Text(
@@ -312,78 +543,91 @@ class _DashboardAction extends StatelessWidget {
 }
 
 class _RecentSurveyCard extends StatelessWidget {
-  const _RecentSurveyCard({required this.survey});
+  const _RecentSurveyCard({required this.survey, required this.onTap});
 
   final _RecentSurvey survey;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: const Color(0xFFEAF4FE),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(
-              Icons.directions_boat_filled,
-              color: AppColors.primaryNavy,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  survey.vesselName,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  survey.date,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: survey.status == 'approved'
-                  ? const Color(0xFFDCFCE7)
-                  : const Color(0xFFEFF6FF),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              survey.status.toUpperCase(),
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: survey.status == 'approved'
-                    ? const Color(0xFF15803D)
-                    : AppColors.oceanBlue,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAF4FE),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.directions_boat_filled,
+                color: AppColors.primaryNavy,
+                size: 22,
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    survey.vesselName,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'IMO: ${survey.imo}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${survey.date} • ${survey.surveyType}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: survey.status == 'approved'
+                    ? const Color(0xFFDCFCE7)
+                    : const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                survey.status.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: survey.status == 'approved'
+                      ? const Color(0xFF15803D)
+                      : AppColors.oceanBlue,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

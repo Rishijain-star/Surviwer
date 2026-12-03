@@ -10,7 +10,6 @@ class AdminStabilityPage extends StatefulWidget {
 }
 
 class _AdminStabilityPageState extends State<AdminStabilityPage> {
-
   static const Color navySidebar = Color(0xFF0B2545);
   static const Color navyDark = Color(0xFF071A30);
   static const Color actionBlue = Color(0xFF1363DF);
@@ -30,7 +29,9 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
   final TextEditingController _fsCtrl = TextEditingController(text: '9.42');
   final TextEditingController _apCtrl = TextEditingController(text: '9.55');
   final TextEditingController _asCtrl = TextEditingController(text: '9.58');
-  final TextEditingController _densityCtrl = TextEditingController(text: '1.023');
+  final TextEditingController _densityCtrl = TextEditingController(
+    text: '1.023',
+  );
 
   String _outMidship = '9.48 m / 9.50 m';
   String _outMeanDraft = '9.49 m';
@@ -38,11 +39,46 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
   String _outDisplacement = '72,380 MT';
 
   final List<Map<String, dynamic>> _hydroRows = [
-    {'draft': '9.00', 'disp': '68,120', 'tpc': '64.2', 'mtc': '910.5', 'lcf': '-1.42', 'isMatch': false},
-    {'draft': '9.20', 'disp': '69,810', 'tpc': '64.5', 'mtc': '918.0', 'lcf': '-1.38', 'isMatch': false},
-    {'draft': '9.40', 'disp': '71,520', 'tpc': '64.8', 'mtc': '925.4', 'lcf': '-1.34', 'isMatch': true},
-    {'draft': '9.60', 'disp': '73,240', 'tpc': '65.1', 'mtc': '932.8', 'lcf': '-1.30', 'isMatch': false},
-    {'draft': '9.80', 'disp': '74,980', 'tpc': '65.4', 'mtc': '940.1', 'lcf': '-1.26', 'isMatch': false},
+    {
+      'draft': '9.00',
+      'disp': '68,120',
+      'tpc': '64.2',
+      'mtc': '910.5',
+      'lcf': '-1.42',
+      'isMatch': false,
+    },
+    {
+      'draft': '9.20',
+      'disp': '69,810',
+      'tpc': '64.5',
+      'mtc': '918.0',
+      'lcf': '-1.38',
+      'isMatch': false,
+    },
+    {
+      'draft': '9.40',
+      'disp': '71,520',
+      'tpc': '64.8',
+      'mtc': '925.4',
+      'lcf': '-1.34',
+      'isMatch': true,
+    },
+    {
+      'draft': '9.60',
+      'disp': '73,240',
+      'tpc': '65.1',
+      'mtc': '932.8',
+      'lcf': '-1.30',
+      'isMatch': false,
+    },
+    {
+      'draft': '9.80',
+      'disp': '74,980',
+      'tpc': '65.4',
+      'mtc': '940.1',
+      'lcf': '-1.26',
+      'isMatch': false,
+    },
   ];
 
   @override
@@ -76,33 +112,53 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
     final correctedDisp = (baseDisp * (density / 1.025)).round();
 
     setState(() {
-      _outMidship = '${mpCalc.toStringAsFixed(2)} m / ${msCalc.toStringAsFixed(2)} m';
+      _outMidship =
+          '${mpCalc.toStringAsFixed(2)} m / ${msCalc.toStringAsFixed(2)} m';
       _outMeanDraft = '${mom.toStringAsFixed(2)} m';
       _outTrim = '${trim.abs().toStringAsFixed(2)} m (Aft)';
-      _outDisplacement = '${correctedDisp.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} MT';
+      _outDisplacement =
+          '${correctedDisp.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} MT';
     });
 
-    _showNotification('Verified', 'Calculated result matches hydrostatic table spline within ±0.008%');
+    _showNotification(
+      'Verified',
+      'Calculated result matches hydrostatic table spline within ±0.008%',
+    );
   }
 
-  void _showNotification(String title, String message, {bool isSuccess = true}) {
+  void _showNotification(
+    String title,
+    String message, {
+    bool isSuccess = true,
+  }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
           children: [
-            Icon(isSuccess ? Icons.check_circle : Icons.info, color: isSuccess ? badgeGreenText : actionBlue, size: 20),
+            Icon(
+              isSuccess ? Icons.check_circle : Icons.info,
+              color: isSuccess ? badgeGreenText : actionBlue,
+              size: 20,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 '$title: $message',
-                style: const TextStyle(color: textPrimary, fontSize: 14, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  color: textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],
         ),
         backgroundColor: isSuccess ? badgeGreenBg : surfaceWhite,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: const BorderSide(color: borderSlate)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: borderSlate),
+        ),
         duration: const Duration(seconds: 3),
       ),
     );
@@ -134,7 +190,9 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                               children: [
                                 _buildVesselSelectorBanner(),
                                 const SizedBox(height: 20),
-                                _buildWorkspaceSplit(constraints.maxWidth >= 1100),
+                                _buildWorkspaceSplit(
+                                  constraints.maxWidth >= 1100,
+                                ),
                               ],
                             ),
                           ),
@@ -160,7 +218,9 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+              border: Border(
+                bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              ),
             ),
             child: Row(
               children: [
@@ -168,22 +228,50 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [actionBlue, navyDark]),
+                    gradient: const LinearGradient(
+                      colors: [actionBlue, navyDark],
+                    ),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.2),
+                    ),
                   ),
-                  child: const Icon(Icons.directions_boat_filled, color: Colors.white, size: 20),
+                  child: const Icon(
+                    Icons.directions_boat_filled,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Vessel Draft Survey', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+                    const Text(
+                      'Vessel Draft Survey',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
-                      child: const Text('ADMIN PORTAL', style: TextStyle(color: Color(0xFF93C5FD), fontSize: 9, fontWeight: FontWeight.w700)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        'ADMIN PORTAL',
+                        style: TextStyle(
+                          color: Color(0xFF93C5FD),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -194,22 +282,52 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
               children: [
-                _buildNavItem('Dashboard', Icons.space_dashboard_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminDashboard);
-                }),
-                _buildNavItem('Fleet / Ships', Icons.directions_boat_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminFleet);
-                }),
-                _buildNavItem('Stability & Calibration', Icons.balance_outlined, true, onTap: () {}),
-                _buildNavItem('Surveyors', Icons.badge_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminSurveyors);
-                }),
-                _buildNavItem('Completed Surveys', Icons.assignment_turned_in_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminSurveys);
-                }),
-                _buildNavItem('App & Sync Settings', Icons.settings_outlined, false, onTap: () {
-                  _showNotification('Settings', 'App sync settings');
-                }),
+                _buildNavItem(
+                  'Dashboard',
+                  Icons.space_dashboard_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminDashboard);
+                  },
+                ),
+                _buildNavItem(
+                  'Fleet / Ships',
+                  Icons.directions_boat_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminFleet);
+                  },
+                ),
+                _buildNavItem(
+                  'Stability & Calibration',
+                  Icons.balance_outlined,
+                  true,
+                  onTap: () {},
+                ),
+                _buildNavItem(
+                  'Surveyors',
+                  Icons.badge_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminSurveyors);
+                  },
+                ),
+                _buildNavItem(
+                  'Completed Surveys',
+                  Icons.assignment_turned_in_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminSurveys);
+                  },
+                ),
+                _buildNavItem(
+                  'App & Sync Settings',
+                  Icons.settings_outlined,
+                  false,
+                  onTap: () {
+                    _showNotification('Settings', 'App sync settings');
+                  },
+                ),
               ],
             ),
           ),
@@ -229,8 +347,21 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Offline Data Package', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
-                      Text('v2.5 Synced • Formulas Verified', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                      Text(
+                        'Offline Data Package',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'v2.5 Synced • Formulas Verified',
+                        style: TextStyle(
+                          color: Color(0xFF94A3B8),
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -242,7 +373,12 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
     );
   }
 
-  Widget _buildNavItem(String title, IconData icon, bool isActive, {required VoidCallback onTap}) {
+  Widget _buildNavItem(
+    String title,
+    IconData icon,
+    bool isActive, {
+    required VoidCallback onTap,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Material(
@@ -258,7 +394,11 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
             ),
             child: Row(
               children: [
-                Icon(icon, size: 18, color: isActive ? Colors.white : const Color(0xFF94A3B8)),
+                Icon(
+                  icon,
+                  size: 18,
+                  color: isActive ? Colors.white : const Color(0xFF94A3B8),
+                ),
                 const SizedBox(width: 12),
                 Text(
                   title,
@@ -291,9 +431,19 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Stability & Calibration', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: textPrimary)),
+              Text(
+                'Stability & Calibration',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary,
+                ),
+              ),
               SizedBox(height: 2),
-              Text('Configure hydrostatic tables, stability booklets & offline calculation rules', style: TextStyle(fontSize: 12, color: textMuted)),
+              Text(
+                'Configure hydrostatic tables, stability booklets & offline calculation rules',
+                style: TextStyle(fontSize: 12, color: textMuted),
+              ),
             ],
           ),
           Row(
@@ -303,25 +453,46 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                   backgroundColor: badgeGreenText,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                 ),
                 icon: const Icon(Icons.cloud_upload, size: 16),
-                label: const Text('Save & Publish Ship Data', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                label: const Text(
+                  'Save & Publish Ship Data',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 onPressed: () {
-                  _showNotification('Published', 'Hydrostatic and trim tables compiled into v2.5 offline package.');
+                  _showNotification(
+                    'Published',
+                    'Hydrostatic and trim tables compiled into v2.5 offline package.',
+                  );
                 },
               ),
               const SizedBox(width: 14),
               IconButton(
                 icon: const Icon(Icons.notifications_none, color: textMuted),
-                onPressed: () => _showNotification('Notifications', 'All formulas mathematically verified.'),
+                onPressed: () => _showNotification(
+                  'Notifications',
+                  'All formulas mathematically verified.',
+                ),
               ),
               const SizedBox(width: 10),
               const CircleAvatar(
                 radius: 17,
                 backgroundColor: navySidebar,
-                child: Text('AU', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                child: Text(
+                  'AU',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -349,7 +520,14 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
             runSpacing: 10,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text('SELECT VESSEL TO CONFIGURE:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: textMuted)),
+              const Text(
+                'SELECT VESSEL TO CONFIGURE:',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: textMuted,
+                ),
+              ),
               Container(
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -362,9 +540,36 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                   child: DropdownButton<String>(
                     value: _selectedVessel,
                     items: const [
-                      DropdownMenuItem(value: 'ocean_star', child: Text('MV Ocean Star (IMO: 9823456)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold))),
-                      DropdownMenuItem(value: 'pacific_titan', child: Text('Pacific Titan (IMO: 9745120)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold))),
-                      DropdownMenuItem(value: 'atlantic_voyager', child: Text('Atlantic Voyager (IMO: 9651042)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold))),
+                      DropdownMenuItem(
+                        value: 'ocean_star',
+                        child: Text(
+                          'MV Ocean Star (IMO: 9823456)',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'pacific_titan',
+                        child: Text(
+                          'Pacific Titan (IMO: 9745120)',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'atlantic_voyager',
+                        child: Text(
+                          'Atlantic Voyager (IMO: 9651042)',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ],
                     onChanged: (val) {
                       if (val != null) setState(() => _selectedVessel = val);
@@ -373,9 +578,23 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(6), border: Border.all(color: const Color(0xFFBFDBFE))),
-                child: const Text('Bulk Carrier • LBP: 222.0 m • DWT: 74,500 MT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: actionBlue)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0xFFBFDBFE)),
+                ),
+                child: const Text(
+                  'Bulk Carrier • LBP: 222.0 m • DWT: 74,500 MT',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: actionBlue,
+                  ),
+                ),
               ),
             ],
           ),
@@ -385,25 +604,45 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                decoration: BoxDecoration(color: badgeGreenBg, borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(
+                  color: badgeGreenBg,
+                  borderRadius: BorderRadius.circular(6),
+                ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.check_circle, color: badgeGreenText, size: 14),
                     SizedBox(width: 4),
-                    Text('Hydrostatic Table: Loaded (420 Rows)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: badgeGreenText)),
+                    Text(
+                      'Hydrostatic Table: Loaded (420 Rows)',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: badgeGreenText,
+                      ),
+                    ),
                   ],
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                decoration: BoxDecoration(color: badgeGreenBg, borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(
+                  color: badgeGreenBg,
+                  borderRadius: BorderRadius.circular(6),
+                ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.check_circle, color: badgeGreenText, size: 14),
                     SizedBox(width: 4),
-                    Text('Booklet PDF: Attached (18.4 MB)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: badgeGreenText)),
+                    Text(
+                      'Booklet PDF: Attached (18.4 MB)',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: badgeGreenText,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -439,7 +678,6 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-
         Row(
           children: [
             Expanded(
@@ -447,7 +685,8 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                 title: 'Hydrostatic & Trim Tables',
                 badgeText: '420 Draft Rows',
                 fileName: 'MV_OceanStar_Hydrostatic_v2.xlsx',
-                fileMeta: 'Parsed 420 draft rows (5.00m to 16.50m • 0.02m step)',
+                fileMeta:
+                    'Parsed 420 draft rows (5.00m to 16.50m • 0.02m step)',
                 isExcel: true,
               ),
             ),
@@ -482,8 +721,18 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Parsed Hydrostatic Table Preview', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: textPrimary)),
-                        Text('Auto-interpolated on mobile client via cubic spline', style: TextStyle(fontSize: 11, color: textMuted)),
+                        Text(
+                          'Parsed Hydrostatic Table Preview',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: textPrimary,
+                          ),
+                        ),
+                        Text(
+                          'Auto-interpolated on mobile client via cubic spline',
+                          style: TextStyle(fontSize: 11, color: textMuted),
+                        ),
                       ],
                     ),
                     Row(
@@ -493,13 +742,27 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                           height: 34,
                           child: TextField(
                             controller: _draftSearchController,
-                            onChanged: (val) => setState(() => _draftSearchQuery = val),
-                            style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
+                            onChanged: (val) =>
+                                setState(() => _draftSearchQuery = val),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontFamily: 'monospace',
+                            ),
                             decoration: InputDecoration(
                               hintText: 'Filter Draft (e.g. 9.40)',
-                              hintStyle: const TextStyle(fontSize: 11, color: textMuted),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: borderSlate)),
+                              hintStyle: const TextStyle(
+                                fontSize: 11,
+                                color: textMuted,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(6),
+                                borderSide: const BorderSide(
+                                  color: borderSlate,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -507,12 +770,31 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: borderSlate),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
+                            ),
                           ),
-                          icon: const Icon(Icons.add, size: 14, color: textPrimary),
-                          label: const Text('+ Add Row', style: TextStyle(fontSize: 11, color: textPrimary, fontWeight: FontWeight.w600)),
-                          onPressed: () => _showNotification('Draft Row', 'New draft interval 10.00m added'),
+                          icon: const Icon(
+                            Icons.add,
+                            size: 14,
+                            color: textPrimary,
+                          ),
+                          label: const Text(
+                            '+ Add Row',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          onPressed: () => _showNotification(
+                            'Draft Row',
+                            'New draft interval 10.00m added',
+                          ),
                         ),
                       ],
                     ),
@@ -525,8 +807,14 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 700),
                   child: DataTable(
-                    headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
-                    headingTextStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textMuted),
+                    headingRowColor: WidgetStateProperty.all(
+                      const Color(0xFFF8FAFC),
+                    ),
+                    headingTextStyle: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: textMuted,
+                    ),
                     columns: const [
                       DataColumn(label: Text('DRAFT (M)')),
                       DataColumn(label: Text('DISPLACEMENT (MT)')),
@@ -535,20 +823,71 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                       DataColumn(label: Text('LCF (M)')),
                     ],
                     rows: _hydroRows
-                        .where((r) => _draftSearchQuery.isEmpty || (r['draft'] as String).contains(_draftSearchQuery))
+                        .where(
+                          (r) =>
+                              _draftSearchQuery.isEmpty ||
+                              (r['draft'] as String).contains(
+                                _draftSearchQuery,
+                              ),
+                        )
                         .map((row) {
-                      final isMatch = row['isMatch'] == true;
-                      return DataRow(
-                        color: isMatch ? WidgetStateProperty.all(const Color(0xFFF0FDF4)) : null,
-                        cells: [
-                          DataCell(Text('${row['draft']} ${isMatch ? '• (Survey Match)' : ''}', style: TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold, color: isMatch ? badgeGreenText : actionBlue))),
-                          DataCell(Text(row['disp'] as String, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w600))),
-                          DataCell(Text(row['tpc'] as String, style: const TextStyle(fontFamily: 'monospace'))),
-                          DataCell(Text(row['mtc'] as String, style: const TextStyle(fontFamily: 'monospace'))),
-                          DataCell(Text(row['lcf'] as String, style: const TextStyle(fontFamily: 'monospace'))),
-                        ],
-                      );
-                    }).toList(),
+                          final isMatch = row['isMatch'] == true;
+                          return DataRow(
+                            color: isMatch
+                                ? WidgetStateProperty.all(
+                                    const Color(0xFFF0FDF4),
+                                  )
+                                : null,
+                            cells: [
+                              DataCell(
+                                Text(
+                                  '${row['draft']} ${isMatch ? '• (Survey Match)' : ''}',
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontWeight: FontWeight.bold,
+                                    color: isMatch
+                                        ? badgeGreenText
+                                        : actionBlue,
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                Text(
+                                  row['disp'] as String,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                Text(
+                                  row['tpc'] as String,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                Text(
+                                  row['mtc'] as String,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                Text(
+                                  row['lcf'] as String,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        })
+                        .toList(),
                   ),
                 ),
               ),
@@ -571,7 +910,14 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                 children: [
                   Icon(Icons.tune, color: actionBlue, size: 18),
                   SizedBox(width: 8),
-                  Text('Calculation & Rounding Rules (Mobile Offline Engine)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: textPrimary)),
+                  Text(
+                    'Calculation & Rounding Rules (Mobile Offline Engine)',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: textPrimary,
+                    ),
+                  ),
                 ],
               ),
               SizedBox(height: 14),
@@ -581,9 +927,23 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('STANDARD SEA WATER DENSITY', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textMuted)),
+                        Text(
+                          'STANDARD SEA WATER DENSITY',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: textMuted,
+                          ),
+                        ),
                         SizedBox(height: 4),
-                        Text('1.025 t/m³', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                        Text(
+                          '1.025 t/m³',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -591,9 +951,22 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('TRIM CORRECTION METHOD', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textMuted)),
+                        Text(
+                          'TRIM CORRECTION METHOD',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: textMuted,
+                          ),
+                        ),
                         SizedBox(height: 4),
-                        Text('First & Second Trim Correction', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        Text(
+                          'First & Second Trim Correction',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -601,9 +974,22 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('MIDSHIP DEFLECTION FORMULA', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textMuted)),
+                        Text(
+                          'MIDSHIP DEFLECTION FORMULA',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: textMuted,
+                          ),
+                        ),
                         SizedBox(height: 4),
-                        Text('Quarter-Mean / MOM', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        Text(
+                          'Quarter-Mean / MOM',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -636,14 +1022,28 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: textPrimary)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary,
+                ),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: isExcel ? badgeGreenBg : const Color(0xFFEFF6FF),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text(badgeText, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: isExcel ? badgeGreenText : actionBlue)),
+                child: Text(
+                  badgeText,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: isExcel ? badgeGreenText : actionBlue,
+                  ),
+                ),
               ),
             ],
           ),
@@ -652,19 +1052,36 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: const Color(0xFFF8FAFC),
-              border: Border.all(color: const Color(0xFFCBD5E1), style: BorderStyle.solid),
+              border: Border.all(
+                color: const Color(0xFFCBD5E1),
+                style: BorderStyle.solid,
+              ),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
-                Icon(isExcel ? Icons.table_chart : Icons.picture_as_pdf, color: isExcel ? badgeGreenText : Colors.red, size: 24),
+                Icon(
+                  isExcel ? Icons.table_chart : Icons.picture_as_pdf,
+                  color: isExcel ? badgeGreenText : Colors.red,
+                  size: 24,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(fileName, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
-                      Text(fileMeta, style: const TextStyle(fontSize: 10, color: textMuted)),
+                      Text(
+                        fileName,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                      Text(
+                        fileMeta,
+                        style: const TextStyle(fontSize: 10, color: textMuted),
+                      ),
                     ],
                   ),
                 ),
@@ -675,8 +1092,22 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(isExcel ? 'Download Template (.csv)' : 'Preview PDF', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: actionBlue)),
-              const Text('Replace File ->', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: actionBlue)),
+              Text(
+                isExcel ? 'Download Template (.csv)' : 'Preview PDF',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: actionBlue,
+                ),
+              ),
+              const Text(
+                'Replace File ->',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: actionBlue,
+                ),
+              ),
             ],
           ),
         ],
@@ -692,7 +1123,11 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderSlate),
         boxShadow: [
-          BoxShadow(color: navySidebar.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4)),
+          BoxShadow(
+            color: navySidebar.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: Column(
@@ -700,14 +1135,26 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
         children: [
           Container(height: 3, color: actionBlue),
           const SizedBox(height: 12),
-          const Text('Live Stability Test Calculator', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: textPrimary)),
-          const Text('Verify mobile app output before publishing offline package', style: TextStyle(fontSize: 11, color: textMuted)),
+          const Text(
+            'Live Stability Test Calculator',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: textPrimary,
+            ),
+          ),
+          const Text(
+            'Verify mobile app output before publishing offline package',
+            style: TextStyle(fontSize: 11, color: textMuted),
+          ),
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(child: _buildSimField('Forward Port (FP)', _fpCtrl)),
               const SizedBox(width: 10),
-              Expanded(child: _buildSimField('Forward Starboard (FS)', _fsCtrl)),
+              Expanded(
+                child: _buildSimField('Forward Starboard (FS)', _fsCtrl),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -726,10 +1173,15 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
               backgroundColor: actionBlue,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             icon: const Icon(Icons.play_arrow, size: 18),
-            label: const Text('Run Verification Calculation', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+            label: const Text(
+              'Run Verification Calculation',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
             onPressed: _runCalculation,
           ),
           const SizedBox(height: 16),
@@ -745,11 +1197,19 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
               children: [
                 _buildOutputRow('Auto-Calculated Midship:', _outMidship),
                 const SizedBox(height: 6),
-                _buildOutputRow('True Mean Draft:', _outMeanDraft, isHighlight: true),
+                _buildOutputRow(
+                  'True Mean Draft:',
+                  _outMeanDraft,
+                  isHighlight: true,
+                ),
                 const SizedBox(height: 6),
                 _buildOutputRow('Trim (Aft):', _outTrim),
                 const SizedBox(height: 6),
-                _buildOutputRow('Corrected Displacement:', _outDisplacement, isHighlight: true),
+                _buildOutputRow(
+                  'Corrected Displacement:',
+                  _outDisplacement,
+                  isHighlight: true,
+                ),
               ],
             ),
           ),
@@ -768,7 +1228,11 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
                 Expanded(
                   child: Text(
                     'Matches Booklet Formula Tolerance (±0.01%)',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: badgeGreenText),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: badgeGreenText,
+                    ),
                   ),
                 ),
               ],
@@ -783,14 +1247,31 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: textMuted)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: textMuted,
+          ),
+        ),
         const SizedBox(height: 4),
         TextField(
           controller: ctrl,
-          style: const TextStyle(fontSize: 13, fontFamily: 'monospace', fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 13,
+            fontFamily: 'monospace',
+            fontWeight: FontWeight.bold,
+          ),
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: borderSlate)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 8,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(6),
+              borderSide: const BorderSide(color: borderSlate),
+            ),
           ),
         ),
       ],
@@ -815,4 +1296,3 @@ class _AdminStabilityPageState extends State<AdminStabilityPage> {
     );
   }
 }
-

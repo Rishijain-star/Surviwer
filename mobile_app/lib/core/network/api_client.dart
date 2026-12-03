@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,6 +39,7 @@ class ApiClient {
   }
 
   static const _accessTokenKey = 'laravel_access_token';
+  static const _cachedUserKey = 'cached_authenticated_user';
 
   final SecureStorageService _secureStorage;
   final Dio dio;
@@ -45,6 +48,24 @@ class ApiClient {
       _secureStorage.write(_accessTokenKey, token);
 
   Future<void> clearAccessToken() => _secureStorage.delete(_accessTokenKey);
+
+  Future<String?> readAccessToken() => _secureStorage.read(_accessTokenKey);
+
+  Future<void> saveCachedUser(Map<String, dynamic> user) =>
+      _secureStorage.write(_cachedUserKey, jsonEncode(user));
+
+  Future<Map<String, dynamic>?> readCachedUser() async {
+    final raw = await _secureStorage.read(_cachedUserKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> clearCachedUser() => _secureStorage.delete(_cachedUserKey);
 
   Future<Response<T>> get<T>(
     String path, {
@@ -65,6 +86,22 @@ class ApiClient {
     }
   }
 
+  Future<Response<T>> put<T>(String path, {Object? data}) async {
+    try {
+      return await dio.put<T>(path, data: data);
+    } on DioException catch (error) {
+      throw _mapError(error);
+    }
+  }
+
+  Future<Response<T>> delete<T>(String path, {Object? data}) async {
+    try {
+      return await dio.delete<T>(path, data: data);
+    } on DioException catch (error) {
+      throw _mapError(error);
+    }
+  }
+
   ApiException _mapError(DioException error) {
     final data = error.response?.data;
     String? serverMessage;
@@ -77,7 +114,8 @@ class ApiClient {
     if (serverMessage == null &&
         (error.response?.statusCode == 401 ||
             error.response?.statusCode == 422)) {
-      serverMessage = 'Invalid credentials. Please check your username/email and password.';
+      serverMessage =
+          'Invalid credentials. Please check your username/email and password.';
     }
     return ApiException(
       serverMessage ?? error.message ?? 'The request could not be completed.',

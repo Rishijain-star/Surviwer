@@ -7,7 +7,11 @@ use App\Models\HydrostaticPoint;
 use App\Models\SurveyRecord;
 use App\Models\User;
 use App\Models\Vessel;
+use App\Notifications\LoginOtpNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -19,6 +23,16 @@ class DraftSurveyApiTest extends TestCase
     {
         $this->get('/api/v1/admin/summary')
             ->assertUnauthorized();
+    }
+
+    public function test_inactive_user_tokens_cannot_use_authenticated_api(): void
+    {
+        $user = User::factory()->create(['is_active' => false]);
+        $token = $user->createToken('inactive')->plainTextToken;
+
+        $this->withToken($token)->getJson('/api/v1/auth/me')
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Your account is inactive.');
     }
 
     public function test_admin_login_issues_an_admin_scoped_token(): void
@@ -40,6 +54,60 @@ class DraftSurveyApiTest extends TestCase
             ->assertJsonPath('user.id', $admin->id)
             ->assertJsonPath('user.role', 'admin');
         $this->assertDatabaseCount('personal_access_tokens', 1);
+    }
+
+    public function test_mobile_number_can_be_used_as_login_identifier(): void
+    {
+        User::factory()->create([
+            'phone' => '+919876543210',
+            'password' => 'secret-password',
+        ]);
+
+        $this->postJson('/api/v1/auth/login', [
+            'identifier' => '+919876543210',
+            'password' => 'secret-password',
+        ])->assertOk()->assertJsonPath('token_type', 'Bearer');
+    }
+
+    public function test_otp_login_is_single_use_and_expires_by_challenge_rules(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'otp@example.test']);
+
+        $requested = $this->postJson('/api/v1/auth/request-otp', [
+            'identifier' => 'otp@example.test',
+        ]);
+        $requested->assertStatus(202)->assertJsonStructure(['challenge_id', 'expires_in', 'test_code']);
+        Notification::assertSentOnDemand(LoginOtpNotification::class);
+
+        $verified = $this->postJson('/api/v1/auth/verify-otp', [
+            'challenge_id' => $requested->json('challenge_id'),
+            'code' => $requested->json('test_code'),
+            'device_name' => 'otp-test',
+        ]);
+        $verified->assertOk()->assertJsonPath('user.id', $user->id);
+
+        $this->postJson('/api/v1/auth/verify-otp', [
+            'challenge_id' => $requested->json('challenge_id'),
+            'code' => $requested->json('test_code'),
+        ])->assertStatus(422);
+    }
+
+    public function test_password_can_be_reset_with_a_password_reset_otp(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'reset@example.test', 'password' => 'old-password']);
+        $requested = $this->postJson('/api/v1/auth/request-otp', [
+            'identifier' => $user->email,
+            'purpose' => 'password_reset',
+        ]);
+
+        $this->postJson('/api/v1/auth/reset-password', [
+            'challenge_id' => $requested->json('challenge_id'),
+            'code' => $requested->json('test_code'),
+            'new_password' => 'new-reset-password',
+        ])->assertOk()->assertJsonPath('reset', true);
+        $this->assertTrue(password_verify('new-reset-password', $user->fresh()->password));
     }
 
     public function test_surveyor_cannot_use_admin_login_or_review_readings(): void
@@ -128,6 +196,52 @@ class DraftSurveyApiTest extends TestCase
         ]);
     }
 
+    public function test_surveyor_can_sync_immutable_observation_and_review_once(): void
+    {
+        $surveyor = User::factory()->create();
+        $vessel = $this->createVesselWithTable();
+        $survey = SurveyRecord::create([
+            'id' => 'survey-sync-review',
+            'vessel_id' => $vessel->id,
+            'created_by' => $surveyor->id,
+            'survey_date' => '2026-11-30',
+        ]);
+        $token = $surveyor->createToken('mobile')->plainTextToken;
+
+        $this->withToken($token)->postJson('/api/v1/sync/draft-reading-observations', [
+            'id' => 'observation-sync',
+            'survey_id' => $survey->id,
+            'station' => 'FP',
+            'captured_at' => now()->toIso8601String(),
+            'suggested_reading_m' => 8.25,
+            'confidence' => 93,
+            'source' => 'camera',
+        ])->assertCreated();
+
+        $review = $this->withToken($token)->postJson('/api/v1/sync/draft-reading-reviews', [
+            'id' => 'review-sync',
+            'observation_id' => 'observation-sync',
+            'survey_id' => $survey->id,
+            'station' => 'FP',
+            'action' => 'accepted',
+            'reviewed_reading_m' => 8.25,
+            'reviewed_at' => now()->toIso8601String(),
+        ]);
+
+        $review->assertCreated();
+        $this->assertDatabaseHas('draft_readings', ['survey_id' => $survey->id, 'station' => 'FP', 'reading_m' => 8.25]);
+        $this->withToken($token)->postJson('/api/v1/sync/draft-reading-reviews', [
+            'id' => 'review-sync',
+            'observation_id' => 'observation-sync',
+            'survey_id' => $survey->id,
+            'station' => 'FP',
+            'action' => 'accepted',
+            'reviewed_reading_m' => 8.25,
+            'reviewed_at' => now()->toIso8601String(),
+        ])->assertCreated();
+        $this->assertDatabaseCount('draft_reading_review_events', 1);
+    }
+
     public function test_calculation_uses_vessel_hydrostatics_and_persists_versioned_results(): void
     {
         $surveyor = User::factory()->create();
@@ -204,6 +318,87 @@ class DraftSurveyApiTest extends TestCase
 
         $this->withToken($token)->deleteJson("/api/v1/vessels/{$vesselId}")->assertOk();
         $this->withToken($token)->deleteJson("/api/v1/admin/users/{$userId}")->assertOk();
+    }
+
+    public function test_user_can_update_profile_and_password_without_leaking_password(): void
+    {
+        $vessel = $this->createVesselWithTable();
+        $surveyor = User::factory()->create([
+            'email' => 'profile@example.test',
+            'password' => 'old-password',
+        ]);
+        $token = $surveyor->createToken('mobile')->plainTextToken;
+
+        $response = $this->withToken($token)->putJson('/api/v1/auth/profile', [
+            'name' => 'Updated Surveyor',
+            'phone' => '+919999999999',
+            'profile_description' => 'Deck survey team',
+            'default_vessel_id' => $vessel->id,
+            'current_password' => 'old-password',
+            'new_password' => 'new-password-123',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('user.name', 'Updated Surveyor')
+            ->assertJsonPath('user.default_vessel_id', $vessel->id)
+            ->assertJsonPath('user.default_vessel.name', 'M.V. Federal Dart')
+            ->assertJsonMissingPath('user.password');
+        $this->assertTrue(password_verify('new-password-123', $surveyor->fresh()->password));
+    }
+
+    public function test_user_can_delete_own_account_after_password_confirmation(): void
+    {
+        $surveyor = User::factory()->create(['password' => 'delete-password']);
+        $token = $surveyor->createToken('mobile')->plainTextToken;
+
+        $this->withToken($token)->deleteJson('/api/v1/auth/profile', [
+            'password' => 'delete-password',
+        ])->assertOk()->assertJsonPath('deleted', true);
+        $this->assertDatabaseMissing('users', ['id' => $surveyor->id]);
+    }
+
+    public function test_user_can_replace_profile_photo(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+        $token = $user->createToken('photo-test')->plainTextToken;
+
+        $response = $this->withToken($token)->post('/api/v1/auth/profile/photo', [
+            'photo' => UploadedFile::fake()->image('profile.png'),
+        ]);
+
+        $response->assertOk()->assertJsonPath('user.id', $user->id);
+        $path = $user->fresh()->photo_url;
+        $this->assertStringContainsString('/storage/profile-photos/', $path);
+        Storage::disk('public')->assertExists(
+            str_replace('/storage/', '', (string) parse_url($path, PHP_URL_PATH)),
+        );
+    }
+
+    public function test_survey_history_is_visible_to_another_active_surveyor_but_mutations_are_scoped(): void
+    {
+        $owner = User::factory()->create(['role' => 'surveyor']);
+        $viewer = User::factory()->create(['role' => 'surveyor']);
+        $vessel = $this->createVesselWithTable();
+        $survey = SurveyRecord::create([
+            'id' => 'shared-survey',
+            'vessel_id' => $vessel->id,
+            'created_by' => $owner->id,
+            'survey_date' => '2026-12-01',
+            'port' => 'Mumbai Port',
+            'status' => 'submitted',
+        ]);
+        $token = $viewer->createToken('history')->plainTextToken;
+
+        $this->withToken($token)->getJson('/api/v1/surveys?vessel_id='.$vessel->id)
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $survey->id);
+        $this->withToken($token)->getJson('/api/v1/surveys/'.$survey->id)
+            ->assertOk()
+            ->assertJsonPath('survey.id', $survey->id);
+        $this->withToken($token)->putJson('/api/v1/surveys/'.$survey->id, [
+            'remarks' => 'Should not be editable by another surveyor',
+        ])->assertForbidden();
     }
 
     private function createVesselWithTable(): Vessel

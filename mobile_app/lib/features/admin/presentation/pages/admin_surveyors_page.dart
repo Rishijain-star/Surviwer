@@ -11,7 +11,6 @@ class AdminSurveyorsPage extends StatefulWidget {
 }
 
 class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
-
   static const Color navySidebar = Color(0xFF0B2545);
   static const Color navyDark = Color(0xFF071A30);
   static const Color actionBlue = Color(0xFF1363DF);
@@ -137,7 +136,8 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
       if (_selectedStatusFilter == 'SUSPENDED' && s['status'] != 'SUSPENDED') {
         return false;
       }
-      if (_selectedPortFilter != 'ALL' && !(s['port'] as String).contains(_selectedPortFilter)) {
+      if (_selectedPortFilter != 'ALL' &&
+          !(s['port'] as String).contains(_selectedPortFilter)) {
         return false;
       }
       if (_searchQuery.isNotEmpty) {
@@ -154,24 +154,39 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
     }).toList();
   }
 
-  void _showNotification(String title, String message, {bool isSuccess = true}) {
+  void _showNotification(
+    String title,
+    String message, {
+    bool isSuccess = true,
+  }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
           children: [
-            Icon(isSuccess ? Icons.check_circle : Icons.info, color: isSuccess ? badgeGreenText : actionBlue, size: 20),
+            Icon(
+              isSuccess ? Icons.check_circle : Icons.info,
+              color: isSuccess ? badgeGreenText : actionBlue,
+              size: 20,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 '$title: $message',
-                style: const TextStyle(color: textPrimary, fontSize: 14, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  color: textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],
         ),
         backgroundColor: isSuccess ? badgeGreenBg : surfaceWhite,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: const BorderSide(color: borderSlate)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: borderSlate),
+        ),
         duration: const Duration(seconds: 3),
       ),
     );
@@ -207,23 +222,33 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                 builder: (context, setDrawerState) {
                   return Column(
                     children: [
-
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: const BoxDecoration(
                           color: surfaceWhite,
-                          border: Border(bottom: BorderSide(color: borderSlate)),
+                          border: Border(
+                            bottom: BorderSide(color: borderSlate),
+                          ),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.badge_outlined, color: actionBlue),
+                                const Icon(
+                                  Icons.badge_outlined,
+                                  color: actionBlue,
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  isEditing ? 'Edit Surveyor: ${surveyor['name']}' : 'Add New Surveyor Account',
-                                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: textPrimary),
+                                  isEditing
+                                      ? 'Edit Surveyor: ${surveyor['name']}'
+                                      : 'Add New Surveyor Account',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: textPrimary,
+                                  ),
                                 ),
                               ],
                             ),
@@ -241,41 +266,91 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-
                               _buildSectionCard(
                                 title: 'Section A • Profile & Mobile Login',
                                 badge: 'Credentials',
                                 children: [
-                                  _buildField('Full Name & Title *', nameCtrl, hint: 'e.g. Capt. Rajesh Sharma'),
+                                  _buildField(
+                                    'Full Name & Title *',
+                                    nameCtrl,
+                                    hint: 'e.g. Capt. Rajesh Sharma',
+                                  ),
                                   const SizedBox(height: 12),
                                   Row(
                                     children: [
-                                      Expanded(child: _buildField('Email / Username *', emailCtrl, hint: 'r.sharma@marine.in')),
+                                      Expanded(
+                                        child: _buildField(
+                                          'Email / Username *',
+                                          emailCtrl,
+                                          hint: 'r.sharma@marine.in',
+                                        ),
+                                      ),
                                       const SizedBox(width: 10),
-                                      Expanded(child: _buildField('Phone Number *', phoneCtrl, hint: '+91 98201 44510')),
+                                      Expanded(
+                                        child: _buildField(
+                                          'Phone Number *',
+                                          phoneCtrl,
+                                          hint: '+91 98201 44510',
+                                        ),
+                                      ),
                                     ],
                                   ),
                                   const SizedBox(height: 12),
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      const Text('Assigned Base Port *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                      const Text(
+                                        'Assigned Base Port *',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                                       const SizedBox(height: 5),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                        ),
                                         decoration: BoxDecoration(
-                                          border: Border.all(color: borderSlate),
-                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: borderSlate,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
                                         ),
                                         child: DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
-                                            value: port.contains('Kandla') ? 'Kandla Port' : port.contains('JNPT') ? 'JNPT Nhava Sheva' : 'Mumbai Port',
+                                            value: port.contains('Kandla')
+                                                ? 'Kandla Port'
+                                                : port.contains('JNPT')
+                                                ? 'JNPT Nhava Sheva'
+                                                : 'Mumbai Port',
                                             isExpanded: true,
-                                            items: ['Mumbai Port', 'Kandla Port', 'JNPT Nhava Sheva', 'Chennai Port'].map((p) {
-                                              return DropdownMenuItem(value: p, child: Text(p, style: const TextStyle(fontSize: 13)));
-                                            }).toList(),
+                                            items:
+                                                [
+                                                  'Mumbai Port',
+                                                  'Kandla Port',
+                                                  'JNPT Nhava Sheva',
+                                                  'Chennai Port',
+                                                ].map((p) {
+                                                  return DropdownMenuItem(
+                                                    value: p,
+                                                    child: Text(
+                                                      p,
+                                                      style: const TextStyle(
+                                                        fontSize: 13,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }).toList(),
                                             onChanged: (val) {
-                                              if (val != null) setDrawerState(() => port = val);
+                                              if (val != null) {
+                                                setDrawerState(
+                                                  () => port = val,
+                                                );
+                                              }
                                             },
                                           ),
                                         ),
@@ -292,26 +367,53 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                                       border: Border.all(color: borderSlate),
                                     ),
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(generatedPassword, style: const TextStyle(fontFamily: 'monospace', fontSize: 14, fontWeight: FontWeight.bold, color: actionBlue)),
+                                        Text(
+                                          generatedPassword,
+                                          style: const TextStyle(
+                                            fontFamily: 'monospace',
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                            color: actionBlue,
+                                          ),
+                                        ),
                                         Row(
                                           children: [
                                             TextButton.icon(
-                                              icon: const Icon(Icons.refresh, size: 14),
-                                              label: const Text('Generate', style: TextStyle(fontSize: 11)),
+                                              icon: const Icon(
+                                                Icons.refresh,
+                                                size: 14,
+                                              ),
+                                              label: const Text(
+                                                'Generate',
+                                                style: TextStyle(fontSize: 11),
+                                              ),
                                               onPressed: () {
                                                 setDrawerState(() {
-                                                  generatedPassword = 'M@r#${1000 + DateTime.now().millisecond}!9k';
+                                                  generatedPassword =
+                                                      'M@r#${1000 + DateTime.now().millisecond}!9k';
                                                 });
                                               },
                                             ),
                                             IconButton(
-                                              icon: const Icon(Icons.copy, size: 16, color: actionBlue),
+                                              icon: const Icon(
+                                                Icons.copy,
+                                                size: 16,
+                                                color: actionBlue,
+                                              ),
                                               tooltip: 'Copy',
                                               onPressed: () {
-                                                Clipboard.setData(ClipboardData(text: generatedPassword));
-                                                _showNotification('Copied', 'Password copied to clipboard');
+                                                Clipboard.setData(
+                                                  ClipboardData(
+                                                    text: generatedPassword,
+                                                  ),
+                                                );
+                                                _showNotification(
+                                                  'Copied',
+                                                  'Password copied to clipboard',
+                                                );
                                               },
                                             ),
                                           ],
@@ -324,31 +426,68 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                               const SizedBox(height: 20),
 
                               _buildSectionCard(
-                                title: 'Section B • Fleet Vessel Access Control',
+                                title:
+                                    'Section B • Fleet Vessel Access Control',
                                 badge: 'Security',
                                 children: [
                                   InkWell(
-                                    onTap: () => setDrawerState(() => isAllVessels = true),
+                                    onTap: () => setDrawerState(
+                                      () => isAllVessels = true,
+                                    ),
                                     child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 6,
+                                      ),
                                       child: Row(
                                         children: [
-                                          Icon(isAllVessels ? Icons.radio_button_checked : Icons.radio_button_off, color: isAllVessels ? actionBlue : textMuted, size: 20),
+                                          Icon(
+                                            isAllVessels
+                                                ? Icons.radio_button_checked
+                                                : Icons.radio_button_off,
+                                            color: isAllVessels
+                                                ? actionBlue
+                                                : textMuted,
+                                            size: 20,
+                                          ),
                                           const SizedBox(width: 8),
-                                          const Text('Grant Access to All Fleet Vessels (24 Ships)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                                          const Text(
+                                            'Grant Access to All Fleet Vessels (24 Ships)',
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
                                   ),
                                   InkWell(
-                                    onTap: () => setDrawerState(() => isAllVessels = false),
+                                    onTap: () => setDrawerState(
+                                      () => isAllVessels = false,
+                                    ),
                                     child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 6,
+                                      ),
                                       child: Row(
                                         children: [
-                                          Icon(!isAllVessels ? Icons.radio_button_checked : Icons.radio_button_off, color: !isAllVessels ? actionBlue : textMuted, size: 20),
+                                          Icon(
+                                            !isAllVessels
+                                                ? Icons.radio_button_checked
+                                                : Icons.radio_button_off,
+                                            color: !isAllVessels
+                                                ? actionBlue
+                                                : textMuted,
+                                            size: 20,
+                                          ),
                                           const SizedBox(width: 8),
-                                          const Text('Restrict to Specific Authorized Vessels', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                                          const Text(
+                                            'Restrict to Specific Authorized Vessels',
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -362,11 +501,50 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                                       ),
                                       child: const Column(
                                         children: [
-                                          Row(children: [Icon(Icons.check_box, color: actionBlue, size: 18), SizedBox(width: 8), Text('MV Ocean Star - IMO 9823456', style: TextStyle(fontSize: 12))]),
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                Icons.check_box,
+                                                color: actionBlue,
+                                                size: 18,
+                                              ),
+                                              SizedBox(width: 8),
+                                              Text(
+                                                'MV Ocean Star - IMO 9823456',
+                                                style: TextStyle(fontSize: 12),
+                                              ),
+                                            ],
+                                          ),
                                           SizedBox(height: 6),
-                                          Row(children: [Icon(Icons.check_box, color: actionBlue, size: 18), SizedBox(width: 8), Text('MV Sea Horizon - IMO 9745612', style: TextStyle(fontSize: 12))]),
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                Icons.check_box,
+                                                color: actionBlue,
+                                                size: 18,
+                                              ),
+                                              SizedBox(width: 8),
+                                              Text(
+                                                'MV Sea Horizon - IMO 9745612',
+                                                style: TextStyle(fontSize: 12),
+                                              ),
+                                            ],
+                                          ),
                                           SizedBox(height: 6),
-                                          Row(children: [Icon(Icons.check_box, color: actionBlue, size: 18), SizedBox(width: 8), Text('MV Blue Ridge - IMO 9657321', style: TextStyle(fontSize: 12))]),
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                Icons.check_box,
+                                                color: actionBlue,
+                                                size: 18,
+                                              ),
+                                              SizedBox(width: 8),
+                                              Text(
+                                                'MV Blue Ridge - IMO 9657321',
+                                                style: TextStyle(fontSize: 12),
+                                              ),
+                                            ],
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -375,34 +553,75 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                               const SizedBox(height: 20),
 
                               _buildSectionCard(
-                                title: 'Section C • Field Survey & OCR Governance',
+                                title:
+                                    'Section C • Field Survey & OCR Governance',
                                 badge: 'Audit Rules',
                                 bgColor: const Color(0xFFF8FAFC),
                                 children: [
                                   SwitchListTile(
                                     value: allowOcr,
                                     activeThumbColor: badgeGreenText,
-                                    title: const Text('Allow Manual Override of OCR Readings', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                                    subtitle: const Text('Permit field surveyor to adjust camera draft mark readings', style: TextStyle(fontSize: 11, color: textMuted)),
-                                    onChanged: (val) => setDrawerState(() => allowOcr = val),
+                                    title: const Text(
+                                      'Allow Manual Override of OCR Readings',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    subtitle: const Text(
+                                      'Permit field surveyor to adjust camera draft mark readings',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: textMuted,
+                                      ),
+                                    ),
+                                    onChanged: (val) =>
+                                        setDrawerState(() => allowOcr = val),
                                     contentPadding: EdgeInsets.zero,
                                   ),
                                   const Divider(height: 1, color: borderSlate),
                                   SwitchListTile(
                                     value: requireReason,
                                     activeThumbColor: badgeGreenText,
-                                    title: const Text('Require Mandatory Comment/Reason on Manual Edit', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                                    subtitle: const Text('Mandatory audit note explaining lighting/chop conditions', style: TextStyle(fontSize: 11, color: textMuted)),
-                                    onChanged: (val) => setDrawerState(() => requireReason = val),
+                                    title: const Text(
+                                      'Require Mandatory Comment/Reason on Manual Edit',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    subtitle: const Text(
+                                      'Mandatory audit note explaining lighting/chop conditions',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: textMuted,
+                                      ),
+                                    ),
+                                    onChanged: (val) => setDrawerState(
+                                      () => requireReason = val,
+                                    ),
                                     contentPadding: EdgeInsets.zero,
                                   ),
                                   const Divider(height: 1, color: borderSlate),
                                   SwitchListTile(
                                     value: offlineMode,
                                     activeThumbColor: badgeGreenText,
-                                    title: const Text('Allow Offline Mode Login (Up to 14 Days)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                                    subtitle: const Text('Allows surveying offshore anchorage without network', style: TextStyle(fontSize: 11, color: textMuted)),
-                                    onChanged: (val) => setDrawerState(() => offlineMode = val),
+                                    title: const Text(
+                                      'Allow Offline Mode Login (Up to 14 Days)',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    subtitle: const Text(
+                                      'Allows surveying offshore anchorage without network',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: textMuted,
+                                      ),
+                                    ),
+                                    onChanged: (val) =>
+                                        setDrawerState(() => offlineMode = val),
                                     contentPadding: EdgeInsets.zero,
                                   ),
                                 ],
@@ -413,7 +632,10 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                       ),
 
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 16,
+                        ),
                         decoration: const BoxDecoration(
                           color: surfaceWhite,
                           border: Border(top: BorderSide(color: borderSlate)),
@@ -425,21 +647,33 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                               onPressed: () => Navigator.pop(ctx),
                               style: OutlinedButton.styleFrom(
                                 side: const BorderSide(color: borderSlate),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
-                              child: const Text('Cancel', style: TextStyle(color: textPrimary)),
+                              child: const Text(
+                                'Cancel',
+                                style: TextStyle(color: textPrimary),
+                              ),
                             ),
                             ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: actionBlue,
                                 foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
                               icon: const Icon(Icons.send, size: 16),
                               label: const Text('Save & Send Credentials'),
                               onPressed: () {
-                                if (nameCtrl.text.isEmpty || emailCtrl.text.isEmpty) {
-                                  _showNotification('Validation', 'Please enter Name and Email', isSuccess: false);
+                                if (nameCtrl.text.isEmpty ||
+                                    emailCtrl.text.isEmpty) {
+                                  _showNotification(
+                                    'Validation',
+                                    'Please enter Name and Email',
+                                    isSuccess: false,
+                                  );
                                   return;
                                 }
                                 setState(() {
@@ -447,18 +681,23 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                                     surveyor['name'] = nameCtrl.text;
                                     surveyor['email'] = emailCtrl.text;
                                     surveyor['port'] = port.split(' ')[0];
-                                    surveyor['portFull'] = '$port • Marine Inspectorate';
+                                    surveyor['portFull'] =
+                                        '$port • Marine Inspectorate';
                                     surveyor['isOcrAllowed'] = allowOcr;
                                     surveyor['vesselsIsAll'] = isAllVessels;
                                   } else {
                                     _surveyors.insert(0, {
-                                      'id': DateTime.now().millisecondsSinceEpoch,
-                                      'code': 'SRV-${DateTime.now().millisecond}',
+                                      'id':
+                                          DateTime.now().millisecondsSinceEpoch,
+                                      'code':
+                                          'SRV-${DateTime.now().millisecond}',
                                       'name': nameCtrl.text,
                                       'email': emailCtrl.text,
                                       'port': port.split(' ')[0],
                                       'portFull': '$port • Marine Inspectorate',
-                                      'vessels': isAllVessels ? 'All Ships (24)' : 'MV Ocean Star, +2 more',
+                                      'vessels': isAllVessels
+                                          ? 'All Ships (24)'
+                                          : 'MV Ocean Star, +2 more',
                                       'vesselsIsAll': isAllVessels,
                                       'isOcrAllowed': allowOcr,
                                       'appVersion': 'Pending Login',
@@ -469,7 +708,10 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                                   }
                                 });
                                 Navigator.pop(ctx);
-                                _showNotification('Saved', 'Surveyor account updated and SMS credentials sent.');
+                                _showNotification(
+                                  'Saved',
+                                  'Surveyor account updated and SMS credentials sent.',
+                                );
                               },
                             ),
                           ],
@@ -505,11 +747,28 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: textPrimary)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary,
+                ),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(4)),
-                child: Text(badge, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: actionBlue)),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  badge,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: actionBlue,
+                  ),
+                ),
               ),
             ],
           ),
@@ -524,7 +783,14 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: textPrimary)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: textPrimary,
+          ),
+        ),
         const SizedBox(height: 5),
         TextField(
           controller: ctrl,
@@ -532,8 +798,14 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(fontSize: 12, color: textMuted),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: borderSlate)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 8,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: borderSlate),
+            ),
           ),
         ),
       ],
@@ -592,7 +864,9 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+              border: Border(
+                bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              ),
             ),
             child: Row(
               children: [
@@ -600,22 +874,50 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [actionBlue, navyDark]),
+                    gradient: const LinearGradient(
+                      colors: [actionBlue, navyDark],
+                    ),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.2),
+                    ),
                   ),
-                  child: const Icon(Icons.directions_boat_filled, color: Colors.white, size: 20),
+                  child: const Icon(
+                    Icons.directions_boat_filled,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Vessel Draft Survey', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+                    const Text(
+                      'Vessel Draft Survey',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
-                      child: const Text('ADMIN PORTAL', style: TextStyle(color: Color(0xFF93C5FD), fontSize: 9, fontWeight: FontWeight.w700)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        'ADMIN PORTAL',
+                        style: TextStyle(
+                          color: Color(0xFF93C5FD),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -626,22 +928,52 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
               children: [
-                _buildNavItem('Dashboard', Icons.space_dashboard_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminDashboard);
-                }),
-                _buildNavItem('Fleet / Ships', Icons.directions_boat_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminFleet);
-                }),
-                _buildNavItem('Stability & Calibration', Icons.balance_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminStability);
-                }),
-                _buildNavItem('Surveyors', Icons.badge_outlined, true, onTap: () {}),
-                _buildNavItem('Completed Surveys', Icons.assignment_turned_in_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminSurveys);
-                }),
-                _buildNavItem('App & Sync Settings', Icons.settings_outlined, false, onTap: () {
-                  _showNotification('Settings', 'App sync settings');
-                }),
+                _buildNavItem(
+                  'Dashboard',
+                  Icons.space_dashboard_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminDashboard);
+                  },
+                ),
+                _buildNavItem(
+                  'Fleet / Ships',
+                  Icons.directions_boat_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminFleet);
+                  },
+                ),
+                _buildNavItem(
+                  'Stability & Calibration',
+                  Icons.balance_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminStability);
+                  },
+                ),
+                _buildNavItem(
+                  'Surveyors',
+                  Icons.badge_outlined,
+                  true,
+                  onTap: () {},
+                ),
+                _buildNavItem(
+                  'Completed Surveys',
+                  Icons.assignment_turned_in_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminSurveys);
+                  },
+                ),
+                _buildNavItem(
+                  'App & Sync Settings',
+                  Icons.settings_outlined,
+                  false,
+                  onTap: () {
+                    _showNotification('Settings', 'App sync settings');
+                  },
+                ),
               ],
             ),
           ),
@@ -661,8 +993,21 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Offline Data Package', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
-                      Text('v2.5 Synced • 10 Active Surveyors', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                      Text(
+                        'Offline Data Package',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'v2.5 Synced • 10 Active Surveyors',
+                        style: TextStyle(
+                          color: Color(0xFF94A3B8),
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -674,7 +1019,12 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
     );
   }
 
-  Widget _buildNavItem(String title, IconData icon, bool isActive, {required VoidCallback onTap}) {
+  Widget _buildNavItem(
+    String title,
+    IconData icon,
+    bool isActive, {
+    required VoidCallback onTap,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Material(
@@ -690,7 +1040,11 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
             ),
             child: Row(
               children: [
-                Icon(icon, size: 18, color: isActive ? Colors.white : const Color(0xFF94A3B8)),
+                Icon(
+                  icon,
+                  size: 18,
+                  color: isActive ? Colors.white : const Color(0xFF94A3B8),
+                ),
                 const SizedBox(width: 12),
                 Text(
                   title,
@@ -723,9 +1077,19 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Surveyors Management', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: textPrimary)),
+              Text(
+                'Surveyors Management',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary,
+                ),
+              ),
               SizedBox(height: 2),
-              Text('Manage field surveyor accounts, vessel access & manual OCR override rules', style: TextStyle(fontSize: 12, color: textMuted)),
+              Text(
+                'Manage field surveyor accounts, vessel access & manual OCR override rules',
+                style: TextStyle(fontSize: 12, color: textMuted),
+              ),
             ],
           ),
           Row(
@@ -735,23 +1099,41 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                   backgroundColor: actionBlue,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                 ),
                 icon: const Icon(Icons.person_add, size: 16),
-                label: const Text('+ Add New Surveyor', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                label: const Text(
+                  '+ Add New Surveyor',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 onPressed: () => _openSurveyorDrawer(),
               ),
               const SizedBox(width: 14),
               IconButton(
                 icon: const Icon(Icons.notifications_none, color: textMuted),
-                onPressed: () => _showNotification('Notifications', 'All active surveyors synced.'),
+                onPressed: () => _showNotification(
+                  'Notifications',
+                  'All active surveyors synced.',
+                ),
               ),
               const SizedBox(width: 10),
               const CircleAvatar(
                 radius: 17,
                 backgroundColor: navySidebar,
-                child: Text('AU', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                child: Text(
+                  'AU',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -789,11 +1171,18 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                   decoration: InputDecoration(
                     hintText: 'Search by Surveyor Name, ID, or Port...',
                     hintStyle: const TextStyle(fontSize: 12, color: textMuted),
-                    prefixIcon: const Icon(Icons.search, size: 18, color: textMuted),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      size: 18,
+                      color: textMuted,
+                    ),
                     contentPadding: EdgeInsets.zero,
                     filled: true,
                     fillColor: canvasBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: borderSlate)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: borderSlate),
+                    ),
                   ),
                 ),
               ),
@@ -809,14 +1198,46 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                   child: DropdownButton<String>(
                     value: _selectedPortFilter,
                     items: const [
-                      DropdownMenuItem(value: 'ALL', child: Text('All Ports', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'Mumbai', child: Text('Mumbai Port', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'Kandla', child: Text('Kandla Port', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'JNPT', child: Text('JNPT Nhava Sheva', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'Chennai', child: Text('Chennai Port', style: TextStyle(fontSize: 13))),
+                      DropdownMenuItem(
+                        value: 'ALL',
+                        child: Text(
+                          'All Ports',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Mumbai',
+                        child: Text(
+                          'Mumbai Port',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Kandla',
+                        child: Text(
+                          'Kandla Port',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'JNPT',
+                        child: Text(
+                          'JNPT Nhava Sheva',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Chennai',
+                        child: Text(
+                          'Chennai Port',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
                     ],
                     onChanged: (val) {
-                      if (val != null) setState(() => _selectedPortFilter = val);
+                      if (val != null) {
+                        setState(() => _selectedPortFilter = val);
+                      }
                     },
                   ),
                 ),
@@ -877,8 +1298,14 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 1200),
               child: DataTable(
-                headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
-                headingTextStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textMuted),
+                headingRowColor: WidgetStateProperty.all(
+                  const Color(0xFFF8FAFC),
+                ),
+                headingTextStyle: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: textMuted,
+                ),
                 horizontalMargin: 20,
                 columnSpacing: 24,
                 columns: const [
@@ -894,18 +1321,32 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                   final isActive = s['status'] == 'ACTIVE';
                   final isOcrAllowed = s['isOcrAllowed'] == true;
                   final name = s['name'] as String;
-                  final initials = name.replaceAll(RegExp(r'Capt\.|Eng\.'), '').trim().split(' ').map((w) => w[0]).join();
+                  final initials = name
+                      .replaceAll(RegExp(r'Capt\.|Eng\.'), '')
+                      .trim()
+                      .split(' ')
+                      .map((w) => w[0])
+                      .join();
 
                   return DataRow(
                     cells: [
-
                       DataCell(
                         Row(
                           children: [
                             CircleAvatar(
                               radius: 18,
                               backgroundColor: navySidebar,
-                              child: Text(initials.substring(0, initials.length >= 2 ? 2 : 1), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                              child: Text(
+                                initials.substring(
+                                  0,
+                                  initials.length >= 2 ? 2 : 1,
+                                ),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Column(
@@ -914,16 +1355,42 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                               children: [
                                 Row(
                                   children: [
-                                    Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                    Text(
+                                      name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    ),
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                      decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(4)),
-                                      child: Text(s['code'] as String, style: const TextStyle(fontSize: 10, fontFamily: 'monospace', fontWeight: FontWeight.bold, color: actionBlue)),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                        vertical: 1,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFEFF6FF),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: Text(
+                                        s['code'] as String,
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          fontFamily: 'monospace',
+                                          fontWeight: FontWeight.bold,
+                                          color: actionBlue,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
-                                Text(s['email'] as String, style: const TextStyle(fontSize: 11, color: textMuted)),
+                                Text(
+                                  s['email'] as String,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: textMuted,
+                                  ),
+                                ),
                               ],
                             ),
                           ],
@@ -935,33 +1402,70 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(s['port'] as String, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                            Text((s['portFull'] as String).split('•').last.trim(), style: const TextStyle(fontSize: 11, color: textMuted)),
+                            Text(
+                              s['port'] as String,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              (s['portFull'] as String).split('•').last.trim(),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: textMuted,
+                              ),
+                            ),
                           ],
                         ),
                       ),
 
                       DataCell(
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
-                            color: s['vesselsIsAll'] == true ? const Color(0xFFEFF6FF) : const Color(0xFFF1F5F9),
+                            color: s['vesselsIsAll'] == true
+                                ? const Color(0xFFEFF6FF)
+                                : const Color(0xFFF1F5F9),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: Text(s['vessels'] as String, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: s['vesselsIsAll'] == true ? actionBlue : textPrimary)),
+                          child: Text(
+                            s['vessels'] as String,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: s['vesselsIsAll'] == true
+                                  ? actionBlue
+                                  : textPrimary,
+                            ),
+                          ),
                         ),
                       ),
 
                       DataCell(
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: isOcrAllowed ? badgeGreenBg : badgeAmberBg,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            isOcrAllowed ? 'Allowed (Reason Required)' : 'Disabled - Camera Only',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isOcrAllowed ? badgeGreenText : badgeAmberText),
+                            isOcrAllowed
+                                ? 'Allowed (Reason Required)'
+                                : 'Disabled - Camera Only',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: isOcrAllowed
+                                  ? badgeGreenText
+                                  : badgeAmberText,
+                            ),
                           ),
                         ),
                       ),
@@ -971,17 +1475,43 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(s['appVersion'] as String, style: const TextStyle(fontFamily: 'monospace', fontSize: 12, fontWeight: FontWeight.w600)),
-                            Text('Synced ${s['lastSync']}', style: const TextStyle(fontSize: 11, color: textMuted)),
+                            Text(
+                              s['appVersion'] as String,
+                              style: const TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              'Synced ${s['lastSync']}',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: textMuted,
+                              ),
+                            ),
                           ],
                         ),
                       ),
 
                       DataCell(
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(color: isActive ? badgeGreenBg : badgeAmberBg, borderRadius: BorderRadius.circular(6)),
-                          child: Text(isActive ? 'Active' : 'Suspended', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isActive ? badgeGreenText : badgeAmberText)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isActive ? badgeGreenBg : badgeAmberBg,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            isActive ? 'Active' : 'Suspended',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: isActive ? badgeGreenText : badgeAmberText,
+                            ),
+                          ),
                         ),
                       ),
 
@@ -989,14 +1519,25 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                         Row(
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.edit_outlined, size: 16, color: textMuted),
+                              icon: const Icon(
+                                Icons.edit_outlined,
+                                size: 16,
+                                color: textMuted,
+                              ),
                               tooltip: 'Edit Permissions',
                               onPressed: () => _openSurveyorDrawer(surveyor: s),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.vpn_key_outlined, size: 16, color: textMuted),
+                              icon: const Icon(
+                                Icons.vpn_key_outlined,
+                                size: 16,
+                                color: textMuted,
+                              ),
                               tooltip: 'Reset Password',
-                              onPressed: () => _showNotification('Password Reset', 'Password reset SMS sent to $name'),
+                              onPressed: () => _showNotification(
+                                'Password Reset',
+                                'Password reset SMS sent to $name',
+                              ),
                             ),
                             Switch(
                               value: isActive,
@@ -1005,7 +1546,10 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
                                 setState(() {
                                   s['status'] = val ? 'ACTIVE' : 'SUSPENDED';
                                 });
-                                _showNotification('Status', '$name marked as ${s['status']}');
+                                _showNotification(
+                                  'Status',
+                                  '$name marked as ${s['status']}',
+                                );
                               },
                             ),
                           ],
@@ -1023,8 +1567,14 @@ class _AdminSurveyorsPageState extends State<AdminSurveyorsPage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Showing ${surveyorsList.length} of ${_surveyors.length} registered surveyors', style: const TextStyle(fontSize: 12, color: textMuted)),
-                const Text('Dual Multi-Factor & Mobile Device Binding Active', style: TextStyle(fontSize: 12, color: textMuted)),
+                Text(
+                  'Showing ${surveyorsList.length} of ${_surveyors.length} registered surveyors',
+                  style: const TextStyle(fontSize: 12, color: textMuted),
+                ),
+                const Text(
+                  'Dual Multi-Factor & Mobile Device Binding Active',
+                  style: TextStyle(fontSize: 12, color: textMuted),
+                ),
               ],
             ),
           ),

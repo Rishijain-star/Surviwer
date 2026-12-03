@@ -28,8 +28,20 @@ class SurveyController extends Controller
 
         $surveys = $query
             ->when($request->filled('status'), fn (Builder $q) => $q->where('status', $request->string('status')))
-            ->orderByDesc('survey_date')
-            ->orderByDesc('id')
+            ->when($request->filled('vessel_id'), fn (Builder $q) => $q->where('vessel_id', $request->string('vessel_id')))
+            ->when($request->filled('search'), function (Builder $q) use ($request): void {
+                $search = $request->string('search')->toString();
+                $q->where(function (Builder $inner) use ($search): void {
+                    $inner->where('port', 'like', "%{$search}%")
+                        ->orWhere('survey_type', 'like', "%{$search}%")
+                        ->orWhereHas('vessel', function (Builder $vessel) use ($search): void {
+                            $vessel->where('name', 'like', "%{$search}%")
+                                ->orWhere('imo_number', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->orderBy('survey_date', $request->string('sort', 'desc')->toString() === 'asc' ? 'asc' : 'desc')
+            ->orderBy('id', $request->string('sort', 'desc')->toString() === 'asc' ? 'asc' : 'desc')
             ->paginate(min($request->integer('per_page', 25), 100));
 
         return response()->json($surveys);
@@ -79,7 +91,7 @@ class SurveyController extends Controller
 
     public function show(Request $request, SurveyRecord $survey): JsonResponse
     {
-        $this->ensureCanAccess($request, $survey);
+        $this->ensureCanRead($request, $survey);
 
         return response()->json([
             'survey' => $survey->load(['vessel', 'creator', 'readings', 'observations.reviews']),
@@ -272,6 +284,61 @@ class SurveyController extends Controller
         return response()->json(['review_event' => $event->load('observation')], 201);
     }
 
+    public function storeReview(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'id' => ['required', 'string', 'max:64'],
+            'observation_id' => ['required', 'exists:draft_reading_observations,id'],
+            'survey_id' => ['required', 'exists:survey_records,id'],
+            'station' => ['required', 'in:FP,FS,MP,MS,AP,AS'],
+            'action' => ['required', 'in:accepted,corrected,rejected'],
+            'reviewed_reading_m' => ['required_unless:action,rejected', 'nullable', 'numeric', 'between:0,30'],
+            'correction_reason' => ['nullable', 'string', 'max:500'],
+            'reviewed_at' => ['required', 'date'],
+        ]);
+        $survey = SurveyRecord::findOrFail($data['survey_id']);
+        $observation = DraftReadingObservation::findOrFail($data['observation_id']);
+        $this->ensureCanAccess($request, $survey);
+        if ($observation->survey_id !== $survey->id || $observation->station !== $data['station']) {
+            throw new HttpException(422, 'Review scope does not match the observation.');
+        }
+
+        $event = DB::transaction(function () use ($data, $request, $observation, $survey): DraftReadingReviewEvent {
+            $event = DraftReadingReviewEvent::firstOrCreate(
+                ['id' => $data['id']],
+                [
+                    'observation_id' => $observation->id,
+                    'survey_id' => $survey->id,
+                    'station' => $observation->station,
+                    'action' => $data['action'],
+                    'reviewed_reading_m' => $data['reviewed_reading_m'] ?? null,
+                    'correction_reason' => $data['correction_reason'] ?? null,
+                    'reviewer_id' => $request->user()->id,
+                    'reviewed_at' => $data['reviewed_at'],
+                ],
+            );
+            if ($event->action !== 'rejected' && $event->reviewed_reading_m !== null) {
+                DraftReading::updateOrCreate(
+                    ['survey_id' => $survey->id, 'station' => $observation->station],
+                    [
+                        'id' => "{$survey->id}:{$observation->station}",
+                        'reading_m' => $event->reviewed_reading_m,
+                        'captured_at' => $event->reviewed_at,
+                        'observation_id' => $observation->id,
+                        'review_event_id' => $event->id,
+                        'confidence' => $observation->confidence,
+                        'is_manual_override' => $event->action === 'corrected',
+                        'created_by' => $request->user()->id,
+                    ],
+                );
+            }
+
+            return $event;
+        });
+
+        return response()->json(['review_event' => $event->load('observation')], 201);
+    }
+
     public function approve(Request $request, SurveyRecord $survey): JsonResponse
     {
         $this->ensureAdmin($request);
@@ -338,8 +405,15 @@ class SurveyController extends Controller
 
     private function scopeForUser(Builder $query, Request $request): void
     {
-        if (! $request->user()->isAdmin()) {
-            $query->where('created_by', $request->user()->id);
+        // Survey history is shared across active surveyors so that a user
+        // taking over the same vessel can review the previous survey.
+        // Mutating endpoints still use ensureCanAccess below.
+    }
+
+    private function ensureCanRead(Request $request, SurveyRecord $survey): void
+    {
+        if (! $request->user()->is_active) {
+            throw new HttpException(403, 'Your account is inactive.');
         }
     }
 

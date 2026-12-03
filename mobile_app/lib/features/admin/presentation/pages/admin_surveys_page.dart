@@ -10,7 +10,6 @@ class AdminSurveysPage extends StatefulWidget {
 }
 
 class _AdminSurveysPageState extends State<AdminSurveysPage> {
-
   static const Color navySidebar = Color(0xFF0B2545);
   static const Color navyDark = Color(0xFF071A30);
   static const Color actionBlue = Color(0xFF1363DF);
@@ -43,10 +42,39 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
       'badge': '1 Manual Override',
       'isFlagged': true,
       'marks': [
-        {'name': 'Forward Port (FP)', 'ocr': '9.40 m', 'conf': '98%', 'final': '9.40 m', 'isMatch': true, 'thumb': '9.4'},
-        {'name': 'Forward Starboard (FS)', 'ocr': '9.42 m', 'conf': '96%', 'final': '9.42 m', 'isMatch': true, 'thumb': '9.4'},
-        {'name': 'Aft Port (AP)', 'ocr': '9.50 m', 'conf': '79%', 'final': '9.55 m', 'isMatch': false, 'thumb': '9.5', 'note': 'Wave glare on 9.5m mark, verified visually'},
-        {'name': 'Aft Starboard (AS)', 'ocr': '9.58 m', 'conf': '95%', 'final': '9.58 m', 'isMatch': true, 'thumb': '9.6'},
+        {
+          'name': 'Forward Port (FP)',
+          'ocr': '9.40 m',
+          'conf': '98%',
+          'final': '9.40 m',
+          'isMatch': true,
+          'thumb': '9.4',
+        },
+        {
+          'name': 'Forward Starboard (FS)',
+          'ocr': '9.42 m',
+          'conf': '96%',
+          'final': '9.42 m',
+          'isMatch': true,
+          'thumb': '9.4',
+        },
+        {
+          'name': 'Aft Port (AP)',
+          'ocr': '9.50 m',
+          'conf': '79%',
+          'final': '9.55 m',
+          'isMatch': false,
+          'thumb': '9.5',
+          'note': 'Wave glare on 9.5m mark, verified visually',
+        },
+        {
+          'name': 'Aft Starboard (AS)',
+          'ocr': '9.58 m',
+          'conf': '95%',
+          'final': '9.58 m',
+          'isMatch': true,
+          'thumb': '9.6',
+        },
       ],
       'calc': {
         'midship': '9.48 m / 9.50 m',
@@ -68,10 +96,38 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
       'badge': 'Survey Verified (98%)',
       'isFlagged': false,
       'marks': [
-        {'name': 'Forward Port (FP)', 'ocr': '7.80 m', 'conf': '98%', 'final': '7.80 m', 'isMatch': true, 'thumb': '7.8'},
-        {'name': 'Forward Starboard (FS)', 'ocr': '7.82 m', 'conf': '97%', 'final': '7.82 m', 'isMatch': true, 'thumb': '7.8'},
-        {'name': 'Aft Port (AP)', 'ocr': '8.15 m', 'conf': '99%', 'final': '8.15 m', 'isMatch': true, 'thumb': '8.1'},
-        {'name': 'Aft Starboard (AS)', 'ocr': '8.18 m', 'conf': '98%', 'final': '8.18 m', 'isMatch': true, 'thumb': '8.2'},
+        {
+          'name': 'Forward Port (FP)',
+          'ocr': '7.80 m',
+          'conf': '98%',
+          'final': '7.80 m',
+          'isMatch': true,
+          'thumb': '7.8',
+        },
+        {
+          'name': 'Forward Starboard (FS)',
+          'ocr': '7.82 m',
+          'conf': '97%',
+          'final': '7.82 m',
+          'isMatch': true,
+          'thumb': '7.8',
+        },
+        {
+          'name': 'Aft Port (AP)',
+          'ocr': '8.15 m',
+          'conf': '99%',
+          'final': '8.15 m',
+          'isMatch': true,
+          'thumb': '8.1',
+        },
+        {
+          'name': 'Aft Starboard (AS)',
+          'ocr': '8.18 m',
+          'conf': '98%',
+          'final': '8.18 m',
+          'isMatch': true,
+          'thumb': '8.2',
+        },
       ],
       'calc': {
         'midship': '7.98 m / 8.00 m',
@@ -93,10 +149,38 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
       'badge': 'Survey Verified (96%)',
       'isFlagged': false,
       'marks': [
-        {'name': 'Forward Port (FP)', 'ocr': '10.10 m', 'conf': '96%', 'final': '10.10 m', 'isMatch': true, 'thumb': '10.1'},
-        {'name': 'Forward Starboard (FS)', 'ocr': '10.12 m', 'conf': '97%', 'final': '10.12 m', 'isMatch': true, 'thumb': '10.1'},
-        {'name': 'Aft Port (AP)', 'ocr': '10.30 m', 'conf': '95%', 'final': '10.30 m', 'isMatch': true, 'thumb': '10.3'},
-        {'name': 'Aft Starboard (AS)', 'ocr': '10.32 m', 'conf': '96%', 'final': '10.32 m', 'isMatch': true, 'thumb': '10.3'},
+        {
+          'name': 'Forward Port (FP)',
+          'ocr': '10.10 m',
+          'conf': '96%',
+          'final': '10.10 m',
+          'isMatch': true,
+          'thumb': '10.1',
+        },
+        {
+          'name': 'Forward Starboard (FS)',
+          'ocr': '10.12 m',
+          'conf': '97%',
+          'final': '10.12 m',
+          'isMatch': true,
+          'thumb': '10.1',
+        },
+        {
+          'name': 'Aft Port (AP)',
+          'ocr': '10.30 m',
+          'conf': '95%',
+          'final': '10.30 m',
+          'isMatch': true,
+          'thumb': '10.3',
+        },
+        {
+          'name': 'Aft Starboard (AS)',
+          'ocr': '10.32 m',
+          'conf': '96%',
+          'final': '10.32 m',
+          'isMatch': true,
+          'thumb': '10.3',
+        },
       ],
       'calc': {
         'midship': '10.20 m / 10.22 m',
@@ -118,10 +202,39 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
       'badge': 'Manual Override',
       'isFlagged': true,
       'marks': [
-        {'name': 'Forward Port (FP)', 'ocr': '8.90 m', 'conf': '82%', 'final': '8.95 m', 'isMatch': false, 'thumb': '8.9', 'note': 'Harbor chop shadow obscured 0.95 line'},
-        {'name': 'Forward Starboard (FS)', 'ocr': '8.92 m', 'conf': '94%', 'final': '8.92 m', 'isMatch': true, 'thumb': '8.9'},
-        {'name': 'Aft Port (AP)', 'ocr': '9.20 m', 'conf': '97%', 'final': '9.20 m', 'isMatch': true, 'thumb': '9.2'},
-        {'name': 'Aft Starboard (AS)', 'ocr': '9.22 m', 'conf': '96%', 'final': '9.22 m', 'isMatch': true, 'thumb': '9.2'},
+        {
+          'name': 'Forward Port (FP)',
+          'ocr': '8.90 m',
+          'conf': '82%',
+          'final': '8.95 m',
+          'isMatch': false,
+          'thumb': '8.9',
+          'note': 'Harbor chop shadow obscured 0.95 line',
+        },
+        {
+          'name': 'Forward Starboard (FS)',
+          'ocr': '8.92 m',
+          'conf': '94%',
+          'final': '8.92 m',
+          'isMatch': true,
+          'thumb': '8.9',
+        },
+        {
+          'name': 'Aft Port (AP)',
+          'ocr': '9.20 m',
+          'conf': '97%',
+          'final': '9.20 m',
+          'isMatch': true,
+          'thumb': '9.2',
+        },
+        {
+          'name': 'Aft Starboard (AS)',
+          'ocr': '9.22 m',
+          'conf': '96%',
+          'final': '9.22 m',
+          'isMatch': true,
+          'thumb': '9.2',
+        },
       ],
       'calc': {
         'midship': '9.07 m / 9.08 m',
@@ -141,15 +254,24 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
 
   List<Map<String, dynamic>> get _filteredSurveys {
     return _surveys.where((s) {
-      if (_selectedStatusFilter == 'VERIFIED' && s['isFlagged'] == true) return false;
-      if (_selectedStatusFilter == 'FLAGGED' && s['isFlagged'] != true) return false;
-      if (_selectedVesselFilter != 'ALL' && s['shipName'] != _selectedVesselFilter) return false;
+      if (_selectedStatusFilter == 'VERIFIED' && s['isFlagged'] == true) {
+        return false;
+      }
+      if (_selectedStatusFilter == 'FLAGGED' && s['isFlagged'] != true) {
+        return false;
+      }
+      if (_selectedVesselFilter != 'ALL' &&
+          s['shipName'] != _selectedVesselFilter) {
+        return false;
+      }
       if (_searchQuery.isNotEmpty) {
         final q = _searchQuery.toLowerCase();
         final matchId = s['id'].toString().toLowerCase().contains(q);
         final matchShip = s['shipName'].toString().toLowerCase().contains(q);
         final matchImo = s['imo'].toString().toLowerCase().contains(q);
-        final matchSurveyor = s['surveyor'].toString().toLowerCase().contains(q);
+        final matchSurveyor = s['surveyor'].toString().toLowerCase().contains(
+          q,
+        );
         if (!matchId && !matchShip && !matchImo && !matchSurveyor) return false;
       }
       return true;
@@ -163,24 +285,39 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
     );
   }
 
-  void _showNotification(String title, String message, {bool isSuccess = true}) {
+  void _showNotification(
+    String title,
+    String message, {
+    bool isSuccess = true,
+  }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
           children: [
-            Icon(isSuccess ? Icons.check_circle : Icons.info, color: isSuccess ? badgeGreenText : actionBlue, size: 20),
+            Icon(
+              isSuccess ? Icons.check_circle : Icons.info,
+              color: isSuccess ? badgeGreenText : actionBlue,
+              size: 20,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 '$title: $message',
-                style: const TextStyle(color: textPrimary, fontSize: 14, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  color: textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],
         ),
         backgroundColor: isSuccess ? badgeGreenBg : surfaceWhite,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: const BorderSide(color: borderSlate)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: borderSlate),
+        ),
         duration: const Duration(seconds: 3),
       ),
     );
@@ -212,7 +349,9 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                               children: [
                                 _buildToolbarCard(),
                                 const SizedBox(height: 20),
-                                _buildMasterDetailSplit(constraints.maxWidth >= 1050),
+                                _buildMasterDetailSplit(
+                                  constraints.maxWidth >= 1050,
+                                ),
                               ],
                             ),
                           ),
@@ -238,7 +377,9 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+              border: Border(
+                bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              ),
             ),
             child: Row(
               children: [
@@ -246,22 +387,50 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [actionBlue, navyDark]),
+                    gradient: const LinearGradient(
+                      colors: [actionBlue, navyDark],
+                    ),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.2),
+                    ),
                   ),
-                  child: const Icon(Icons.directions_boat_filled, color: Colors.white, size: 20),
+                  child: const Icon(
+                    Icons.directions_boat_filled,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Vessel Draft Survey', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+                    const Text(
+                      'Vessel Draft Survey',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
-                      child: const Text('ADMIN PORTAL', style: TextStyle(color: Color(0xFF93C5FD), fontSize: 9, fontWeight: FontWeight.w700)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        'ADMIN PORTAL',
+                        style: TextStyle(
+                          color: Color(0xFF93C5FD),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -272,22 +441,52 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
               children: [
-                _buildNavItem('Dashboard', Icons.space_dashboard_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminDashboard);
-                }),
-                _buildNavItem('Fleet / Ships', Icons.directions_boat_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminFleet);
-                }),
-                _buildNavItem('Stability & Calibration', Icons.balance_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminStability);
-                }),
-                _buildNavItem('Surveyors', Icons.badge_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminSurveyors);
-                }),
-                _buildNavItem('Completed Surveys', Icons.assignment_turned_in_outlined, true, onTap: () {}),
-                _buildNavItem('App & Sync Settings', Icons.settings_outlined, false, onTap: () {
-                  _showNotification('Settings', 'App sync settings');
-                }),
+                _buildNavItem(
+                  'Dashboard',
+                  Icons.space_dashboard_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminDashboard);
+                  },
+                ),
+                _buildNavItem(
+                  'Fleet / Ships',
+                  Icons.directions_boat_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminFleet);
+                  },
+                ),
+                _buildNavItem(
+                  'Stability & Calibration',
+                  Icons.balance_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminStability);
+                  },
+                ),
+                _buildNavItem(
+                  'Surveyors',
+                  Icons.badge_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminSurveyors);
+                  },
+                ),
+                _buildNavItem(
+                  'Completed Surveys',
+                  Icons.assignment_turned_in_outlined,
+                  true,
+                  onTap: () {},
+                ),
+                _buildNavItem(
+                  'App & Sync Settings',
+                  Icons.settings_outlined,
+                  false,
+                  onTap: () {
+                    _showNotification('Settings', 'App sync settings');
+                  },
+                ),
               ],
             ),
           ),
@@ -307,8 +506,21 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Offline Data Package', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
-                      Text('v2.5 Synced • 145 Surveys Logged', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                      Text(
+                        'Offline Data Package',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'v2.5 Synced • 145 Surveys Logged',
+                        style: TextStyle(
+                          color: Color(0xFF94A3B8),
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -320,7 +532,12 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
     );
   }
 
-  Widget _buildNavItem(String title, IconData icon, bool isActive, {required VoidCallback onTap}) {
+  Widget _buildNavItem(
+    String title,
+    IconData icon,
+    bool isActive, {
+    required VoidCallback onTap,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Material(
@@ -336,7 +553,11 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
             ),
             child: Row(
               children: [
-                Icon(icon, size: 18, color: isActive ? Colors.white : const Color(0xFF94A3B8)),
+                Icon(
+                  icon,
+                  size: 18,
+                  color: isActive ? Colors.white : const Color(0xFF94A3B8),
+                ),
                 const SizedBox(width: 12),
                 Text(
                   title,
@@ -369,9 +590,19 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Completed Surveys & OCR Audit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: textPrimary)),
+              Text(
+                'Completed Surveys & OCR Audit',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary,
+                ),
+              ),
               SizedBox(height: 2),
-              Text('Audit synced field surveys, verify camera OCR readings & export official PDF reports', style: TextStyle(fontSize: 12, color: textMuted)),
+              Text(
+                'Audit synced field surveys, verify camera OCR readings & export official PDF reports',
+                style: TextStyle(fontSize: 12, color: textMuted),
+              ),
             ],
           ),
           Row(
@@ -379,23 +610,48 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: borderSlate),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 icon: const Icon(Icons.download, size: 16, color: textPrimary),
-                label: const Text('Export CSV Log', style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
-                onPressed: () => _showNotification('Export CSV', '145 completed surveys exported to CSV'),
+                label: const Text(
+                  'Export CSV Log',
+                  style: TextStyle(
+                    color: textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onPressed: () => _showNotification(
+                  'Export CSV',
+                  '145 completed surveys exported to CSV',
+                ),
               ),
               const SizedBox(width: 14),
               IconButton(
                 icon: const Icon(Icons.notifications_none, color: textMuted),
-                onPressed: () => _showNotification('Notifications', '7 manual overrides awaiting review'),
+                onPressed: () => _showNotification(
+                  'Notifications',
+                  '7 manual overrides awaiting review',
+                ),
               ),
               const SizedBox(width: 10),
               const CircleAvatar(
                 radius: 17,
                 backgroundColor: navySidebar,
-                child: Text('AU', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                child: Text(
+                  'AU',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -433,11 +689,18 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                   decoration: InputDecoration(
                     hintText: 'Search Survey ID, Vessel, IMO...',
                     hintStyle: const TextStyle(fontSize: 12, color: textMuted),
-                    prefixIcon: const Icon(Icons.search, size: 18, color: textMuted),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      size: 18,
+                      color: textMuted,
+                    ),
                     contentPadding: EdgeInsets.zero,
                     filled: true,
                     fillColor: canvasBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: borderSlate)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: borderSlate),
+                    ),
                   ),
                 ),
               ),
@@ -453,14 +716,46 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                   child: DropdownButton<String>(
                     value: _selectedVesselFilter,
                     items: const [
-                      DropdownMenuItem(value: 'ALL', child: Text('All Vessels', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'MV Ocean Star', child: Text('MV Ocean Star', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'MV Sea Horizon', child: Text('MV Sea Horizon', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'MV Blue Ridge', child: Text('MV Blue Ridge', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'MV Global Pearl', child: Text('MV Global Pearl', style: TextStyle(fontSize: 13))),
+                      DropdownMenuItem(
+                        value: 'ALL',
+                        child: Text(
+                          'All Vessels',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'MV Ocean Star',
+                        child: Text(
+                          'MV Ocean Star',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'MV Sea Horizon',
+                        child: Text(
+                          'MV Sea Horizon',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'MV Blue Ridge',
+                        child: Text(
+                          'MV Blue Ridge',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'MV Global Pearl',
+                        child: Text(
+                          'MV Global Pearl',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
                     ],
                     onChanged: (val) {
-                      if (val != null) setState(() => _selectedVesselFilter = val);
+                      if (val != null) {
+                        setState(() => _selectedVesselFilter = val);
+                      }
                     },
                   ),
                 ),
@@ -477,7 +772,14 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                   children: [
                     Icon(Icons.calendar_today, size: 14, color: textMuted),
                     SizedBox(width: 8),
-                    Text('01 Nov 2026 – 30 Nov 2026', style: TextStyle(fontSize: 12, fontFamily: 'monospace', fontWeight: FontWeight.w600)),
+                    Text(
+                      '01 Nov 2026 – 30 Nov 2026',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -558,8 +860,23 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Recent Synced Field Surveys', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textPrimary)),
-                Text('SYNCED LOGS', style: TextStyle(fontSize: 10, fontFamily: 'monospace', fontWeight: FontWeight.bold, color: textMuted)),
+                Text(
+                  'Recent Synced Field Surveys',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: textPrimary,
+                  ),
+                ),
+                Text(
+                  'SYNCED LOGS',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontFamily: 'monospace',
+                    fontWeight: FontWeight.bold,
+                    color: textMuted,
+                  ),
+                ),
               ],
             ),
           ),
@@ -578,7 +895,10 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                   color: isSelected ? const Color(0xFFEFF6FF) : surfaceWhite,
                   border: Border(
                     bottom: const BorderSide(color: Color(0xFFF1F5F9)),
-                    left: BorderSide(color: isSelected ? actionBlue : Colors.transparent, width: 3),
+                    left: BorderSide(
+                      color: isSelected ? actionBlue : Colors.transparent,
+                      width: 3,
+                    ),
                   ),
                 ),
                 child: Column(
@@ -587,27 +907,70 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(s['id'] as String, style: TextStyle(fontFamily: 'monospace', fontSize: 13, fontWeight: FontWeight.bold, color: isSelected ? actionBlue : textPrimary)),
+                        Text(
+                          s['id'] as String,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: isSelected ? actionBlue : textPrimary,
+                          ),
+                        ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: isFlagged ? badgeAmberBg : badgeGreenBg,
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: Text(s['badge'] as String, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: isFlagged ? badgeAmberText : badgeGreenText)),
+                          child: Text(
+                            s['badge'] as String,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: isFlagged
+                                  ? badgeAmberText
+                                  : badgeGreenText,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text('${s['shipName']} • IMO: ${s['imo']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    Text(
+                      '${s['shipName']} • IMO: ${s['imo']}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text('${s['port']} • ${s['surveyor']}', style: const TextStyle(fontSize: 11, color: textMuted)),
+                    Text(
+                      '${s['port']} • ${s['surveyor']}',
+                      style: const TextStyle(fontSize: 11, color: textMuted),
+                    ),
                     const SizedBox(height: 4),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(s['date'] as String, style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: textMuted)),
-                        const Text('View Details →', style: TextStyle(fontSize: 11, color: actionBlue, fontWeight: FontWeight.bold)),
+                        Text(
+                          s['date'] as String,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                            color: textMuted,
+                          ),
+                        ),
+                        const Text(
+                          'View Details →',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: actionBlue,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -634,7 +997,6 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-
           Padding(
             padding: const EdgeInsets.all(20),
             child: Row(
@@ -645,14 +1007,30 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                   children: [
                     Row(
                       children: [
-                        Text(s['id'] as String, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, fontFamily: 'monospace')),
+                        Text(
+                          s['id'] as String,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
                         const SizedBox(width: 8),
-                        Text(s['shipName'] as String, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: actionBlue)),
+                        Text(
+                          s['shipName'] as String,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: actionBlue,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text('Surveyor: ${s['surveyor']} • Port: ${s['port']} • Type: ${s['surveyType']} • Density: ${s['density']}',
-                        style: const TextStyle(fontSize: 11, color: textMuted)),
+                    Text(
+                      'Surveyor: ${s['surveyor']} • Port: ${s['port']} • Type: ${s['surveyType']} • Density: ${s['density']}',
+                      style: const TextStyle(fontSize: 11, color: textMuted),
+                    ),
                   ],
                 ),
                 Row(
@@ -661,22 +1039,32 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: badgeGreenText,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       icon: const Icon(Icons.check, size: 16),
                       label: const Text('Approve Audit'),
-                      onPressed: () => _showNotification('Approved', 'Survey ${s['id']} audit officially approved'),
+                      onPressed: () => _showNotification(
+                        'Approved',
+                        'Survey ${s['id']} audit officially approved',
+                      ),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: actionBlue,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       icon: const Icon(Icons.download, size: 16),
                       label: const Text('Download PDF'),
-                      onPressed: () => _showNotification('Download PDF', 'Generating report for ${s['id']}'),
+                      onPressed: () => _showNotification(
+                        'Download PDF',
+                        'Generating report for ${s['id']}',
+                      ),
                     ),
                   ],
                 ),
@@ -690,7 +1078,14 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Section A • Visual Camera & OCR Verification Grid', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textPrimary)),
+                const Text(
+                  'Section A • Visual Camera & OCR Verification Grid',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: textPrimary,
+                  ),
+                ),
                 const SizedBox(height: 12),
 
                 GridView.count(
@@ -705,8 +1100,14 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                     return Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: !isMatch ? const Color(0xFFFFFDF9) : surfaceWhite,
-                        border: Border.all(color: !isMatch ? const Color(0xFFF59E0B) : borderSlate),
+                        color: !isMatch
+                            ? const Color(0xFFFFFDF9)
+                            : surfaceWhite,
+                        border: Border.all(
+                          color: !isMatch
+                              ? const Color(0xFFF59E0B)
+                              : borderSlate,
+                        ),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Column(
@@ -715,27 +1116,62 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(m['name'] as String, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                              Text(
+                                m['name'] as String,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                decoration: BoxDecoration(color: isMatch ? badgeGreenBg : badgeAmberBg, borderRadius: BorderRadius.circular(4)),
-                                child: Text(isMatch ? 'Exact Match' : 'Manual Edit', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: isMatch ? badgeGreenText : badgeAmberText)),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isMatch ? badgeGreenBg : badgeAmberBg,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  isMatch ? 'Exact Match' : 'Manual Edit',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: isMatch
+                                        ? badgeGreenText
+                                        : badgeAmberText,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 8),
                           Row(
                             children: [
-
                               Container(
                                 width: 44,
                                 height: 44,
                                 decoration: BoxDecoration(
-                                  gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1E293B), Color(0xFF991B1B)]),
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color(0xFF1E293B),
+                                      Color(0xFF991B1B),
+                                    ],
+                                  ),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Center(
-                                  child: Text(m['thumb'] as String, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                                  child: Text(
+                                    m['thumb'] as String,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -743,10 +1179,35 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('OCR Reading: ${m['ocr']} (${m['conf']})', style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: actionBlue)),
-                                    Text('Final Saved: ${m['final']}', style: TextStyle(fontSize: 12, fontFamily: 'monospace', fontWeight: FontWeight.bold, color: isMatch ? badgeGreenText : badgeAmberText)),
+                                    Text(
+                                      'OCR Reading: ${m['ocr']} (${m['conf']})',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontFamily: 'monospace',
+                                        color: actionBlue,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Final Saved: ${m['final']}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontFamily: 'monospace',
+                                        fontWeight: FontWeight.bold,
+                                        color: isMatch
+                                            ? badgeGreenText
+                                            : badgeAmberText,
+                                      ),
+                                    ),
                                     if (m['note'] != null)
-                                      Text('Note: ${m['note']}', style: const TextStyle(fontSize: 10, color: Color(0xFF92400E)), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                      Text(
+                                        'Note: ${m['note']}',
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: Color(0xFF92400E),
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                   ],
                                 ),
                               ),
@@ -759,7 +1220,14 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                 ),
                 const SizedBox(height: 20),
 
-                const Text('Section B • Stability Booklet Calculation Summary', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textPrimary)),
+                const Text(
+                  'Section B • Stability Booklet Calculation Summary',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: textPrimary,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -772,10 +1240,32 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                     children: [
                       Row(
                         children: [
-                          Expanded(child: _buildMetricTile('AUTO MIDSHIP (MP/MS)', calc['midship'] as String)),
-                          Expanded(child: _buildMetricTile('TRUE MEAN DRAFT', calc['mean'] as String, isBlue: true)),
-                          Expanded(child: _buildMetricTile('TRIM (AFT)', calc['trim'] as String)),
-                          Expanded(child: _buildMetricTile('NET DISP / DWT', calc['disp'] as String, isBlue: true)),
+                          Expanded(
+                            child: _buildMetricTile(
+                              'AUTO MIDSHIP (MP/MS)',
+                              calc['midship'] as String,
+                            ),
+                          ),
+                          Expanded(
+                            child: _buildMetricTile(
+                              'TRUE MEAN DRAFT',
+                              calc['mean'] as String,
+                              isBlue: true,
+                            ),
+                          ),
+                          Expanded(
+                            child: _buildMetricTile(
+                              'TRIM (AFT)',
+                              calc['trim'] as String,
+                            ),
+                          ),
+                          Expanded(
+                            child: _buildMetricTile(
+                              'NET DISP / DWT',
+                              calc['disp'] as String,
+                              isBlue: true,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -784,10 +1274,27 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Dual cryptographic timestamp hash: SHA256:7b91..fa42', style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace')),
+                          const Text(
+                            'Dual cryptographic timestamp hash: SHA256:7b91..fa42',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: textMuted,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
                           InkWell(
-                            onTap: () => _showNotification('Calculation Sheet', 'Full hydrostatic calculation sheet loaded'),
-                            child: const Text('View Full Stability Calculation Sheet →', style: TextStyle(fontSize: 11, color: actionBlue, fontWeight: FontWeight.bold)),
+                            onTap: () => _showNotification(
+                              'Calculation Sheet',
+                              'Full hydrostatic calculation sheet loaded',
+                            ),
+                            child: const Text(
+                              'View Full Stability Calculation Sheet →',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: actionBlue,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -818,7 +1325,11 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
       children: [
         const Text(
           'Section C • Cargo & Financial Reconciliation',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textPrimary),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: textPrimary,
+          ),
         ),
         const SizedBox(height: 12),
         Container(
@@ -831,16 +1342,26 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
           child: Row(
             children: [
               Expanded(child: _buildMetricTile('CARGO UPLIFT (B/L)', '$bl MT')),
-              Expanded(child: _buildMetricTile('CARGO (DRAFT SURVEY)', '$draft MT', isBlue: true)),
+              Expanded(
+                child: _buildMetricTile(
+                  'CARGO (DRAFT SURVEY)',
+                  '$draft MT',
+                  isBlue: true,
+                ),
+              ),
               Expanded(
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 4),
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: isOverLimit ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
+                    color: isOverLimit
+                        ? const Color(0xFFFEF2F2)
+                        : const Color(0xFFF0FDF4),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: isOverLimit ? const Color(0xFFFECACA) : const Color(0xFFBBF7D0),
+                      color: isOverLimit
+                          ? const Color(0xFFFECACA)
+                          : const Color(0xFFBBF7D0),
                     ),
                   ),
                   child: Column(
@@ -851,7 +1372,9 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
-                          color: isOverLimit ? const Color(0xFF991B1B) : const Color(0xFF166534),
+                          color: isOverLimit
+                              ? const Color(0xFF991B1B)
+                              : const Color(0xFF166534),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -861,14 +1384,18 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'monospace',
-                          color: isOverLimit ? const Color(0xFFDC2626) : const Color(0xFF15803D),
+                          color: isOverLimit
+                              ? const Color(0xFFDC2626)
+                              : const Color(0xFF15803D),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              Expanded(child: _buildMetricTile('CARGO (SHORE SCALE)', '$shore MT')),
+              Expanded(
+                child: _buildMetricTile('CARGO (SHORE SCALE)', '$shore MT'),
+              ),
             ],
           ),
         ),
@@ -888,12 +1415,26 @@ class _AdminSurveysPageState extends State<AdminSurveysPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: textMuted)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+              color: textMuted,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, fontFamily: 'monospace', color: isBlue ? actionBlue : textPrimary)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'monospace',
+              color: isBlue ? actionBlue : textPrimary,
+            ),
+          ),
         ],
       ),
     );
   }
 }
-

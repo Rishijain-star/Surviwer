@@ -91,8 +91,8 @@ class DraftReadingsSummaryPage extends ConsumerWidget {
                   final statusText = rec == null
                       ? 'Auto / Default'
                       : (rec.isManualOverride
-                          ? 'Verified (Edited)'
-                          : 'OCR (${rec.confidence}%)');
+                            ? 'Verified (Edited)'
+                            : 'OCR (${rec.confidence}%)');
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.symmetric(

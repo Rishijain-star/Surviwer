@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/config/app_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -27,6 +28,13 @@ class _HomePageState extends ConsumerState<HomePage> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isSigningIn = false;
+  bool _checkingSession = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreSession();
+  }
 
   @override
   void dispose() {
@@ -114,12 +122,37 @@ class _HomePageState extends ConsumerState<HomePage> {
                               );
                             },
                           ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _showForgotPassword,
+                              child: const Text(
+                                'Forgot password?',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _checkingSession ? null : _showOtpLogin,
+                            child: const Text(
+                              'Login with email / mobile OTP',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.lg),
                           SizedBox(
                             width: double.infinity,
                             height: 58,
                             child: FilledButton(
-                              onPressed: _isSigningIn ? null : _signIn,
+                              onPressed: _isSigningIn || _checkingSession
+                                  ? null
+                                  : _signIn,
                               style: FilledButton.styleFrom(
                                 backgroundColor: AppColors.referenceActionBlue,
                                 foregroundColor: Colors.white,
@@ -138,6 +171,25 @@ class _HomePageState extends ConsumerState<HomePage> {
                             ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
+                          TextButton.icon(
+                            onPressed: _showSupport,
+                            icon: const Icon(
+                              Icons.support_agent_outlined,
+                              size: 26,
+                            ),
+                            label: const Text(
+                              'Support',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
                           TextButton.icon(
                             onPressed: _showOfflineNotice,
                             icon: const Icon(
@@ -174,6 +226,32 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
+  Future<void> _restoreSession() async {
+    try {
+      final token = await ref.read(apiClientProvider).readAccessToken();
+      if (token == null || token.isEmpty) return;
+      await ref
+          .read(apiClientProvider)
+          .get<Map<String, dynamic>>('/api/v1/auth/me');
+      if (mounted) context.goNamed(RouteNames.dashboard);
+    } catch (error) {
+      final serverRejected =
+          error is ApiException && error.statusCode != null;
+      if (!serverRejected &&
+          AppConfig.allowOfflineAccess &&
+          await ref.read(apiClientProvider).readCachedUser() != null) {
+        if (mounted) context.goNamed(RouteNames.dashboard);
+      } else {
+        await ref.read(apiClientProvider).clearAccessToken();
+        if (serverRejected) {
+          await ref.read(apiClientProvider).clearCachedUser();
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _checkingSession = false);
+    }
+  }
+
   Future<void> _signIn() async {
     final identifier = _usernameController.text.trim();
     final password = _passwordController.text;
@@ -207,6 +285,230 @@ class _HomePageState extends ConsumerState<HomePage> {
         content: Text(
           'Offline mode is available for previously authorized users and local data.',
         ),
+      ),
+    );
+  }
+
+  Future<void> _showForgotPassword() async {
+    final identifierController = TextEditingController();
+    final codeController = TextEditingController();
+    final passwordController = TextEditingController();
+    String? challengeId;
+    var busy = false;
+    final completed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Reset password'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: identifierController,
+                decoration: const InputDecoration(
+                  labelText: 'Email or mobile number',
+                ),
+              ),
+              if (challengeId != null) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  controller: codeController,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  decoration: const InputDecoration(
+                    labelText: '6-digit verification code',
+                  ),
+                ),
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'New password (8+ characters)',
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: busy
+                  ? null
+                  : () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      if (identifierController.text.trim().isEmpty) return;
+                      setDialogState(() => busy = true);
+                      try {
+                        if (challengeId == null) {
+                          challengeId = await ref
+                              .read(apiAuthRepositoryProvider)
+                              .requestOtp(
+                                identifier: identifierController.text,
+                                purpose: 'password_reset',
+                              );
+                          if (dialogContext.mounted) {
+                            ScaffoldMessenger.of(dialogContext).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Reset code sent to the registered contact.',
+                                ),
+                              ),
+                            );
+                          }
+                        } else {
+                          await ref
+                              .read(apiAuthRepositoryProvider)
+                              .resetPassword(
+                                challengeId: challengeId!,
+                                code: codeController.text,
+                                newPassword: passwordController.text,
+                              );
+                          if (dialogContext.mounted) {
+                            Navigator.pop(dialogContext, true);
+                          }
+                        }
+                      } catch (error) {
+                        if (dialogContext.mounted) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            SnackBar(content: Text(error.toString())),
+                          );
+                        }
+                      } finally {
+                        if (dialogContext.mounted) {
+                          setDialogState(() => busy = false);
+                        }
+                      }
+                    },
+              child: Text(challengeId == null ? 'Send code' : 'Reset password'),
+            ),
+          ],
+        ),
+      ),
+    );
+    identifierController.dispose();
+    codeController.dispose();
+    passwordController.dispose();
+    if (completed == true && mounted) {
+      _showMessage('Password reset successfully.');
+    }
+  }
+
+  Future<void> _showOtpLogin() async {
+    final identifierController = TextEditingController(
+      text: _usernameController.text.trim(),
+    );
+    final codeController = TextEditingController();
+    String? challengeId;
+    var busy = false;
+    final verified = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Login with OTP'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: identifierController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email or mobile number',
+                ),
+              ),
+              if (challengeId != null) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  controller: codeController,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  decoration: const InputDecoration(
+                    labelText: '6-digit verification code',
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: busy
+                  ? null
+                  : () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      if (identifierController.text.trim().isEmpty) return;
+                      setDialogState(() => busy = true);
+                      try {
+                        if (challengeId == null) {
+                          challengeId = await ref
+                              .read(apiAuthRepositoryProvider)
+                              .requestOtp(
+                                identifier: identifierController.text,
+                              );
+                          if (dialogContext.mounted) {
+                            ScaffoldMessenger.of(dialogContext).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Verification code sent to the registered contact.',
+                                ),
+                              ),
+                            );
+                          }
+                        } else {
+                          await ref
+                              .read(apiAuthRepositoryProvider)
+                              .verifyOtp(
+                                challengeId: challengeId!,
+                                code: codeController.text,
+                              );
+                          if (dialogContext.mounted) {
+                            Navigator.pop(dialogContext, true);
+                          }
+                        }
+                      } catch (error) {
+                        if (dialogContext.mounted) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            SnackBar(content: Text(error.toString())),
+                          );
+                        }
+                      } finally {
+                        if (dialogContext.mounted) {
+                          setDialogState(() => busy = false);
+                        }
+                      }
+                    },
+              child: Text(challengeId == null ? 'Send code' : 'Verify & Login'),
+            ),
+          ],
+        ),
+      ),
+    );
+    identifierController.dispose();
+    codeController.dispose();
+    if (verified == true && mounted) context.goNamed(RouteNames.dashboard);
+  }
+
+  void _showSupport() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Support'),
+        content: const Text(
+          'Please contact your assigned administrator for login, vessel or survey support.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }

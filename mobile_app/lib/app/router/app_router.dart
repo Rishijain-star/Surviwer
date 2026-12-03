@@ -7,12 +7,16 @@ import '../../features/admin/presentation/pages/admin_surveyors_page.dart';
 import '../../features/admin/presentation/pages/admin_surveys_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/dashboard/presentation/pages/home_page.dart';
+import '../../features/dashboard/presentation/pages/profile_page.dart';
+import '../../features/dashboard/presentation/pages/survey_details_page.dart';
+import '../../features/dashboard/presentation/pages/survey_history_page.dart';
 import '../../features/ships/domain/entities/ship.dart';
 import '../../features/ships/presentation/pages/select_ship_page.dart';
 import '../../features/ships/presentation/pages/ship_particulars_page.dart';
 import '../../features/draft_survey/presentation/pages/calculated_drafts_page.dart';
 import '../../features/draft_survey/presentation/pages/calculation_result_page.dart';
 import '../../features/draft_survey/presentation/pages/capture_drafts_page.dart';
+import '../../features/draft_survey/presentation/pages/live_draft_camera_page.dart';
 import '../../features/draft_survey/presentation/pages/detected_reading_page.dart';
 import '../../features/draft_survey/presentation/pages/draft_readings_summary_page.dart';
 import '../../features/draft_survey/presentation/pages/new_survey_page.dart';
@@ -35,9 +39,37 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const DashboardPage(),
     ),
     GoRoute(
+      name: RouteNames.profile,
+      path: '/profile',
+      builder: (context, state) => const ProfilePage(),
+    ),
+    GoRoute(
+      name: RouteNames.surveyDetails,
+      path: '/survey-details',
+      builder: (context, state) => SurveyDetailsPage(
+        survey: state.extra is Map<String, dynamic>
+            ? state.extra! as Map<String, dynamic>
+            : const {},
+      ),
+    ),
+    GoRoute(
+      name: RouteNames.surveyHistory,
+      path: '/survey-history',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? const {};
+        return SurveyHistoryPage(
+          vesselId: extra['vesselId'] as String? ?? '',
+          vesselName: extra['vesselName'] as String? ?? 'Ship',
+        );
+      },
+    ),
+    GoRoute(
       name: RouteNames.selectShip,
       path: '/select-ship',
-      builder: (context, state) => const SelectShipPage(),
+      builder: (context, state) => SelectShipPage(
+        selectionOnly:
+            (state.extra as Map<String, dynamic>?)?['selectionOnly'] == true,
+      ),
     ),
     GoRoute(
       name: RouteNames.shipParticulars,
@@ -58,6 +90,17 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const CaptureDraftsPage(),
     ),
     GoRoute(
+      name: RouteNames.liveDraftCamera,
+      path: '/live-draft-camera',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? const {};
+        return LiveDraftCameraPage(
+          stationCode: extra['stationCode'] as String? ?? 'FP',
+          stationName: extra['stationName'] as String? ?? 'Forward - Port (FP)',
+        );
+      },
+    ),
+    GoRoute(
       name: RouteNames.detectedReading,
       path: '/detected-reading',
       builder: (context, state) {
@@ -70,6 +113,12 @@ final GoRouter appRouter = GoRouter(
           imagePath: extra?['imagePath'] as String?,
           imageSha256: extra?['imageSha256'] as String?,
           rawOcrText: extra?['rawOcrText'] as String?,
+          sampleReadings:
+              (extra?['sampleReadings'] as List<dynamic>?)
+                  ?.whereType<num>()
+                  .map((value) => value.toDouble())
+                  .toList() ??
+              const [],
         );
       },
     ),

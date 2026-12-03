@@ -10,7 +10,6 @@ class AdminFleetPage extends StatefulWidget {
 }
 
 class _AdminFleetPageState extends State<AdminFleetPage> {
-
   static const Color navySidebar = Color(0xFF0B2545);
   static const Color navyDark = Color(0xFF071A30);
   static const Color actionBlue = Color(0xFF1363DF);
@@ -208,7 +207,8 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
 
   List<Map<String, dynamic>> get _filteredVessels {
     return _vessels.where((ship) {
-      if (_selectedStatusFilter == 'CONFIGURED' && ship['status'] != 'CONFIGURED') {
+      if (_selectedStatusFilter == 'CONFIGURED' &&
+          ship['status'] != 'CONFIGURED') {
         return false;
       }
       if (_selectedStatusFilter == 'PENDING' && ship['status'] != 'PENDING') {
@@ -231,7 +231,11 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
     }).toList();
   }
 
-  void _showNotification(String title, String message, {bool isSuccess = true}) {
+  void _showNotification(
+    String title,
+    String message, {
+    bool isSuccess = true,
+  }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -273,17 +277,37 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
     final flagCtrl = TextEditingController(text: vessel?['flag'] ?? 'Panama');
     String vesselType = vessel?['type'] ?? 'Bulk Carrier';
 
-    final loaCtrl = TextEditingController(text: (vessel?['loa'] ?? 229.0).toString());
-    final lbpCtrl = TextEditingController(text: (vessel?['lbp'] ?? 220.5).toString());
-    final breadthCtrl = TextEditingController(text: (vessel?['breadth'] ?? 32.2).toString());
-    final depthCtrl = TextEditingController(text: (vessel?['depth'] ?? 20.5).toString());
-    final draftCtrl = TextEditingController(text: (vessel?['draft'] ?? 14.45).toString());
-    final dwtCtrl = TextEditingController(text: (vessel?['dwtNum'] ?? 74500).toString());
-    final lightshipCtrl = TextEditingController(text: (vessel?['lightship'] ?? 12100).toString());
+    final loaCtrl = TextEditingController(
+      text: (vessel?['loa'] ?? 229.0).toString(),
+    );
+    final lbpCtrl = TextEditingController(
+      text: (vessel?['lbp'] ?? 220.5).toString(),
+    );
+    final breadthCtrl = TextEditingController(
+      text: (vessel?['breadth'] ?? 32.2).toString(),
+    );
+    final depthCtrl = TextEditingController(
+      text: (vessel?['depth'] ?? 20.5).toString(),
+    );
+    final draftCtrl = TextEditingController(
+      text: (vessel?['draft'] ?? 14.45).toString(),
+    );
+    final dwtCtrl = TextEditingController(
+      text: (vessel?['dwtNum'] ?? 74500).toString(),
+    );
+    final lightshipCtrl = TextEditingController(
+      text: (vessel?['lightship'] ?? 12100).toString(),
+    );
 
-    final fpCtrl = TextEditingController(text: (vessel?['fp'] ?? 1.25).toString());
-    final mpCtrl = TextEditingController(text: (vessel?['mp'] ?? 0.00).toString());
-    final apCtrl = TextEditingController(text: (vessel?['ap'] ?? 2.40).toString());
+    final fpCtrl = TextEditingController(
+      text: (vessel?['fp'] ?? 1.25).toString(),
+    );
+    final mpCtrl = TextEditingController(
+      text: (vessel?['mp'] ?? 0.00).toString(),
+    );
+    final apCtrl = TextEditingController(
+      text: (vessel?['ap'] ?? 2.40).toString(),
+    );
 
     showGeneralDialog(
       context: context,
@@ -303,12 +327,13 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                 builder: (context, setDrawerState) {
                   return Column(
                     children: [
-
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: const BoxDecoration(
                           color: surfaceWhite,
-                          border: Border(bottom: BorderSide(color: borderSlate)),
+                          border: Border(
+                            bottom: BorderSide(color: borderSlate),
+                          ),
                         ),
                         child: Column(
                           children: [
@@ -317,7 +342,10 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.directions_boat, color: actionBlue),
+                                    const Icon(
+                                      Icons.directions_boat,
+                                      color: actionBlue,
+                                    ),
                                     const SizedBox(width: 8),
                                     Text(
                                       isEditing
@@ -332,7 +360,10 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                                   ],
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.close, color: textMuted),
+                                  icon: const Icon(
+                                    Icons.close,
+                                    color: textMuted,
+                                  ),
                                   onPressed: () => Navigator.pop(ctx),
                                 ),
                               ],
@@ -343,24 +374,40 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                               children: [
                                 Expanded(
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 8,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFEFF6FF),
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: const Color(0xFF93C5FD)),
+                                      border: Border.all(
+                                        color: const Color(0xFF93C5FD),
+                                      ),
                                     ),
                                     child: const Row(
                                       children: [
                                         CircleAvatar(
                                           radius: 10,
                                           backgroundColor: actionBlue,
-                                          child: Text('1', style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold)),
+                                          child: Text(
+                                            '1',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
                                         ),
                                         SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
                                             '1. Particulars & Marks',
-                                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: actionBlue),
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                              color: actionBlue,
+                                            ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
@@ -371,7 +418,10 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 8,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFF1F5F9),
                                       borderRadius: BorderRadius.circular(8),
@@ -382,13 +432,24 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                                         CircleAvatar(
                                           radius: 10,
                                           backgroundColor: Color(0xFF94A3B8),
-                                          child: Text('2', style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold)),
+                                          child: Text(
+                                            '2',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
                                         ),
                                         SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
                                             '2. Stability & Calibration',
-                                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: textMuted),
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: textMuted,
+                                            ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
@@ -408,7 +469,6 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-
                               _buildFormSection(
                                 title: 'Section A • Basic Vessel Details',
                                 badge: 'Required',
@@ -416,11 +476,20 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: _buildInput('Ship Name *', nameCtrl, hint: 'e.g. MV Ocean Star'),
+                                        child: _buildInput(
+                                          'Ship Name *',
+                                          nameCtrl,
+                                          hint: 'e.g. MV Ocean Star',
+                                        ),
                                       ),
                                       const SizedBox(width: 12),
                                       Expanded(
-                                        child: _buildInput('IMO Number (7 Digits) *', imoCtrl, hint: 'e.g. 9823456', isMono: true),
+                                        child: _buildInput(
+                                          'IMO Number (7 Digits) *',
+                                          imoCtrl,
+                                          hint: 'e.g. 9823456',
+                                          isMono: true,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -428,37 +497,76 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: _buildInput('Call Sign', callSignCtrl, hint: 'e.g. 3E2198', isMono: true),
+                                        child: _buildInput(
+                                          'Call Sign',
+                                          callSignCtrl,
+                                          hint: 'e.g. 3E2198',
+                                          isMono: true,
+                                        ),
                                       ),
                                       const SizedBox(width: 12),
                                       Expanded(
-                                        child: _buildInput('Flag State *', flagCtrl, hint: 'e.g. Panama'),
+                                        child: _buildInput(
+                                          'Flag State *',
+                                          flagCtrl,
+                                          hint: 'e.g. Panama',
+                                        ),
                                       ),
                                     ],
                                   ),
                                   const SizedBox(height: 12),
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      const Text('Vessel Type *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: textPrimary)),
+                                      const Text(
+                                        'Vessel Type *',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: textPrimary,
+                                        ),
+                                      ),
                                       const SizedBox(height: 5),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                        ),
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(color: borderSlate),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
+                                            color: borderSlate,
+                                          ),
                                           color: surfaceWhite,
                                         ),
                                         child: DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
                                             value: vesselType,
                                             isExpanded: true,
-                                            items: ['Bulk Carrier', 'Container', 'Tanker', 'General Cargo'].map((t) {
-                                              return DropdownMenuItem(value: t, child: Text(t, style: const TextStyle(fontSize: 13)));
-                                            }).toList(),
+                                            items:
+                                                [
+                                                  'Bulk Carrier',
+                                                  'Container',
+                                                  'Tanker',
+                                                  'General Cargo',
+                                                ].map((t) {
+                                                  return DropdownMenuItem(
+                                                    value: t,
+                                                    child: Text(
+                                                      t,
+                                                      style: const TextStyle(
+                                                        fontSize: 13,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }).toList(),
                                             onChanged: (val) {
                                               if (val != null) {
-                                                setDrawerState(() => vesselType = val);
+                                                setDrawerState(
+                                                  () => vesselType = val,
+                                                );
                                               }
                                             },
                                           ),
@@ -469,21 +577,44 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                                   const SizedBox(height: 14),
 
                                   InkWell(
-                                    onTap: () => _showNotification('Upload', 'Profile photo uploaded successfully.'),
+                                    onTap: () => _showNotification(
+                                      'Upload',
+                                      'Profile photo uploaded successfully.',
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
                                     child: Container(
                                       padding: const EdgeInsets.all(16),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFF8FAFC),
-                                        border: Border.all(color: const Color(0xFFCBD5E1), style: BorderStyle.solid),
+                                        border: Border.all(
+                                          color: const Color(0xFFCBD5E1),
+                                          style: BorderStyle.solid,
+                                        ),
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: const Column(
                                         children: [
-                                          Icon(Icons.cloud_upload_outlined, color: actionBlue, size: 28),
+                                          Icon(
+                                            Icons.cloud_upload_outlined,
+                                            color: actionBlue,
+                                            size: 28,
+                                          ),
                                           SizedBox(height: 4),
-                                          Text('Click to upload vessel profile photo or drag & drop', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: actionBlue)),
-                                          Text('PNG, JPG up to 10MB (recommended 800x500px)', style: TextStyle(fontSize: 11, color: textMuted)),
+                                          Text(
+                                            'Click to upload vessel profile photo or drag & drop',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: actionBlue,
+                                            ),
+                                          ),
+                                          Text(
+                                            'PNG, JPG up to 10MB (recommended 800x500px)',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: textMuted,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -493,73 +624,223 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                               const SizedBox(height: 20),
 
                               _buildFormSection(
-                                title: 'Section B • Hull Dimensions (Principal)',
+                                title:
+                                    'Section B • Hull Dimensions (Principal)',
                                 badge: 'Moulded',
                                 children: [
                                   Row(
                                     children: [
-                                      Expanded(child: _buildInput('LOA', loaCtrl, suffix: 'm', isMono: true)),
+                                      Expanded(
+                                        child: _buildInput(
+                                          'LOA',
+                                          loaCtrl,
+                                          suffix: 'm',
+                                          isMono: true,
+                                        ),
+                                      ),
                                       const SizedBox(width: 10),
-                                      Expanded(child: _buildInput('LBP', lbpCtrl, suffix: 'm', isMono: true)),
+                                      Expanded(
+                                        child: _buildInput(
+                                          'LBP',
+                                          lbpCtrl,
+                                          suffix: 'm',
+                                          isMono: true,
+                                        ),
+                                      ),
                                       const SizedBox(width: 10),
-                                      Expanded(child: _buildInput('Breadth', breadthCtrl, suffix: 'm', isMono: true)),
+                                      Expanded(
+                                        child: _buildInput(
+                                          'Breadth',
+                                          breadthCtrl,
+                                          suffix: 'm',
+                                          isMono: true,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                   const SizedBox(height: 12),
                                   Row(
                                     children: [
-                                      Expanded(child: _buildInput('Depth (D)', depthCtrl, suffix: 'm', isMono: true)),
+                                      Expanded(
+                                        child: _buildInput(
+                                          'Depth (D)',
+                                          depthCtrl,
+                                          suffix: 'm',
+                                          isMono: true,
+                                        ),
+                                      ),
                                       const SizedBox(width: 10),
-                                      Expanded(child: _buildInput('Summer Draft', draftCtrl, suffix: 'm', isMono: true)),
+                                      Expanded(
+                                        child: _buildInput(
+                                          'Summer Draft',
+                                          draftCtrl,
+                                          suffix: 'm',
+                                          isMono: true,
+                                        ),
+                                      ),
                                       const SizedBox(width: 10),
-                                      Expanded(child: _buildInput('DWT', dwtCtrl, suffix: 'MT', isMono: true)),
+                                      Expanded(
+                                        child: _buildInput(
+                                          'DWT',
+                                          dwtCtrl,
+                                          suffix: 'MT',
+                                          isMono: true,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                   const SizedBox(height: 12),
-                                  _buildInput('Lightship Weight', lightshipCtrl, suffix: 'MT', isMono: true),
+                                  _buildInput(
+                                    'Lightship Weight',
+                                    lightshipCtrl,
+                                    suffix: 'MT',
+                                    isMono: true,
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 20),
 
                               _buildFormSection(
-                                title: 'Section C • Draft Mark Longitudinal Positions',
+                                title:
+                                    'Section C • Draft Mark Longitudinal Positions',
                                 badge: 'Trim Baseline',
                                 children: [
                                   const Text(
                                     'Distances from perpendiculars for high-precision trim & deflection corrections.',
-                                    style: TextStyle(fontSize: 12, color: textMuted),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: textMuted,
+                                    ),
                                   ),
                                   const SizedBox(height: 10),
                                   Table(
-                                    border: TableBorder.all(color: borderSlate, borderRadius: BorderRadius.circular(6)),
+                                    border: TableBorder.all(
+                                      color: borderSlate,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
                                     children: [
                                       const TableRow(
-                                        decoration: BoxDecoration(color: Color(0xFFF8FAFC)),
+                                        decoration: BoxDecoration(
+                                          color: Color(0xFFF8FAFC),
+                                        ),
                                         children: [
-                                          Padding(padding: EdgeInsets.all(8), child: Text('Mark Location', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textMuted))),
-                                          Padding(padding: EdgeInsets.all(8), child: Text('Ref Perpendicular', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textMuted))),
-                                          Padding(padding: EdgeInsets.all(8), child: Text('Distance (m)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textMuted))),
+                                          Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              'Mark Location',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: textMuted,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              'Ref Perpendicular',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: textMuted,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              'Distance (m)',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: textMuted,
+                                              ),
+                                            ),
+                                          ),
                                         ],
                                       ),
                                       TableRow(
                                         children: [
-                                          const Padding(padding: EdgeInsets.all(8), child: Text('Forward Marks (FP/FS)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
-                                          const Padding(padding: EdgeInsets.all(8), child: Text('Fore Perp (FP)', style: TextStyle(fontSize: 11, color: textMuted))),
-                                          Padding(padding: const EdgeInsets.all(4), child: _buildTableInput(fpCtrl)),
+                                          const Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              'Forward Marks (FP/FS)',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          const Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              'Fore Perp (FP)',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: textMuted,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.all(4),
+                                            child: _buildTableInput(fpCtrl),
+                                          ),
                                         ],
                                       ),
                                       TableRow(
                                         children: [
-                                          const Padding(padding: EdgeInsets.all(8), child: Text('Midship Marks (MP/MS)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
-                                          const Padding(padding: EdgeInsets.all(8), child: Text('Midship Section (⊗)', style: TextStyle(fontSize: 11, color: textMuted))),
-                                          Padding(padding: const EdgeInsets.all(4), child: _buildTableInput(mpCtrl)),
+                                          const Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              'Midship Marks (MP/MS)',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          const Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              'Midship Section (⊗)',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: textMuted,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.all(4),
+                                            child: _buildTableInput(mpCtrl),
+                                          ),
                                         ],
                                       ),
                                       TableRow(
                                         children: [
-                                          const Padding(padding: EdgeInsets.all(8), child: Text('Aft Marks (AP/AS)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
-                                          const Padding(padding: EdgeInsets.all(8), child: Text('Aft Perp (AP)', style: TextStyle(fontSize: 11, color: textMuted))),
-                                          Padding(padding: const EdgeInsets.all(4), child: _buildTableInput(apCtrl)),
+                                          const Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              'Aft Marks (AP/AS)',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          const Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              'Aft Perp (AP)',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: textMuted,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.all(4),
+                                            child: _buildTableInput(apCtrl),
+                                          ),
                                         ],
                                       ),
                                     ],
@@ -572,7 +853,10 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                       ),
 
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 16,
+                        ),
                         decoration: const BoxDecoration(
                           color: surfaceWhite,
                           border: Border(top: BorderSide(color: borderSlate)),
@@ -584,21 +868,35 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                               onPressed: () => Navigator.pop(ctx),
                               style: OutlinedButton.styleFrom(
                                 side: const BorderSide(color: borderSlate),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
-                              child: const Text('Cancel', style: TextStyle(color: textPrimary)),
+                              child: const Text(
+                                'Cancel',
+                                style: TextStyle(color: textPrimary),
+                              ),
                             ),
                             ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: actionBlue,
                                 foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
                               icon: const Icon(Icons.arrow_forward, size: 16),
-                              label: const Text('Save & Next: Stability Config ->'),
+                              label: const Text(
+                                'Save & Next: Stability Config ->',
+                              ),
                               onPressed: () {
-                                if (nameCtrl.text.isEmpty || imoCtrl.text.isEmpty) {
-                                  _showNotification('Validation', 'Please enter Ship Name and IMO Number', isSuccess: false);
+                                if (nameCtrl.text.isEmpty ||
+                                    imoCtrl.text.isEmpty) {
+                                  _showNotification(
+                                    'Validation',
+                                    'Please enter Ship Name and IMO Number',
+                                    isSuccess: false,
+                                  );
                                   return;
                                 }
                                 setState(() {
@@ -609,30 +907,49 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                                     vessel['flag'] = flagCtrl.text;
                                   } else {
                                     _vessels.insert(0, {
-                                      'id': DateTime.now().millisecondsSinceEpoch,
+                                      'id':
+                                          DateTime.now().millisecondsSinceEpoch,
                                       'name': nameCtrl.text,
                                       'imo': imoCtrl.text,
                                       'callSign': callSignCtrl.text,
                                       'type': vesselType,
                                       'flag': flagCtrl.text,
-                                      'loa': double.tryParse(loaCtrl.text) ?? 229.0,
-                                      'lbp': double.tryParse(lbpCtrl.text) ?? 220.5,
-                                      'breadth': double.tryParse(breadthCtrl.text) ?? 32.2,
-                                      'depth': double.tryParse(depthCtrl.text) ?? 20.5,
-                                      'draft': double.tryParse(draftCtrl.text) ?? 14.45,
+                                      'loa':
+                                          double.tryParse(loaCtrl.text) ??
+                                          229.0,
+                                      'lbp':
+                                          double.tryParse(lbpCtrl.text) ??
+                                          220.5,
+                                      'breadth':
+                                          double.tryParse(breadthCtrl.text) ??
+                                          32.2,
+                                      'depth':
+                                          double.tryParse(depthCtrl.text) ??
+                                          20.5,
+                                      'draft':
+                                          double.tryParse(draftCtrl.text) ??
+                                          14.45,
                                       'dwt': '${dwtCtrl.text} MT',
-                                      'dwtNum': int.tryParse(dwtCtrl.text) ?? 74500,
-                                      'lightship': int.tryParse(lightshipCtrl.text) ?? 12100,
+                                      'dwtNum':
+                                          int.tryParse(dwtCtrl.text) ?? 74500,
+                                      'lightship':
+                                          int.tryParse(lightshipCtrl.text) ??
+                                          12100,
                                       'status': 'PENDING',
                                       'updated': 'Today',
-                                      'fp': double.tryParse(fpCtrl.text) ?? 1.25,
+                                      'fp':
+                                          double.tryParse(fpCtrl.text) ?? 1.25,
                                       'mp': double.tryParse(mpCtrl.text) ?? 0.0,
-                                      'ap': double.tryParse(apCtrl.text) ?? 2.40,
+                                      'ap':
+                                          double.tryParse(apCtrl.text) ?? 2.40,
                                     });
                                   }
                                 });
                                 Navigator.pop(ctx);
-                                _showNotification('Saved', '${nameCtrl.text} saved! Navigating to Screen 3: Stability Config');
+                                _showNotification(
+                                  'Saved',
+                                  '${nameCtrl.text} saved! Navigating to Screen 3: Stability Config',
+                                );
                               },
                             ),
                           ],
@@ -649,7 +966,11 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
     );
   }
 
-  Widget _buildFormSection({required String title, required String badge, required List<Widget> children}) {
+  Widget _buildFormSection({
+    required String title,
+    required String badge,
+    required List<Widget> children,
+  }) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -663,11 +984,28 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: textPrimary)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary,
+                ),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(4)),
-                child: Text(badge, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: actionBlue)),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  badge,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: actionBlue,
+                  ),
+                ),
               ),
             ],
           ),
@@ -678,11 +1016,24 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
     );
   }
 
-  Widget _buildInput(String label, TextEditingController ctrl, {String? hint, String? suffix, bool isMono = false}) {
+  Widget _buildInput(
+    String label,
+    TextEditingController ctrl, {
+    String? hint,
+    String? suffix,
+    bool isMono = false,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: textPrimary)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: textPrimary,
+          ),
+        ),
         const SizedBox(height: 5),
         TextField(
           controller: ctrl,
@@ -695,10 +1046,22 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
             hintText: hint,
             hintStyle: const TextStyle(fontSize: 12, color: textMuted),
             suffixText: suffix,
-            suffixStyle: const TextStyle(fontWeight: FontWeight.bold, color: textMuted),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: borderSlate)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: borderSlate)),
+            suffixStyle: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: textMuted,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 8,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: borderSlate),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: borderSlate),
+            ),
           ),
         ),
       ],
@@ -711,11 +1074,24 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
       child: TextField(
         controller: ctrl,
         textAlign: TextAlign.right,
-        style: const TextStyle(fontSize: 12, fontFamily: 'monospace', fontWeight: FontWeight.bold),
+        style: const TextStyle(
+          fontSize: 12,
+          fontFamily: 'monospace',
+          fontWeight: FontWeight.bold,
+        ),
         decoration: InputDecoration(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: borderSlate)),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: borderSlate)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: 4,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(6),
+            borderSide: const BorderSide(color: borderSlate),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(6),
+            borderSide: const BorderSide(color: borderSlate),
+          ),
         ),
       ),
     );
@@ -770,11 +1146,12 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
       color: navySidebar,
       child: Column(
         children: [
-
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+              border: Border(
+                bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              ),
             ),
             child: Row(
               children: [
@@ -782,22 +1159,50 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [actionBlue, navyDark]),
+                    gradient: const LinearGradient(
+                      colors: [actionBlue, navyDark],
+                    ),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.2),
+                    ),
                   ),
-                  child: const Icon(Icons.directions_boat_filled, color: Colors.white, size: 20),
+                  child: const Icon(
+                    Icons.directions_boat_filled,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Vessel Draft Survey', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+                    const Text(
+                      'Vessel Draft Survey',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
-                      child: const Text('ADMIN PORTAL', style: TextStyle(color: Color(0xFF93C5FD), fontSize: 9, fontWeight: FontWeight.w700)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        'ADMIN PORTAL',
+                        style: TextStyle(
+                          color: Color(0xFF93C5FD),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -809,22 +1214,52 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
               children: [
-                _buildNavItem('Dashboard', Icons.space_dashboard_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminDashboard);
-                }),
-                _buildNavItem('Fleet / Ships', Icons.directions_boat_outlined, true, onTap: () {}),
-                _buildNavItem('Stability & Calibration', Icons.balance_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminStability);
-                }),
-                _buildNavItem('Surveyors', Icons.badge_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminSurveyors);
-                }),
-                _buildNavItem('Completed Surveys', Icons.assignment_turned_in_outlined, false, onTap: () {
-                  context.goNamed(RouteNames.adminSurveys);
-                }),
-                _buildNavItem('App & Sync Settings', Icons.settings_outlined, false, onTap: () {
-                  _showNotification('Settings', 'App sync settings');
-                }),
+                _buildNavItem(
+                  'Dashboard',
+                  Icons.space_dashboard_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminDashboard);
+                  },
+                ),
+                _buildNavItem(
+                  'Fleet / Ships',
+                  Icons.directions_boat_outlined,
+                  true,
+                  onTap: () {},
+                ),
+                _buildNavItem(
+                  'Stability & Calibration',
+                  Icons.balance_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminStability);
+                  },
+                ),
+                _buildNavItem(
+                  'Surveyors',
+                  Icons.badge_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminSurveyors);
+                  },
+                ),
+                _buildNavItem(
+                  'Completed Surveys',
+                  Icons.assignment_turned_in_outlined,
+                  false,
+                  onTap: () {
+                    context.goNamed(RouteNames.adminSurveys);
+                  },
+                ),
+                _buildNavItem(
+                  'App & Sync Settings',
+                  Icons.settings_outlined,
+                  false,
+                  onTap: () {
+                    _showNotification('Settings', 'App sync settings');
+                  },
+                ),
               ],
             ),
           ),
@@ -845,8 +1280,21 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Offline Data Package', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
-                      Text('v2.5 Synced • 24 Ships Ready', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                      Text(
+                        'Offline Data Package',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'v2.5 Synced • 24 Ships Ready',
+                        style: TextStyle(
+                          color: Color(0xFF94A3B8),
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -858,7 +1306,12 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
     );
   }
 
-  Widget _buildNavItem(String title, IconData icon, bool isActive, {required VoidCallback onTap}) {
+  Widget _buildNavItem(
+    String title,
+    IconData icon,
+    bool isActive, {
+    required VoidCallback onTap,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Material(
@@ -874,7 +1327,11 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
             ),
             child: Row(
               children: [
-                Icon(icon, size: 18, color: isActive ? Colors.white : const Color(0xFF94A3B8)),
+                Icon(
+                  icon,
+                  size: 18,
+                  color: isActive ? Colors.white : const Color(0xFF94A3B8),
+                ),
                 const SizedBox(width: 12),
                 Text(
                   title,
@@ -907,9 +1364,19 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Fleet / Ships Management', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: textPrimary)),
+              Text(
+                'Fleet / Ships Management',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary,
+                ),
+              ),
               SizedBox(height: 2),
-              Text('Manage registered vessels, hull particulars & draft mark positions', style: TextStyle(fontSize: 12, color: textMuted)),
+              Text(
+                'Manage registered vessels, hull particulars & draft mark positions',
+                style: TextStyle(fontSize: 12, color: textMuted),
+              ),
             ],
           ),
           Row(
@@ -919,23 +1386,41 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                   backgroundColor: actionBlue,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                 ),
                 icon: const Icon(Icons.add, size: 16),
-                label: const Text('+ Add New Ship', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                label: const Text(
+                  '+ Add New Ship',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 onPressed: () => _openShipDrawer(),
               ),
               const SizedBox(width: 14),
               IconButton(
                 icon: const Icon(Icons.notifications_none, color: textMuted),
-                onPressed: () => _showNotification('Notifications', 'All 24 fleet configs synced'),
+                onPressed: () => _showNotification(
+                  'Notifications',
+                  'All 24 fleet configs synced',
+                ),
               ),
               const SizedBox(width: 10),
               const CircleAvatar(
                 radius: 17,
                 backgroundColor: navySidebar,
-                child: Text('AU', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                child: Text(
+                  'AU',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -963,7 +1448,6 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
             runSpacing: 10,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-
               SizedBox(
                 width: 340,
                 height: 40,
@@ -976,12 +1460,22 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                   decoration: InputDecoration(
                     hintText: 'Search by Ship Name, IMO Number, or Flag...',
                     hintStyle: const TextStyle(fontSize: 12, color: textMuted),
-                    prefixIcon: const Icon(Icons.search, size: 18, color: textMuted),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      size: 18,
+                      color: textMuted,
+                    ),
                     contentPadding: EdgeInsets.zero,
                     filled: true,
                     fillColor: canvasBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: borderSlate)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: borderSlate)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: borderSlate),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: borderSlate),
+                    ),
                   ),
                 ),
               ),
@@ -998,11 +1492,41 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                   child: DropdownButton<String>(
                     value: _selectedTypeFilter,
                     items: const [
-                      DropdownMenuItem(value: 'ALL', child: Text('All Types', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'Bulk Carrier', child: Text('Bulk Carrier', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'Container', child: Text('Container', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'Tanker', child: Text('Tanker / Oil', style: TextStyle(fontSize: 13))),
-                      DropdownMenuItem(value: 'General Cargo', child: Text('General Cargo', style: TextStyle(fontSize: 13))),
+                      DropdownMenuItem(
+                        value: 'ALL',
+                        child: Text(
+                          'All Types',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Bulk Carrier',
+                        child: Text(
+                          'Bulk Carrier',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Container',
+                        child: Text(
+                          'Container',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Tanker',
+                        child: Text(
+                          'Tanker / Oil',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'General Cargo',
+                        child: Text(
+                          'General Cargo',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
                     ],
                     onChanged: (val) {
                       if (val != null) {
@@ -1071,8 +1595,15 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 1160),
               child: DataTable(
-                headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
-                headingTextStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: textMuted, letterSpacing: 0.5),
+                headingRowColor: WidgetStateProperty.all(
+                  const Color(0xFFF8FAFC),
+                ),
+                headingTextStyle: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: textMuted,
+                  letterSpacing: 0.5,
+                ),
                 horizontalMargin: 20,
                 columnSpacing: 24,
                 columns: const [
@@ -1088,7 +1619,6 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                   final isConfigured = ship['status'] == 'CONFIGURED';
                   return DataRow(
                     cells: [
-
                       DataCell(
                         Row(
                           children: [
@@ -1096,18 +1626,37 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(colors: [navySidebar, Color(0xFF20476E)]),
+                                gradient: const LinearGradient(
+                                  colors: [navySidebar, Color(0xFF20476E)],
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.directions_boat, color: Color(0xFF93C5FD), size: 20),
+                              child: const Icon(
+                                Icons.directions_boat,
+                                color: Color(0xFF93C5FD),
+                                size: 20,
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(ship['name'] as String, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                                Text('IMO: ${ship['imo']}', style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: textMuted)),
+                                Text(
+                                  ship['name'] as String,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                Text(
+                                  'IMO: ${ship['imo']}',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontFamily: 'monospace',
+                                    color: textMuted,
+                                  ),
+                                ),
                               ],
                             ),
                           ],
@@ -1119,8 +1668,20 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(ship['type'] as String, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                            Text('• ${ship['flag']}', style: const TextStyle(fontSize: 11, color: textMuted)),
+                            Text(
+                              ship['type'] as String,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              '• ${ship['flag']}',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: textMuted,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -1130,10 +1691,21 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('LOA: ${(ship['loa'] as double).toStringAsFixed(1)} m | B: ${(ship['breadth'] as double).toStringAsFixed(1)} m | D: ${(ship['depth'] as double).toStringAsFixed(1)} m',
-                                style: const TextStyle(fontFamily: 'monospace', fontSize: 12, fontWeight: FontWeight.w600)),
-                            Text('LBP: ${(ship['lbp'] as double).toStringAsFixed(1)} m • Summer: ${(ship['draft'] as double).toStringAsFixed(2)} m',
-                                style: const TextStyle(fontSize: 11, color: textMuted)),
+                            Text(
+                              'LOA: ${(ship['loa'] as double).toStringAsFixed(1)} m | B: ${(ship['breadth'] as double).toStringAsFixed(1)} m | D: ${(ship['depth'] as double).toStringAsFixed(1)} m',
+                              style: const TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              'LBP: ${(ship['lbp'] as double).toStringAsFixed(1)} m • Summer: ${(ship['draft'] as double).toStringAsFixed(2)} m',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: textMuted,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -1143,15 +1715,31 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(ship['dwt'] as String, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700, fontSize: 13)),
-                            Text('Light: ${(ship['lightship'] as int)} MT', style: const TextStyle(fontSize: 11, color: textMuted)),
+                            Text(
+                              ship['dwt'] as String,
+                              style: const TextStyle(
+                                fontFamily: 'monospace',
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              'Light: ${(ship['lightship'] as int)} MT',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: textMuted,
+                              ),
+                            ),
                           ],
                         ),
                       ),
 
                       DataCell(
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: isConfigured ? badgeGreenBg : badgeAmberBg,
                             borderRadius: BorderRadius.circular(6),
@@ -1159,18 +1747,42 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(isConfigured ? Icons.check_circle : Icons.warning_amber, size: 14, color: isConfigured ? badgeGreenText : badgeAmberText),
+                              Icon(
+                                isConfigured
+                                    ? Icons.check_circle
+                                    : Icons.warning_amber,
+                                size: 14,
+                                color: isConfigured
+                                    ? badgeGreenText
+                                    : badgeAmberText,
+                              ),
                               const SizedBox(width: 4),
                               Text(
-                                isConfigured ? 'Configured & Active' : 'Booklet Missing',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isConfigured ? badgeGreenText : badgeAmberText),
+                                isConfigured
+                                    ? 'Configured & Active'
+                                    : 'Booklet Missing',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: isConfigured
+                                      ? badgeGreenText
+                                      : badgeAmberText,
+                                ),
                               ),
                             ],
                           ),
                         ),
                       ),
 
-                      DataCell(Text(ship['updated'] as String, style: const TextStyle(fontSize: 12, color: textMuted))),
+                      DataCell(
+                        Text(
+                          ship['updated'] as String,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: textMuted,
+                          ),
+                        ),
+                      ),
 
                       DataCell(
                         Row(
@@ -1179,29 +1791,59 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
                             TextButton.icon(
                               style: TextButton.styleFrom(
                                 backgroundColor: const Color(0xFFEFF6FF),
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 minimumSize: Size.zero,
                               ),
-                              icon: const Icon(Icons.tune, size: 13, color: actionBlue),
-                              label: const Text('Stability', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: actionBlue)),
+                              icon: const Icon(
+                                Icons.tune,
+                                size: 13,
+                                color: actionBlue,
+                              ),
+                              label: const Text(
+                                'Stability',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: actionBlue,
+                                ),
+                              ),
                               onPressed: () {
-                                _showNotification('Screen 3', 'Stability & Calibration for ${ship['name']}');
+                                _showNotification(
+                                  'Screen 3',
+                                  'Stability & Calibration for ${ship['name']}',
+                                );
                               },
                             ),
                             const SizedBox(width: 6),
                             IconButton(
-                              icon: const Icon(Icons.edit_outlined, size: 16, color: textMuted),
+                              icon: const Icon(
+                                Icons.edit_outlined,
+                                size: 16,
+                                color: textMuted,
+                              ),
                               tooltip: 'Edit Particulars',
                               onPressed: () => _openShipDrawer(vessel: ship),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.delete_outline, size: 16, color: textMuted),
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                size: 16,
+                                color: textMuted,
+                              ),
                               tooltip: 'Archive Vessel',
                               onPressed: () {
                                 setState(() {
-                                  _vessels.removeWhere((s) => s['id'] == ship['id']);
+                                  _vessels.removeWhere(
+                                    (s) => s['id'] == ship['id'],
+                                  );
                                 });
-                                _showNotification('Archived', '${ship['name']} removed from active fleet');
+                                _showNotification(
+                                  'Archived',
+                                  '${ship['name']} removed from active fleet',
+                                );
                               },
                             ),
                           ],
@@ -1216,7 +1858,12 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
           if (ships.isEmpty)
             const Padding(
               padding: EdgeInsets.all(40),
-              child: Center(child: Text('No matching vessels found in fleet repository.', style: TextStyle(color: textMuted, fontSize: 14))),
+              child: Center(
+                child: Text(
+                  'No matching vessels found in fleet repository.',
+                  style: TextStyle(color: textMuted, fontSize: 14),
+                ),
+              ),
             ),
           const Divider(height: 1, color: borderSlate),
           Padding(
@@ -1224,8 +1871,14 @@ class _AdminFleetPageState extends State<AdminFleetPage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Showing ${ships.length} of ${_vessels.length} registered fleet vessels', style: const TextStyle(fontSize: 12, color: textMuted)),
-                const Text('Dual Cryptographic Verification Active', style: TextStyle(fontSize: 12, color: textMuted)),
+                Text(
+                  'Showing ${ships.length} of ${_vessels.length} registered fleet vessels',
+                  style: const TextStyle(fontSize: 12, color: textMuted),
+                ),
+                const Text(
+                  'Dual Cryptographic Verification Active',
+                  style: TextStyle(fontSize: 12, color: textMuted),
+                ),
               ],
             ),
           ),

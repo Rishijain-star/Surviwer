@@ -16,6 +16,7 @@ class DetectedReadingPage extends ConsumerStatefulWidget {
     this.imagePath,
     this.imageSha256,
     this.rawOcrText,
+    this.sampleReadings = const [],
   });
 
   final String stationCode;
@@ -25,6 +26,7 @@ class DetectedReadingPage extends ConsumerStatefulWidget {
   final String? imagePath;
   final String? imageSha256;
   final String? rawOcrText;
+  final List<double> sampleReadings;
 
   @override
   ConsumerState<DetectedReadingPage> createState() =>
@@ -61,10 +63,11 @@ class _DetectedReadingPageState extends ConsumerState<DetectedReadingPage> {
 
     setState(() => _isSaving = true);
     final suggested = double.tryParse(widget.initialReading);
-    final isEdited =
-        suggested == null || (parsed - suggested).abs() > 0.001;
+    final isEdited = suggested == null || (parsed - suggested).abs() > 0.001;
 
-    await ref.read(activeSurveyProvider.notifier).saveStationReading(
+    await ref
+        .read(activeSurveyProvider.notifier)
+        .saveStationReading(
           stationCode: widget.stationCode,
           stationName: widget.stationName,
           reading: parsed,
@@ -73,6 +76,7 @@ class _DetectedReadingPageState extends ConsumerState<DetectedReadingPage> {
           imageSha256: widget.imageSha256,
           rawOcrText: widget.rawOcrText,
           suggestedReading: suggested,
+          sampleReadings: widget.sampleReadings,
           isManualOverride: isEdited,
         );
 

@@ -17,20 +17,26 @@ class NewSurveyPage extends ConsumerStatefulWidget {
 class _NewSurveyPageState extends ConsumerState<NewSurveyPage> {
   late DateTime _surveyDate;
   late String _port;
+  late String _country;
+  late String _alongsideSide;
   late String _surveyType;
   late final TextEditingController _densityController;
   late final TextEditingController _blController;
   late final TextEditingController _shoreController;
   late final TextEditingController _remarksController;
 
-  static const _ports = [
-    'Mumbai Port',
-    'Kandla Port',
-    'JNPT Port',
-    'Chennai Port',
-    'Singapore Port',
-    'Dubai Port',
-  ];
+  static const _portDirectory = <String, List<String>>{
+    'India': [
+      'Mumbai Port',
+      'Kandla Port',
+      'JNPT Port',
+      'Chennai Port',
+      'Kochi Port',
+      'Visakhapatnam Port',
+    ],
+    'Singapore': ['Port of Singapore'],
+    'United Arab Emirates': ['Jebel Ali Port', 'Port Rashid'],
+  };
 
   static const _surveyTypes = [
     'Draft Survey',
@@ -44,7 +50,16 @@ class _NewSurveyPageState extends ConsumerState<NewSurveyPage> {
     super.initState();
     final state = ref.read(activeSurveyProvider);
     _surveyDate = state.surveyDate;
-    _port = _ports.contains(state.port) ? state.port : _ports.first;
+    _country = _portDirectory.entries
+        .firstWhere(
+          (entry) => entry.value.contains(state.port),
+          orElse: () => _portDirectory.entries.first,
+        )
+        .key;
+    _port = state.port.isNotEmpty
+        ? state.port
+        : _portDirectory[_country]!.first;
+    _alongsideSide = state.alongsideSide;
     _surveyType = _surveyTypes.contains(state.surveyType)
         ? state.surveyType
         : _surveyTypes.first;
@@ -84,17 +99,19 @@ class _NewSurveyPageState extends ConsumerState<NewSurveyPage> {
   }
 
   void _startCapture() {
-    final density =
-        double.tryParse(_densityController.text.trim()) ?? 1.025;
+    final density = double.tryParse(_densityController.text.trim()) ?? 1.025;
     final blText = _blController.text.replaceAll(',', '').trim();
     final shoreText = _shoreController.text.replaceAll(',', '').trim();
     final blVal = blText.isEmpty ? null : double.tryParse(blText);
     final shoreVal = shoreText.isEmpty ? null : double.tryParse(shoreText);
 
-    ref.read(activeSurveyProvider.notifier).updateDetails(
+    ref
+        .read(activeSurveyProvider.notifier)
+        .updateDetails(
           surveyDate: _surveyDate,
           port: _port,
           surveyType: _surveyType,
+          alongsideSide: _alongsideSide,
           density: density.clamp(0.990, 1.040),
           blCargoMt: blVal,
           clearBlCargo: blVal == null,
@@ -191,16 +208,81 @@ class _NewSurveyPageState extends ConsumerState<NewSurveyPage> {
                 ),
                 const SizedBox(height: 16),
 
-                const _FieldLabel(label: 'Location / Port', required: true),
+                const _FieldLabel(label: 'Country', required: true),
                 const SizedBox(height: 8),
                 _DropdownBox(
-                  value: _port,
-                  items: _ports,
+                  value: _country,
+                  items: _portDirectory.keys.toList(),
                   onChanged: (v) {
-                    if (v != null) setState(() => _port = v);
+                    if (v != null) {
+                      setState(() {
+                        _country = v;
+                        _port = _portDirectory[v]!.first;
+                      });
+                    }
                   },
                 ),
                 const SizedBox(height: 16),
+
+                const _FieldLabel(label: 'Searchable Port', required: true),
+                const SizedBox(height: 8),
+                InkWell(
+                  onTap: _choosePort,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    height: 52,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _port,
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.search, color: AppColors.primaryNavy),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                const _FieldLabel(label: 'Alongside side', required: true),
+                const SizedBox(height: 8),
+                _DropdownBox(
+                  value: _alongsideSide == 'starboard'
+                      ? 'Starboard side alongside'
+                      : 'Port side alongside',
+                  items: const [
+                    'Port side alongside',
+                    'Starboard side alongside',
+                  ],
+                  onChanged: (v) => setState(
+                    () => _alongsideSide = v == 'Starboard side alongside'
+                        ? 'starboard'
+                        : 'port',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _alongsideSide == 'starboard'
+                      ? 'Capture order: FS → MS → AS → MP'
+                      : 'Capture order: FP → MP → AP → MS',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 8),
 
                 const _FieldLabel(label: 'Survey Type', required: true),
                 const SizedBox(height: 8),
@@ -228,9 +310,7 @@ class _NewSurveyPageState extends ConsumerState<NewSurveyPage> {
                 ),
                 const SizedBox(height: 16),
 
-                const _FieldLabel(
-                  label: 'Cargo Uplift as per B/L (Optional)',
-                ),
+                const _FieldLabel(label: 'Cargo Uplift as per B/L (Optional)'),
                 const SizedBox(height: 8),
                 _InputBox(
                   controller: _blController,
@@ -318,6 +398,63 @@ class _NewSurveyPageState extends ConsumerState<NewSurveyPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _choosePort() async {
+    final controller = TextEditingController();
+    var query = '';
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final ports = (_portDirectory[_country] ?? const <String>[])
+              .where((port) => port.toLowerCase().contains(query.toLowerCase()))
+              .toList();
+          return AlertDialog(
+            title: Text('Choose port in $_country'),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: controller,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.search),
+                      hintText: 'Search port',
+                    ),
+                    onChanged: (value) => setDialogState(() => query = value),
+                  ),
+                  const SizedBox(height: 8),
+                  Flexible(
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: ports
+                          .map(
+                            (port) => ListTile(
+                              title: Text(port),
+                              onTap: () => Navigator.pop(dialogContext, port),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    controller.dispose();
+    if (selected != null && mounted) setState(() => _port = selected);
   }
 }
 

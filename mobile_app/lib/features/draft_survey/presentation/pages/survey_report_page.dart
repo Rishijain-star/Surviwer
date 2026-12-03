@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../providers/active_survey_provider.dart';
@@ -38,6 +40,13 @@ class SurveyReportPage extends ConsumerWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Share PDF report',
+            onPressed: () => _sharePdf(context, survey),
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded, size: 24),
@@ -258,6 +267,69 @@ class SurveyReportPage extends ConsumerWidget {
     );
   }
 
+  Future<void> _sharePdf(BuildContext context, ActiveSurveyState survey) async {
+    final calc = survey.calculation;
+    final document = pw.Document();
+    document.addPage(
+      pw.MultiPage(
+        build: (context) => [
+          pw.Text(
+            'Vessel Draft Survey Report',
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 8),
+          pw.Text('Vessel: ${survey.ship.name} | IMO: ${survey.ship.imo}'),
+          pw.Text('Survey ID: ${survey.surveyId}'),
+          pw.Text('Date: ${survey.formattedDate} | Port: ${survey.port}'),
+          pw.SizedBox(height: 16),
+          pw.TableHelper.fromTextArray(
+            headers: const ['Station', 'Draft (m)'],
+            data: [
+              ['FP', survey.fp.toStringAsFixed(3)],
+              ['FS', survey.fs.toStringAsFixed(3)],
+              ['MP', survey.mp.toStringAsFixed(3)],
+              ['MS', survey.ms.toStringAsFixed(3)],
+              ['AP', survey.ap.toStringAsFixed(3)],
+              ['AS', survey.asDraft.toStringAsFixed(3)],
+            ],
+          ),
+          pw.SizedBox(height: 16),
+          pw.Text(
+            'Quarter mean draft: ${calc.quarterMeanDraft.toStringAsFixed(3)} m',
+          ),
+          pw.Text(
+            'Final displacement: ${calc.finalDisplacement.toStringAsFixed(3)} MT',
+          ),
+          pw.Text(
+            'Draft survey cargo: ${survey.draftSurveyCargoMt.toStringAsFixed(3)} MT',
+          ),
+          pw.Text('Calculation version: federal-dart-v2'),
+        ],
+      ),
+    );
+    try {
+      final bytes = await document.save();
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              bytes,
+              name: '${survey.surveyId}.pdf',
+              mimeType: 'application/pdf',
+            ),
+          ],
+          text: 'Draft survey report for ${survey.ship.name}',
+        ),
+      );
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not share report: $error')),
+        );
+      }
+    }
+  }
+
   Widget _tableDataRow({
     required String leftCode,
     required String leftDraft,
@@ -281,10 +353,7 @@ class SurveyReportPage extends ConsumerWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (leftIsAuto) ...[
-                  const SizedBox(width: 6),
-                  _autoBadge(),
-                ],
+                if (leftIsAuto) ...[const SizedBox(width: 6), _autoBadge()],
                 const Spacer(),
                 Text(
                   leftDraft,
@@ -311,10 +380,7 @@ class SurveyReportPage extends ConsumerWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (rightIsAuto) ...[
-                  const SizedBox(width: 6),
-                  _autoBadge(),
-                ],
+                if (rightIsAuto) ...[const SizedBox(width: 6), _autoBadge()],
                 const Spacer(),
                 Text(
                   rightDraft,

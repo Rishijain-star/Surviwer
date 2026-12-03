@@ -22,10 +22,7 @@ class DraftOcrResult {
 }
 
 class DraftOcrParse {
-  const DraftOcrParse({
-    required this.reading,
-    required this.confidence,
-  });
+  const DraftOcrParse({required this.reading, required this.confidence});
 
   final double? reading;
   final int confidence;
@@ -87,8 +84,7 @@ class DraftOcrService {
       if (enhancedFile != null && await enhancedFile.exists()) {
         try {
           await enhancedFile.delete();
-        } catch (_) {
-        }
+        } catch (_) {}
       }
     }
   }
@@ -208,10 +204,9 @@ class DraftOcrService {
       }
     }
 
-    final compactDigits = RegExp(r'\b(\d{3,4})\b')
-        .allMatches(normalized)
-        .map((m) => m.group(1)!)
-        .toList();
+    final compactDigits = RegExp(
+      r'\b(\d{3,4})\b',
+    ).allMatches(normalized).map((m) => m.group(1)!).toList();
     for (final token in compactDigits) {
       final val = int.tryParse(token);
       if (val == null) continue;

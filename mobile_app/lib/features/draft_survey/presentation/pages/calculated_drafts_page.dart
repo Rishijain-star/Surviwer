@@ -12,6 +12,46 @@ class CalculatedDraftsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final survey = ref.watch(activeSurveyProvider);
+    if (!survey.hasRequiredReadings) {
+      return Scaffold(
+        backgroundColor: AppColors.primaryNavy,
+        appBar: AppBar(
+          backgroundColor: AppColors.primaryNavy,
+          foregroundColor: Colors.white,
+          title: const Text('Calculated Drafts'),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 48,
+                  color: Colors.amber,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Capture all required stations first: ${survey.requiredStationCodes.join(', ')}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Back to Capture'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final calc = survey.calculation;
 
     return Scaffold(
@@ -59,10 +99,16 @@ class CalculatedDraftsPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 _card([
-                  _row('Mean Forward (FM)', '${calc.meanForward.toStringAsFixed(3)} m'),
+                  _row(
+                    'Mean Forward (FM)',
+                    '${calc.meanForward.toStringAsFixed(3)} m',
+                  ),
                   _row('Mean Mid (MM)', '${calc.meanMid.toStringAsFixed(3)} m'),
                   _row('Mean Aft (AM)', '${calc.meanAft.toStringAsFixed(3)} m'),
-                  _row('Apparent Trim', '${calc.apparentTrim.toStringAsFixed(3)} m'),
+                  _row(
+                    'Apparent Trim',
+                    '${calc.apparentTrim.toStringAsFixed(3)} m',
+                  ),
                 ]),
                 const SizedBox(height: 16),
                 const Text(
@@ -75,10 +121,22 @@ class CalculatedDraftsPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 _card([
-                  _row('Corrected Forward', '${calc.correctedForward.toStringAsFixed(3)} m'),
-                  _row('Corrected Mid', '${calc.correctedMid.toStringAsFixed(3)} m'),
-                  _row('Corrected Aft', '${calc.correctedAft.toStringAsFixed(3)} m'),
-                  _row('Quarter Mean Draft', '${calc.quarterMeanDraft.toStringAsFixed(3)} m'),
+                  _row(
+                    'Corrected Forward',
+                    '${calc.correctedForward.toStringAsFixed(3)} m',
+                  ),
+                  _row(
+                    'Corrected Mid',
+                    '${calc.correctedMid.toStringAsFixed(3)} m',
+                  ),
+                  _row(
+                    'Corrected Aft',
+                    '${calc.correctedAft.toStringAsFixed(3)} m',
+                  ),
+                  _row(
+                    'Quarter Mean Draft',
+                    '${calc.quarterMeanDraft.toStringAsFixed(3)} m',
+                  ),
                   _row('Hull Deflection', calc.hogSag),
                 ]),
                 const SizedBox(height: 22),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -46,6 +47,7 @@ class ActiveSurveyState {
     required this.surveyDate,
     required this.port,
     required this.surveyType,
+    required this.alongsideSide,
     required this.density,
     required this.readings,
     this.hydrostaticTable = const [],
@@ -62,6 +64,7 @@ class ActiveSurveyState {
   final DateTime surveyDate;
   final String port;
   final String surveyType;
+  final String alongsideSide;
   final double density;
   final double? blCargoMt;
   final double? shoreScaleCargoMt;
@@ -77,6 +80,22 @@ class ActiveSurveyState {
   double getReadingValue(String code, {double fallback = 9.40}) {
     final direct = readings[code]?.reading;
     if (direct != null) return direct;
+    if (code == 'FP') {
+      final fs = readings['FS']?.reading;
+      if (fs != null) return fs;
+    }
+    if (code == 'FS') {
+      final fp = readings['FP']?.reading;
+      if (fp != null) return fp;
+    }
+    if (code == 'AP') {
+      final asVal = readings['AS']?.reading;
+      if (asVal != null) return asVal;
+    }
+    if (code == 'AS') {
+      final ap = readings['AP']?.reading;
+      if (ap != null) return ap;
+    }
     if (code == 'MP') {
       final fp = readings['FP']?.reading;
       final ap = readings['AP']?.reading;
@@ -89,6 +108,13 @@ class ActiveSurveyState {
     }
     return fallback;
   }
+
+  List<String> get requiredStationCodes => alongsideSide == 'starboard'
+      ? const ['FS', 'MS', 'AS', 'MP']
+      : const ['FP', 'MP', 'AP', 'MS'];
+
+  bool get hasRequiredReadings =>
+      requiredStationCodes.every(readings.containsKey);
 
   double get fp => getReadingValue('FP', fallback: 9.40);
   double get fs => getReadingValue('FS', fallback: 9.42);
@@ -173,6 +199,7 @@ class ActiveSurveyState {
     DateTime? surveyDate,
     String? port,
     String? surveyType,
+    String? alongsideSide,
     double? density,
     double? blCargoMt,
     bool clearBlCargo = false,
@@ -191,6 +218,7 @@ class ActiveSurveyState {
       surveyDate: surveyDate ?? this.surveyDate,
       port: port ?? this.port,
       surveyType: surveyType ?? this.surveyType,
+      alongsideSide: alongsideSide ?? this.alongsideSide,
       density: density ?? this.density,
       blCargoMt: clearBlCargo ? null : (blCargoMt ?? this.blCargoMt),
       shoreScaleCargoMt: clearShoreCargo
@@ -233,6 +261,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
       surveyDate: now,
       port: 'Mumbai Port',
       surveyType: 'Draft Survey',
+      alongsideSide: 'port',
       density: 1.025,
       readings: const {},
     );
@@ -256,20 +285,41 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
 
   Future<int> syncPendingSurveys() async {
     final db = ref.read(appDatabaseProvider);
-    final pending = await (db.select(
-      db.syncQueueEntries,
-    )..where((row) => row.entityType.equals('survey'))).get();
-
     var syncedCount = 0;
-    for (final entry in pending) {
-      try {
-        final payload = jsonDecode(entry.payloadJson) as Map<String, dynamic>;
-        await _pushSurveyPayload(payload);
-        await (db.delete(
-          db.syncQueueEntries,
-        )..where((row) => row.id.equals(entry.id))).go();
-        syncedCount++;
-      } catch (_) {
+    for (final entityType in const [
+      'survey',
+      'draft_reading_observation',
+      'draft_reading_review',
+    ]) {
+      final pending =
+          await (db.select(db.syncQueueEntries)
+                ..where((row) => row.entityType.equals(entityType))
+                ..orderBy([(row) => OrderingTerm(expression: row.createdAt)]))
+              .get();
+      for (final entry in pending) {
+        try {
+          final payload = jsonDecode(entry.payloadJson) as Map<String, dynamic>;
+          final api = ref.read(apiClientProvider);
+          if (entityType == 'survey') {
+            await _pushSurveyPayload(payload);
+          } else if (entityType == 'draft_reading_observation') {
+            await api.post<dynamic>(
+              '/api/v1/sync/draft-reading-observations',
+              data: payload,
+            );
+          } else {
+            await api.post<dynamic>(
+              '/api/v1/sync/draft-reading-reviews',
+              data: payload,
+            );
+          }
+          await (db.delete(
+            db.syncQueueEntries,
+          )..where((row) => row.id.equals(entry.id))).go();
+          if (entityType == 'survey') {
+            syncedCount++;
+          }
+        } catch (_) {}
       }
     }
     return syncedCount;
@@ -279,6 +329,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
     DateTime? surveyDate,
     String? port,
     String? surveyType,
+    String? alongsideSide,
     double? density,
     double? blCargoMt,
     bool clearBlCargo = false,
@@ -290,6 +341,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
       surveyDate: surveyDate,
       port: port,
       surveyType: surveyType,
+      alongsideSide: alongsideSide,
       density: density,
       blCargoMt: blCargoMt,
       clearBlCargo: clearBlCargo,
@@ -308,6 +360,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
     String? imageSha256,
     String? rawOcrText,
     double? suggestedReading,
+    List<double> sampleReadings = const [],
     required bool isManualOverride,
   }) async {
     final now = DateTime.now();
@@ -327,26 +380,36 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
 
     try {
       final repo = ref.read(draftEvidenceRepositoryProvider);
-      final obsId = '${state.surveyId}:$stationCode:${now.microsecondsSinceEpoch}';
-      await repo.recordObservation(
-        DraftReadingObservation(
-          id: obsId,
-          surveyId: state.surveyId,
-          station: stationCode,
-          capturedAt: now,
-          imagePath: imagePath,
-          imageSha256: imageSha256,
-          rawOcrText: rawOcrText,
-          suggestedReading: suggestedReading,
-          confidence: confidence / 100.0,
-          modelVersion: 'mlkit-latin-v1',
-          source: imagePath != null ? 'camera_ocr' : 'manual_entry',
-        ),
-      );
+      final samples = sampleReadings.isEmpty
+          ? [suggestedReading ?? reading]
+          : sampleReadings;
+      String? finalObservationId;
+      for (var index = 0; index < samples.length; index++) {
+        final obsId =
+            '${state.surveyId}:$stationCode:${now.microsecondsSinceEpoch}:$index';
+        finalObservationId = obsId;
+        await repo.recordObservation(
+          DraftReadingObservation(
+            id: obsId,
+            surveyId: state.surveyId,
+            station: stationCode,
+            capturedAt: now.subtract(
+              Duration(seconds: (samples.length - index - 1) * 2),
+            ),
+            imagePath: index == samples.length - 1 ? imagePath : null,
+            imageSha256: index == samples.length - 1 ? imageSha256 : null,
+            rawOcrText: index == samples.length - 1 ? rawOcrText : null,
+            suggestedReading: samples[index],
+            confidence: confidence.toDouble(),
+            modelVersion: 'mlkit-latin-v1',
+            source: imagePath != null ? 'camera' : 'manual',
+          ),
+        );
+      }
       await repo.recordReview(
         DraftReadingReview(
-          id: 'rev:$obsId',
-          observationId: obsId,
+          id: 'rev:$finalObservationId',
+          observationId: finalObservationId!,
           surveyId: state.surveyId,
           station: stationCode,
           action: isManualOverride
@@ -357,19 +420,25 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
           correctionReason: isManualOverride ? 'Surveyor verified edit' : null,
         ),
       );
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 
   Future<void> submitSurvey() async {
+    if (!state.hasRequiredReadings) {
+      throw StateError(
+        'Capture all required draft stations before submitting.',
+      );
+    }
     state = state.copyWith(isSubmitting: true);
     final calc = state.calculation;
     final payload = <String, dynamic>{
       'id': state.surveyId,
+      'vessel_id': state.ship.id,
       'ship_name': state.ship.name,
       'imo': state.ship.imo,
       'port': state.port,
       'survey_type': state.surveyType,
+      'alongside_side': state.alongsideSide,
       'survey_date': DateFormat('yyyy-MM-dd').format(state.surveyDate),
       'density': state.density,
       'bl_cargo_mt': state.blCargoMt,
@@ -390,16 +459,20 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
 
     try {
       final db = ref.read(appDatabaseProvider);
-      await db.into(db.surveyRecords).insertOnConflictUpdate(
+      await db
+          .into(db.surveyRecords)
+          .insertOnConflictUpdate(
             SurveyRecordsCompanion.insert(
               id: state.surveyId,
-              shipId: state.ship.imo,
+              shipId: state.ship.id,
               status: 'submitted',
               payloadJson: jsonEncode(payload),
               updatedAt: DateTime.now().toUtc(),
             ),
           );
-      await db.into(db.syncQueueEntries).insertOnConflictUpdate(
+      await db
+          .into(db.syncQueueEntries)
+          .insertOnConflictUpdate(
             SyncQueueEntriesCompanion.insert(
               id: 'survey:${state.surveyId}',
               entityType: 'survey',
@@ -411,8 +484,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
               createdAt: DateTime.now().toUtc(),
             ),
           );
-    } catch (_) {
-    }
+    } catch (_) {}
 
     var synced = false;
     var message = 'Saved Offline • Ready to Sync';
@@ -420,9 +492,9 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
     try {
       await _pushSurveyPayload(payload);
       final db = ref.read(appDatabaseProvider);
-      await (db.delete(db.syncQueueEntries)
-            ..where((row) => row.id.equals('survey:${state.surveyId}')))
-          .go();
+      await (db.delete(
+        db.syncQueueEntries,
+      )..where((row) => row.id.equals('survey:${state.surveyId}'))).go();
       synced = true;
       message = 'Synced with Live Server';
     } catch (error) {
@@ -443,23 +515,27 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
 
   Future<void> _pushSurveyPayload(Map<String, dynamic> payload) async {
     final api = ref.read(apiClientProvider);
-    final vesselsRes = await api.get<Map<String, dynamic>>(
-      '/api/v1/vessels',
-      queryParameters: {'search': payload['ship_name']},
-    );
-    final list = (vesselsRes.data?['data'] as List<dynamic>?) ?? [];
-    String? vesselId;
-    if (list.isNotEmpty) {
-      vesselId = (list.first as Map<String, dynamic>)['id'] as String?;
-    } else {
-      final allRes = await api.get<Map<String, dynamic>>('/api/v1/vessels');
-      final allList = (allRes.data?['data'] as List<dynamic>?) ?? [];
-      if (allList.isNotEmpty) {
-        vesselId = (allList.first as Map<String, dynamic>)['id'] as String?;
+    String? vesselId = payload['vessel_id']?.toString();
+    if (vesselId == null || vesselId.isEmpty) {
+      final vesselsRes = await api.get<Map<String, dynamic>>(
+        '/api/v1/vessels',
+        queryParameters: {'search': payload['ship_name']},
+      );
+      final list = (vesselsRes.data?['data'] as List<dynamic>?) ?? [];
+      final expectedName = payload['ship_name'].toString().trim().toLowerCase();
+      final expectedImo = payload['imo'].toString().trim().toLowerCase();
+      for (final item in list.whereType<Map<String, dynamic>>()) {
+        final name = item['name'].toString().trim().toLowerCase();
+        final imo = item['imo_number'].toString().trim().toLowerCase();
+        if (name == expectedName ||
+            (expectedImo.isNotEmpty && imo == expectedImo)) {
+          vesselId = item['id']?.toString();
+          break;
+        }
       }
     }
     if (vesselId == null) {
-      throw StateError('No vessel configured on server.');
+      throw StateError('The selected ship is not configured on the server.');
     }
 
     final surveyId = payload['id'] as String;
@@ -471,6 +547,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
         'survey_date': payload['survey_date'],
         'port': payload['port'],
         'survey_type': payload['survey_type'],
+        'payload': {'alongside_side': payload['alongside_side']},
         'bl_cargo_mt': payload['bl_cargo_mt'],
         'shore_scale_cargo_mt': payload['shore_scale_cargo_mt'],
         'remarks': payload['remarks'],
@@ -480,10 +557,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
 
     await api.post<dynamic>(
       '/api/v1/surveys/$surveyId/calculate',
-      data: {
-        'readings': payload['readings'],
-        'density': payload['density'],
-      },
+      data: {'readings': payload['readings'], 'density': payload['density']},
     );
 
     await api.post<dynamic>('/api/v1/surveys/$surveyId/submit');

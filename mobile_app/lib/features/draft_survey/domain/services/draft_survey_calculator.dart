@@ -199,8 +199,7 @@ class DraftSurveyCalculator {
     _requireTableCoverage(points, upperDraft);
 
     final diffMctc = mctcPlus50 - mctcMinus50;
-    final firstTrimCorrectionRaw =
-        realTrimRaw * 100 * lcf * tpc / profile.lbp;
+    final firstTrimCorrectionRaw = realTrimRaw * 100 * lcf * tpc / profile.lbp;
     final secondTrimCorrectionRaw =
         realTrimRaw * realTrimRaw * 50 * diffMctc / profile.lbp;
     final trimCorrectedDisplacement =

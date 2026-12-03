@@ -40,7 +40,9 @@ class Ship {
       imo: (json['imo_number'] ?? '—').toString(),
       alignment: Alignment.topCenter,
       flag: (json['flag'] ?? '—').toString(),
-      length: lengthVal != null ? '$lengthVal m' : '${lbp.toStringAsFixed(1)} m',
+      length: lengthVal != null
+          ? '$lengthVal m'
+          : '${lbp.toStringAsFixed(1)} m',
       breadth: breadthVal != null ? '$breadthVal m' : '—',
       depth: maxDraftVal != null ? '$maxDraftVal m' : '—',
       deadweight: lightship > 0 ? '${lightship.toStringAsFixed(0)} MT' : '—',

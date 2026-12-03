@@ -219,42 +219,66 @@ class CalculationResultPage extends ConsumerWidget {
         child: SafeArea(
           top: false,
           child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Hydrostatic Calculation Sheet • ${survey.ship.name}',
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-            ),
-            const Divider(height: 24),
-            _sheetRow('SW Displacement', '${numFmt.format(calc.swDisplacement)} MT'),
-            _sheetRow('1st Trim Correction', '${calc.firstTrimCorrection.toStringAsFixed(2)} MT'),
-            _sheetRow('2nd Trim Correction', '${calc.secondTrimCorrection.toStringAsFixed(2)} MT'),
-            _sheetRow('Density Correction (${survey.density.toStringAsFixed(3)})', '${calc.densityCorrection.toStringAsFixed(2)} MT'),
-            _sheetRow('TPC / LCF', '${calc.tpc.toStringAsFixed(2)} / ${calc.lcf.toStringAsFixed(2)} m'),
-            _sheetRow('Final Displacement', '${numFmt.format(calc.finalDisplacement)} MT'),
-            _sheetRow('Net Cargo (Draft Survey)', '${numFmt.format(survey.draftSurveyCargoMt)} MT'),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Close'),
+              const SizedBox(height: 16),
+              Text(
+                'Hydrostatic Calculation Sheet • ${survey.ship.name}',
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-          ],
-        ),
+              const Divider(height: 24),
+              _sheetRow(
+                'SW Displacement',
+                '${numFmt.format(calc.swDisplacement)} MT',
+              ),
+              _sheetRow(
+                '1st Trim Correction',
+                '${calc.firstTrimCorrection.toStringAsFixed(2)} MT',
+              ),
+              _sheetRow(
+                '2nd Trim Correction',
+                '${calc.secondTrimCorrection.toStringAsFixed(2)} MT',
+              ),
+              _sheetRow(
+                'Density Correction (${survey.density.toStringAsFixed(3)})',
+                '${calc.densityCorrection.toStringAsFixed(2)} MT',
+              ),
+              _sheetRow(
+                'TPC / LCF',
+                '${calc.tpc.toStringAsFixed(2)} / ${calc.lcf.toStringAsFixed(2)} m',
+              ),
+              _sheetRow(
+                'Final Displacement',
+                '${numFmt.format(calc.finalDisplacement)} MT',
+              ),
+              _sheetRow(
+                'Net Cargo (Draft Survey)',
+                '${numFmt.format(survey.draftSurveyCargoMt)} MT',
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Close'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
