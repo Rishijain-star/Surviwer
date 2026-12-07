@@ -86,6 +86,21 @@ class ApiClient {
     }
   }
 
+  Future<Response<T>> postMultipart<T>(
+    String path, {
+    required String filePath,
+    String fieldName = 'media',
+  }) async {
+    try {
+      final form = FormData.fromMap({
+        fieldName: await MultipartFile.fromFile(filePath),
+      });
+      return await dio.post<T>(path, data: form);
+    } on DioException catch (error) {
+      throw _mapError(error);
+    }
+  }
+
   Future<Response<T>> put<T>(String path, {Object? data}) async {
     try {
       return await dio.put<T>(path, data: data);

@@ -13,6 +13,7 @@ class UserController extends Controller
     public function index(Request $request): JsonResponse
     {
         $users = User::query()
+            ->with('defaultVessel:id,name,imo_number')
             ->when($request->string('search')->isNotEmpty(), function ($query) use ($request): void {
                 $search = $request->string('search')->toString();
                 $query->where(function ($inner) use ($search): void {
@@ -23,7 +24,7 @@ class UserController extends Controller
             })
             ->when($request->filled('role'), fn ($q) => $q->where('role', $request->string('role')))
             ->orderByDesc('id')
-            ->get(['id', 'name', 'username', 'email', 'role', 'is_active', 'created_at', 'updated_at']);
+            ->get(['id', 'name', 'username', 'email', 'base_port', 'default_vessel_id', 'role', 'is_active', 'created_at', 'updated_at']);
 
         return response()->json(['users' => $users]);
     }
@@ -35,7 +36,9 @@ class UserController extends Controller
             'username' => ['nullable', 'string', 'max:80', 'unique:users,username'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
-            'role' => ['required', Rule::in(['admin', 'surveyor'])],
+            'base_port' => ['nullable', 'string', 'max:190'],
+            'default_vessel_id' => ['nullable', 'exists:vessels,id'],
+            'role' => ['required', Rule::in(['admin', 'surveyor', 'user'])],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
@@ -43,6 +46,8 @@ class UserController extends Controller
             'name' => $data['name'],
             'username' => $data['username'] ?? null,
             'email' => $data['email'],
+            'base_port' => $data['base_port'] ?? null,
+            'default_vessel_id' => $data['default_vessel_id'] ?? null,
             'password' => $data['password'],
             'role' => $data['role'],
             'is_active' => $data['is_active'] ?? true,
@@ -58,7 +63,9 @@ class UserController extends Controller
             'username' => ['nullable', 'string', 'max:80', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['sometimes', 'required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:6'],
-            'role' => ['sometimes', 'required', Rule::in(['admin', 'surveyor'])],
+            'base_port' => ['sometimes', 'nullable', 'string', 'max:190'],
+            'default_vessel_id' => ['sometimes', 'nullable', 'exists:vessels,id'],
+            'role' => ['sometimes', 'required', Rule::in(['admin', 'surveyor', 'user'])],
             'is_active' => ['sometimes', 'boolean'],
         ]);
 

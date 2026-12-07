@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/fleet.css">
   <link rel="stylesheet" href="css/shared.css">
   <script src="js/auth.js"></script>
+  <script src="js/admin-shell.js"></script>
 </head>
 
 <body>
@@ -90,7 +91,7 @@
             </a>
           </li>
           <li>
-            <a href="#settings" class="nav-link" onclick="alert('Offline Data Package v2.5 verified.'); return false;">
+            <a href="#settings" class="nav-link" data-settings-toggle>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <circle cx="12" cy="12" r="3" />
                 <path
@@ -107,7 +108,7 @@
       <div class="offline-sync-card">
         <div class="offline-status-row">
           <span class="status-dot-pulse"></span>
-          <span>Offline Data Package: v2.5</span>
+          <span>Live server connected</span>
         </div>
       </div>
     </div>
@@ -139,9 +140,9 @@
         </div>
 
         <div class="filter-pills-row">
-          <button class="filter-pill active" onclick="setFilter('all', this)">All Ships (24)</button>
-          <button class="filter-pill" onclick="setFilter('configured', this)">Configured (22)</button>
-          <button class="filter-pill" onclick="setFilter('pending', this)">Pending (2)</button>
+          <button class="filter-pill active" id="allShipsFilter" onclick="setFilter('all', this)">All Ships (0)</button>
+          <button class="filter-pill" id="configuredShipsFilter" onclick="setFilter('configured', this)">Configured (0)</button>
+          <button class="filter-pill" id="pendingShipsFilter" onclick="setFilter('pending', this)">Pending (0)</button>
         </div>
       </div>
 
@@ -150,14 +151,15 @@
           <thead>
             <tr>
               <th>Vessel Name & IMO</th>
-              <th>Vessel Type</th>
-              <th>Deadweight (DWT)</th>
+              <th>Flag</th>
+              <th>Length (m)</th>
+              <th>Lightship (MT)</th>
               <th>Stability Status</th>
               <th class="text-right">Action</th>
             </tr>
           </thead>
           <tbody id="vesselsBody">
-            <tr><td colspan="5" style="text-align:center;color:#64748B;padding:24px;">Loading vessels...</td></tr>
+            <tr><td colspan="6" style="text-align:center;color:#64748B;padding:24px;">Loading vessels...</td></tr>
           </tbody>
         </table>
       </section>
@@ -203,14 +205,36 @@
           <input type="number" step="0.01" class="form-input" id="breadthInput" placeholder="32.2">
         </div>
         <div>
-          <label class="form-label">Depth / Max Draft (m)</label>
+          <label class="form-label">Max Draft (m)</label>
           <input type="number" step="0.01" class="form-input" id="depthInput" placeholder="20.5">
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Lightship / DWT (MT)</label>
+        <label class="form-label">Lightship (MT)</label>
         <input type="number" step="0.1" class="form-input" id="dwtInput" placeholder="e.g. 7450">
+      </div>
+
+      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label class="form-label">Distance from FP (m)</label>
+          <input type="number" step="0.001" class="form-input" id="forwardDistanceInput" placeholder="e.g. 3.5">
+        </div>
+        <div>
+          <label class="form-label">Distance from Midship / CL (m)</label>
+          <input type="number" step="0.001" class="form-input" id="midDistanceInput" placeholder="e.g. 0">
+        </div>
+      </div>
+
+      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label class="form-label">Distance from AP (m)</label>
+          <input type="number" step="0.001" class="form-input" id="aftDistanceInput" placeholder="e.g. 216.5">
+        </div>
+        <div>
+          <label class="form-label">Light Ship KG</label>
+          <input type="number" step="0.001" class="form-input" id="lightshipKgInput" placeholder="e.g. 8.2">
+        </div>
       </div>
 
       <button class="btn-primary button-full-width" id="saveShipBtn" onclick="saveShip()">
@@ -234,15 +258,24 @@
         const res = await auth.request('/api/v1/vessels?per_page=100');
         vesselsCache = res.data || [];
         renderVessels(vesselsCache);
+        updateVesselFilters(res.total || vesselsCache.length);
       } catch (err) {
         console.error(err);
       }
     }
 
+    function updateVesselFilters(total) {
+      const configured = vesselsCache.filter(v => (v.hydrostatic_points_count || 0) >= 2).length;
+      const pending = vesselsCache.length - configured;
+      document.getElementById('allShipsFilter').textContent = 'All Ships (' + total + ')';
+      document.getElementById('configuredShipsFilter').textContent = 'Configured (' + configured + ')';
+      document.getElementById('pendingShipsFilter').textContent = 'Pending (' + pending + ')';
+    }
+
     function renderVessels(list) {
       const body = document.getElementById('vesselsBody');
       if (!list.length) {
-        body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748B;padding:24px;">No vessels registered yet. Click "+ Add Ship" to create one.</td></tr>';
+        body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748B;padding:24px;">No vessels registered yet. Click "+ Add Ship" to create one.</td></tr>';
         return;
       }
       body.innerHTML = list.map(v => {
@@ -253,7 +286,8 @@
             <span class="vessel-imo">IMO: ${escapeHtml(v.imo_number || '—')}</span>
           </td>
           <td>${escapeHtml(v.flag || '—')}</td>
-          <td>${v.lbp_m ? Number(v.lbp_m).toFixed(1) + ' m' : '—'} / ${v.lightship_mt ? Number(v.lightship_mt).toLocaleString() + ' MT' : '—'}</td>
+          <td>${v.lbp_m ? Number(v.lbp_m).toFixed(1) : '—'}</td>
+          <td>${v.lightship_mt ? Number(v.lightship_mt).toLocaleString() : '—'}</td>
           <td><span class="badge ${configured ? 'badge-configured' : 'badge-pending'}">${configured ? 'Configured (' + v.hydrostatic_points_count + ' pts)' : 'Stability Pending'}</span></td>
           <td class="text-right" style="display:flex;gap:8px;justify-content:flex-end;">
             <button class="btn-edit" onclick="editShip('${escapeHtml(v.id)}')">Edit</button>
@@ -274,6 +308,10 @@
       document.getElementById('breadthInput').value = '32.2';
       document.getElementById('depthInput').value = '20.5';
       document.getElementById('dwtInput').value = '7100';
+      document.getElementById('forwardDistanceInput').value = '';
+      document.getElementById('midDistanceInput').value = '';
+      document.getElementById('aftDistanceInput').value = '';
+      document.getElementById('lightshipKgInput').value = '';
       document.getElementById('shipModal').classList.add('active');
     }
 
@@ -290,6 +328,10 @@
       document.getElementById('breadthInput').value = v.breadth_m || '';
       document.getElementById('depthInput').value = v.max_draft_m || '';
       document.getElementById('dwtInput').value = v.lightship_mt || '';
+      document.getElementById('forwardDistanceInput').value = v.forward_mark_distance_m || '';
+      document.getElementById('midDistanceInput').value = v.mid_mark_distance_m || '';
+      document.getElementById('aftDistanceInput').value = v.aft_mark_distance_m || '';
+      document.getElementById('lightshipKgInput').value = v.lightship_kg || '';
       document.getElementById('shipModal').classList.add('active');
     }
 
@@ -306,6 +348,10 @@
       const breadth = document.getElementById('breadthInput').value.trim();
       const depth = document.getElementById('depthInput').value.trim();
       const lightship = document.getElementById('dwtInput').value.trim();
+      const forwardDistance = document.getElementById('forwardDistanceInput').value.trim();
+      const midDistance = document.getElementById('midDistanceInput').value.trim();
+      const aftDistance = document.getElementById('aftDistanceInput').value.trim();
+      const lightshipKg = document.getElementById('lightshipKgInput').value.trim();
 
       if (!name || !lbp || !lbm) {
         alert('Ship Name, LBP, and LBM are required.');
@@ -321,6 +367,10 @@
         breadth_m: breadth ? parseFloat(breadth) : null,
         max_draft_m: depth ? parseFloat(depth) : null,
         lightship_mt: lightship ? parseFloat(lightship) : null,
+        lightship_kg: lightshipKg ? parseFloat(lightshipKg) : null,
+        forward_mark_distance_m: forwardDistance ? parseFloat(forwardDistance) : null,
+        mid_mark_distance_m: midDistance ? parseFloat(midDistance) : null,
+        aft_mark_distance_m: aftDistance ? parseFloat(aftDistance) : null,
       };
 
       const btn = document.getElementById('saveShipBtn');
@@ -376,6 +426,7 @@
     }
 
     window.addEventListener('vessel-admin-ready', loadVessels);
+    window.addEventListener('vessel-admin-refresh', loadVessels);
   </script>
 </body>
 

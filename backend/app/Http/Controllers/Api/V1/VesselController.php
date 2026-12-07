@@ -121,6 +121,7 @@ class VesselController extends Controller
             'lbp_m' => [$existing ? 'sometimes' : 'required', 'numeric', 'gt:0'],
             'lbm_m' => [$existing ? 'sometimes' : 'required', 'numeric', 'gt:0'],
             'lightship_mt' => ['nullable', 'numeric', 'min:0'],
+            'lightship_kg' => ['nullable', 'numeric', 'min:0'],
             'constant_mt' => ['nullable', 'numeric', 'min:0'],
             'forward_mark_distance_m' => ['nullable', 'numeric'],
             'mid_mark_distance_m' => ['nullable', 'numeric'],

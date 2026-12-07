@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart' show OrderingTerm;
@@ -307,6 +308,19 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
               '/api/v1/sync/draft-reading-observations',
               data: payload,
             );
+            final imagePath = payload['image_path']?.toString();
+            final surveyId = payload['survey_id']?.toString();
+            final observationId = payload['id']?.toString();
+            if (imagePath != null &&
+                imagePath.isNotEmpty &&
+                surveyId != null &&
+                observationId != null &&
+                await File(imagePath).exists()) {
+              await api.postMultipart<dynamic>(
+                '/api/v1/surveys/$surveyId/observations/$observationId/media',
+                filePath: imagePath,
+              );
+            }
           } else {
             await api.post<dynamic>(
               '/api/v1/sync/draft-reading-reviews',

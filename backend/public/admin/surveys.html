@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/shared.css">
   <script src="js/auth.js"></script>
   <script src="js/admin-data.js"></script>
+  <script src="js/admin-shell.js"></script>
 </head>
 <body>
 
@@ -62,7 +63,7 @@
             </a>
           </li>
           <li>
-            <a href="#settings" class="nav-link" onclick="alert('Offline Data Package v2.5 verified.'); return false;">
+            <a href="#settings" class="nav-link" data-settings-toggle>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               <span>App & Sync Settings</span>
             </a>
@@ -75,7 +76,7 @@
       <div class="offline-sync-card">
         <div class="offline-status-row">
           <span class="status-dot-pulse"></span>
-          <span>Offline Data Package: v2.5</span>
+        <span>Live server connected</span>
         </div>
       </div>
     </div>
@@ -84,10 +85,12 @@
   <div class="main-wrapper">
     <header class="top-header">
       <h1 class="header-title">Completed Surveys & OCR Audit</h1>
-      <button class="btn-secondary" onclick="alert('Exporting full surveys CSV log...')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span>Export CSV</span>
-      </button>
+      <div class="header-actions">
+        <button class="btn-secondary" id="exportCsvButton" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export CSV</span>
+        </button>
+      </div>
     </header>
 
     <main class="content-area">
@@ -226,6 +229,11 @@
           <div class="signed-banner">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="#166534"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
             <span id="signedText">No survey selected</span>
+          </div>
+
+          <div class="section-title section-title-spaced">Captured Draft Evidence</div>
+          <div id="evidenceGallery" class="evidence-gallery">
+            <div class="empty-state">Select a survey to view captured photos and OCR evidence.</div>
           </div>
         </section>
 

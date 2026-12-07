@@ -13,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable([
-    'name', 'email', 'username', 'phone', 'profile_description', 'photo_url', 'default_vessel_id',
+    'name', 'email', 'username', 'phone', 'profile_description', 'photo_url', 'base_port', 'default_vessel_id',
     'password', 'role', 'is_active',
 ])]
 #[Hidden(['password', 'remember_token'])]

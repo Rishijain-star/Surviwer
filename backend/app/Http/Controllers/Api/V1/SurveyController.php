@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -23,7 +24,7 @@ class SurveyController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = SurveyRecord::query()->with(['vessel', 'creator', 'readings']);
+        $query = SurveyRecord::query()->with(['vessel', 'creator', 'readings', 'observations']);
         $this->scopeForUser($query, $request);
 
         $surveys = $query
@@ -225,6 +226,22 @@ class SurveyController extends Controller
         return response()->json(['observation' => $observation], 201);
     }
 
+    public function uploadObservationMedia(Request $request, SurveyRecord $survey, DraftReadingObservation $observation): JsonResponse
+    {
+        $this->ensureCanAccess($request, $survey);
+        if ($observation->survey_id !== $survey->id) {
+            throw new HttpException(422, 'Observation does not belong to this survey.');
+        }
+
+        $data = $request->validate([
+            'media' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov', 'max:20480'],
+        ]);
+        $path = $data['media']->store('survey-evidence/'.$survey->id, 'public');
+        $observation->update(['image_path' => Storage::disk('public')->url($path)]);
+
+        return response()->json(['observation' => $observation->fresh()]);
+    }
+
     public function reviewObservation(Request $request, DraftReadingObservation $observation): JsonResponse
     {
         $data = $request->validate([
@@ -398,6 +415,9 @@ class SurveyController extends Controller
         return response()->json([
             'vessels' => Vessel::query()->count(),
             'active_surveyors' => User::query()->where('role', 'surveyor')->where('is_active', true)->count(),
+            'total_members' => User::query()->whereIn('role', ['user', 'surveyor'])->count(),
+            'active_members' => User::query()->whereIn('role', ['user', 'surveyor'])->where('is_active', true)->count(),
+            'inactive_members' => User::query()->whereIn('role', ['user', 'surveyor'])->where('is_active', false)->count(),
             'surveys_this_month' => SurveyRecord::query()->whereDate('survey_date', '>=', $startOfMonth)->count(),
             'needs_review' => SurveyRecord::query()->whereIn('status', ['submitted', 'under_review'])->count(),
         ]);

@@ -69,6 +69,25 @@ class DraftSurveyApiTest extends TestCase
         ])->assertOk()->assertJsonPath('token_type', 'Bearer');
     }
 
+    public function test_mobile_user_can_register_and_is_issued_a_user_token(): void
+    {
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Deck User',
+            'email' => 'deck-user@example.test',
+            'password' => 'strong-password',
+            'device_name' => 'test-mobile',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('user.role', 'user')
+            ->assertJsonPath('token_type', 'Bearer');
+        $this->assertDatabaseHas('users', [
+            'email' => 'deck-user@example.test',
+            'role' => 'user',
+            'is_active' => 1,
+        ]);
+    }
+
     public function test_otp_login_is_single_use_and_expires_by_challenge_rules(): void
     {
         Notification::fake();

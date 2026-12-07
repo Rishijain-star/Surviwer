@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/stability.css">
   <link rel="stylesheet" href="css/shared.css">
   <script src="js/auth.js"></script>
+  <script src="js/admin-shell.js"></script>
 </head>
 <body>
 
@@ -61,7 +62,7 @@
             </a>
           </li>
           <li>
-            <a href="#settings" class="nav-link" onclick="alert('Offline Data Package v2.5 verified.'); return false;">
+            <a href="#settings" class="nav-link" data-settings-toggle>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               <span>App & Sync Settings</span>
             </a>
@@ -73,7 +74,7 @@
     <div class="sidebar-footer">
       <div class="offline-sync-card">
         <span class="status-dot-pulse"></span>
-        <span>Offline Data Package: v2.5</span>
+        <span>Live server connected</span>
       </div>
     </div>
   </aside>
@@ -81,6 +82,7 @@
   <div class="main-wrapper">
     <header class="top-header">
       <h1 class="header-title">Stability & Calibration</h1>
+      <div class="header-actions"></div>
     </header>
 
     <main class="content-area">
@@ -134,7 +136,7 @@
           <h3 class="quick-check-title">Quick Draft Verification</h3>
 
           <div class="form-group">
-            <label class="form-label">Test Draft (m)</label>
+            <label class="form-label">Hydrostatic Draft (m)</label>
             <input type="number" step="0.01" class="form-input" id="testDraftInput" value="9.49" oninput="calculateTestDisp()">
           </div>
 
@@ -229,12 +231,21 @@
       const file = event.target.files[0];
       const vesselId = document.getElementById('vesselSelect').value;
       if (!file || !vesselId) return;
-      const text = await file.text();
+      const text = (await file.text()).replace(/^\uFEFF/, '');
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const separator = lines[0].includes(';') ? ';' : ',';
+      let columnIndexes = [0, 1, 2, 3, 4];
+      const firstColumns = lines[0].split(separator).map(c => c.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));
+      if (firstColumns.some(c => /draft|displacement|tpc|lcf|mtc/.test(c))) {
+        const names = ['draft_m', 'displacement_mt', 'tpc_mt_per_cm', 'lcf_m', 'mtc_mt_m'];
+        columnIndexes = names.map(name => firstColumns.findIndex(c => c === name || c.includes(name.replace('_m', ''))));
+        lines.shift();
+      }
       const points = [];
       for (const line of lines) {
-        const cols = line.split(',').map(c => parseFloat(c.trim()));
-        if (cols.length >= 5 && cols.every(n => !isNaN(n))) {
+        const raw = line.split(separator).map(c => c.trim().replace(/^"|"$/g, ''));
+        const cols = columnIndexes.map(index => parseFloat(raw[index]));
+        if (cols.length === 5 && cols.every(n => Number.isFinite(n))) {
           points.push({
             draft_m: cols[0],
             displacement_mt: cols[1],
@@ -253,7 +264,8 @@
           method: 'POST',
           body: JSON.stringify({ points }),
         });
-        alert('Uploaded ' + points.length + ' hydrostatic intervals successfully!');
+        event.target.value = '';
+        alert('Uploaded ' + points.length + ' hydrostatic intervals successfully.');
         await changeVessel();
       } catch (err) {
         alert(err.message || 'Upload failed.');
@@ -261,6 +273,7 @@
     }
 
     window.addEventListener('vessel-admin-ready', loadStabilityVessels);
+    window.addEventListener('vessel-admin-refresh', loadStabilityVessels);
   </script>
 </body>
 </html>

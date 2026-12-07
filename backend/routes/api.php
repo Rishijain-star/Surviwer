@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:5,10');
     Route::post('/auth/request-otp', [AuthController::class, 'requestOtp'])->middleware('throttle:3,10');
     Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:8,10');
     Route::post('/auth/reset-password', [AuthController::class, 'resetPasswordWithOtp'])->middleware('throttle:8,10');
@@ -32,6 +33,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/surveys/{survey}/submit', [SurveyController::class, 'submit']);
         Route::post('/sync/draft-reading-observations', [SurveyController::class, 'storeObservation']);
         Route::post('/sync/draft-reading-reviews', [SurveyController::class, 'storeReview']);
+        Route::post('/surveys/{survey}/observations/{observation}/media', [SurveyController::class, 'uploadObservationMedia']);
 
         Route::middleware('admin')->group(function (): void {
             Route::post('/vessels', [VesselController::class, 'store']);

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/surveyors.css">
   <link rel="stylesheet" href="css/shared.css">
   <script src="js/auth.js"></script>
+  <script src="js/admin-shell.js"></script>
 </head>
 <body>
 
@@ -61,7 +62,7 @@
             </a>
           </li>
           <li>
-            <a href="#settings" class="nav-link" onclick="alert('Offline Data Package v2.5 verified.'); return false;">
+            <a href="#settings" class="nav-link" data-settings-toggle>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               <span>App & Sync Settings</span>
             </a>
@@ -73,7 +74,7 @@
     <div class="sidebar-footer">
       <div class="offline-sync-card">
         <span class="status-dot-pulse"></span>
-        <span>Offline Data Package: v2.5</span>
+        <span>Live server connected</span>
       </div>
     </div>
   </aside>
@@ -81,10 +82,12 @@
   <div class="main-wrapper">
     <header class="top-header">
       <h1 class="header-title">Surveyors Management</h1>
-      <button class="btn-primary" onclick="openAddSurveyor()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>+ Add Surveyor</span>
-      </button>
+      <div class="header-actions">
+        <button class="btn-primary" onclick="openAddSurveyor()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add Surveyor</span>
+        </button>
+      </div>
     </header>
 
     <main class="content-area">
@@ -96,9 +99,9 @@
         </div>
 
         <div class="filter-pills-row">
-          <button class="filter-pill active" onclick="setFilter('all', this)">All (12)</button>
-          <button class="filter-pill" onclick="setFilter('active', this)">Active (10)</button>
-          <button class="filter-pill" onclick="setFilter('inactive', this)">Inactive (2)</button>
+          <button class="filter-pill active" id="allMembersFilter" onclick="setFilter('all', this)">All (0)</button>
+          <button class="filter-pill" id="activeMembersFilter" onclick="setFilter('active', this)">Active (0)</button>
+          <button class="filter-pill" id="inactiveMembersFilter" onclick="setFilter('inactive', this)">Inactive (0)</button>
         </div>
       </div>
 
@@ -144,6 +147,11 @@
       </div>
 
       <div class="form-group">
+        <label class="form-label">Base Port</label>
+        <input type="text" class="form-input" id="basePortInput" placeholder="e.g. Mumbai">
+      </div>
+
+      <div class="form-group">
         <label class="form-label" id="passwordLabel">Password *</label>
         <input type="password" class="form-input" id="passwordInput" placeholder="Minimum 6 characters">
       </div>
@@ -153,6 +161,7 @@
           <label class="form-label">Role *</label>
           <select class="form-input" id="roleInput">
             <option value="surveyor">Surveyor</option>
+            <option value="user">User</option>
             <option value="admin">Admin</option>
           </select>
         </div>
@@ -165,6 +174,13 @@
         </div>
       </div>
 
+      <div class="form-group">
+        <label class="form-label">Assigned Vessel</label>
+        <select class="form-input" id="vesselInput">
+          <option value="">Unassigned</option>
+        </select>
+      </div>
+
       <button class="btn-primary button-full-width" id="saveSurveyorBtn" onclick="saveSurveyor()">
         Save User Account
       </button>
@@ -173,6 +189,7 @@
 
   <script>
     let usersCache = [];
+    let vesselsCache = [];
     let editingUserId = null;
 
     function escapeHtml(v) {
@@ -186,6 +203,7 @@
         const res = await auth.request('/api/v1/admin/users');
         usersCache = res.users || [];
         renderUsers(usersCache);
+        updateMemberFilters();
       } catch (err) {
         console.error(err);
       }
@@ -204,8 +222,8 @@
             <span class="surveyor-name">${escapeHtml(u.name)}</span>
             <span class="surveyor-id">${escapeHtml(u.username || ('USR-' + u.id))}</span>
           </td>
-          <td>${escapeHtml(u.email)}</td>
-          <td><span class="badge">${escapeHtml((u.role || 'surveyor').toUpperCase())}</span></td>
+          <td>${escapeHtml(u.base_port || '—')}</td>
+          <td>${escapeHtml((u.default_vessel && u.default_vessel.name) || 'Unassigned')}</td>
           <td><span class="badge ${active ? 'badge-active' : 'badge-inactive'}">${active ? 'Active' : 'Inactive'}</span></td>
           <td class="text-right" style="display:flex;gap:8px;justify-content:flex-end;">
             <button class="btn-action" onclick="editSurveyor(${u.id})">Edit</button>
@@ -221,10 +239,13 @@
       document.getElementById('nameInput').value = '';
       document.getElementById('usernameInput').value = '';
       document.getElementById('contactInput').value = '';
+      document.getElementById('basePortInput').value = '';
       document.getElementById('passwordInput').value = '';
       document.getElementById('passwordLabel').innerText = 'Password *';
       document.getElementById('roleInput').value = 'surveyor';
       document.getElementById('activeInput').value = 'true';
+      populateVesselOptions();
+      document.getElementById('vesselInput').value = '';
       document.getElementById('surveyorModal').classList.add('active');
     }
 
@@ -236,10 +257,13 @@
       document.getElementById('nameInput').value = u.name || '';
       document.getElementById('usernameInput').value = u.username || '';
       document.getElementById('contactInput').value = u.email || '';
+      document.getElementById('basePortInput').value = u.base_port || '';
       document.getElementById('passwordInput').value = '';
       document.getElementById('passwordLabel').innerText = 'New Password (optional)';
       document.getElementById('roleInput').value = u.role || 'surveyor';
       document.getElementById('activeInput').value = u.is_active === false ? 'false' : 'true';
+      populateVesselOptions();
+      document.getElementById('vesselInput').value = u.default_vessel_id || '';
       document.getElementById('surveyorModal').classList.add('active');
     }
 
@@ -251,16 +275,18 @@
       const name = document.getElementById('nameInput').value.trim();
       const username = document.getElementById('usernameInput').value.trim();
       const email = document.getElementById('contactInput').value.trim();
+      const base_port = document.getElementById('basePortInput').value.trim();
       const password = document.getElementById('passwordInput').value;
       const role = document.getElementById('roleInput').value;
       const is_active = document.getElementById('activeInput').value === 'true';
+      const default_vessel_id = document.getElementById('vesselInput').value || null;
 
       if (!name || !email || (!editingUserId && password.length < 6)) {
         alert('Name, Email, and Password (min 6 chars for new user) are required.');
         return;
       }
 
-      const payload = { name, username: username || null, email, role, is_active };
+      const payload = { name, username: username || null, email, base_port: base_port || null, default_vessel_id, role, is_active };
       if (password) payload.password = password;
 
       const btn = document.getElementById('saveSurveyorBtn');
@@ -315,7 +341,27 @@
       });
     }
 
-    window.addEventListener('vessel-admin-ready', loadUsers);
+    function updateMemberFilters() {
+      const active = usersCache.filter(u => u.is_active !== false).length;
+      document.getElementById('allMembersFilter').textContent = 'All (' + usersCache.length + ')';
+      document.getElementById('activeMembersFilter').textContent = 'Active (' + active + ')';
+      document.getElementById('inactiveMembersFilter').textContent = 'Inactive (' + (usersCache.length - active) + ')';
+    }
+
+    async function loadVesselsForUsers() {
+      try {
+        const res = await window.VesselSurveyAuth.request('/api/v1/vessels?per_page=100');
+        vesselsCache = res.data || [];
+      } catch (_) {}
+    }
+
+    function populateVesselOptions() {
+      const select = document.getElementById('vesselInput');
+      select.innerHTML = '<option value="">Unassigned</option>' + vesselsCache.map(v => '<option value="' + escapeHtml(v.id) + '">' + escapeHtml(v.name) + '</option>').join('');
+    }
+
+    window.addEventListener('vessel-admin-ready', function () { loadVesselsForUsers(); loadUsers(); });
+    window.addEventListener('vessel-admin-refresh', function () { loadVesselsForUsers(); loadUsers(); });
   </script>
 </body>
 </html>

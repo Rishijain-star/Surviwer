@@ -51,6 +51,41 @@ class ApiAuthRepository {
     }
   }
 
+  Future<AuthenticatedUser> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/auth/register',
+        data: <String, Object?>{
+          'name': name.trim(),
+          'email': email.trim(),
+          'password': password,
+          'device_name': 'vessel-draft-survey-mobile',
+        },
+      );
+      final body = response.data;
+      final token = body?['token'] as String?;
+      final user = body?['user'];
+      if (token == null || user is! Map<String, dynamic>) {
+        throw const AuthException(
+          'The server returned an invalid registration response.',
+        );
+      }
+      await _apiClient.saveAccessToken(token);
+      await _apiClient.saveCachedUser(user);
+      return AuthenticatedUser(
+        id: user['id'].toString(),
+        email: user['email'] as String? ?? '',
+        displayName: user['name'] as String?,
+      );
+    } on ApiException catch (error) {
+      throw AuthException(error.message, cause: error);
+    }
+  }
+
   Future<void> signOut() async {
     await _apiClient.clearAccessToken();
     await _apiClient.clearCachedUser();

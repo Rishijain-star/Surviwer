@@ -1,6 +1,7 @@
 (function () {
   const stationLabels = { FP: 'FP', FS: 'FS', MP: 'MP', MS: 'MS', AP: 'AP', AS: 'AS' };
   let selectedRecord = null;
+  let recordsCache = [];
 
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
@@ -45,7 +46,7 @@
     const body = document.getElementById('surveysBody');
     if (!body) return;
     if (!records.length) {
-      body.innerHTML = '<tr><td colspan="9" class="empty-state">No surveys have been synced yet.</td></tr>';
+      body.innerHTML = '<tr><td colspan="8" class="empty-state">No surveys have been synced yet.</td></tr>';
       return;
     }
     body.innerHTML = records.map(function (record) {
@@ -56,19 +57,23 @@
       const cargo = result(record, 'cargo_mt');
       const status = record.status === 'approved' ? 'Approved' : (record.status || 'Draft');
       const statusClass = flagged ? 'badge-danger' : 'badge-verified';
+      const shortExcess = Number.isFinite(Number(cargo)) && Number(record.bl_cargo_mt) > 0
+        ? Number(cargo) - Number(record.bl_cargo_mt)
+        : null;
+      const shortExcessText = shortExcess === null
+        ? 'Not Entered'
+        : (shortExcess < 0 ? number(Math.abs(shortExcess), 3) + ' MT Short' : number(shortExcess, 3) + ' MT Excess');
       const diffText = diff ? number(diff.mt, 0) + ' MT (' + (diff.pct > 0 ? '+' : '') + number(diff.pct, 2) + '%)' : '—';
       const blText = Number(record.bl_cargo_mt) > 0 ? number(record.bl_cargo_mt, 3) + ' MT' : 'Not Entered';
       const shoreText = Number(record.shore_scale_cargo_mt) > 0 ? number(record.shore_scale_cargo_mt, 3) + ' MT' : 'Not Entered';
       return '<tr data-status="' + (flagged ? 'flagged' : 'verified') + '" align="center">'
-        + '<td><span class="survey-id-tag">' + escapeHtml(record.id) + '</span></td>'
+        + '<td><a href="surveys.html?survey=' + encodeURIComponent(record.id) + '" class="survey-id-tag">' + escapeHtml(record.id) + '</a></td>'
         + '<td><span class="vessel-name">' + escapeHtml(record.vessel && record.vessel.name) + '</span><span class="vessel-imo">IMO: ' + escapeHtml(record.vessel && record.vessel.imo_number) + '</span></td>'
-        + '<td>' + escapeHtml(record.creator && record.creator.name) + '</td>'
         + '<td><div class="draft-val">' + number(calculation, 3) + ' m</div><div class="disp-sub">' + number(displacement, 3) + ' MT</div></td>'
         + '<td><div class="draft-val">B/L: ' + escapeHtml(blText) + '</div><div class="disp-sub">Survey: ' + number(cargo, 3) + ' MT</div></td>'
-        + '<td><span class="badge ' + statusClass + '">' + escapeHtml(status) + '</span></td>'
+        + '<td><div class="draft-val">' + escapeHtml(shortExcessText) + '</div><div class="disp-sub">Target − B/L</div></td>'
         + '<td><div class="draft-val">' + escapeHtml(diffText) + '</div><div class="disp-sub">Shore: ' + escapeHtml(shoreText) + '</div></td>'
         + '<td><span class="badge ' + statusClass + '">' + escapeHtml(status) + '</span></td>'
-        + '<td class="text-right"><a href="surveys.html?survey=' + encodeURIComponent(record.id) + '" class="action-btn">Audit</a></td>'
         + '</tr>';
     }).join('');
   }
@@ -118,6 +123,42 @@
       );
     }
     updateApproveButton(record);
+    renderEvidence(record);
+  }
+
+  function renderEvidence(record) {
+    const gallery = document.getElementById('evidenceGallery');
+    if (!gallery) return;
+    const observations = record.observations || [];
+    if (!observations.length) {
+      gallery.innerHTML = '<div class="empty-state">No captured draft evidence has been synced for this survey.</div>';
+      return;
+    }
+    gallery.innerHTML = observations.map(function (observation) {
+      const path = String(observation.image_path || '');
+      const isUrl = /^https?:\/\//i.test(path) || path.indexOf('/storage/') === 0;
+      const media = isUrl
+        ? '<a href="' + escapeHtml(path) + '" target="_blank" rel="noopener"><img src="' + escapeHtml(path) + '" alt="' + escapeHtml(observation.station) + ' draft evidence"></a>'
+        : '<div class="evidence-placeholder">OCR only</div>';
+      return '<article class="evidence-card">' + media + '<div class="evidence-card-body"><strong>' + escapeHtml(observation.station) + '</strong><br>Reading: ' + escapeHtml(number(observation.suggested_reading_m, 3)) + ' m<br>Confidence: ' + escapeHtml(number(observation.confidence, 1)) + '%</div></article>';
+    }).join('');
+  }
+
+  function exportCsv() {
+    const headers = ['Survey ID', 'Vessel', 'IMO', 'Date', 'Port', 'Status', 'B/L Cargo MT', 'Draft Survey Cargo MT', 'Short/Excess MT', 'Shore Scale MT'];
+    const rows = recordsCache.map(function (record) {
+      const cargo = Number(result(record, 'cargo_mt'));
+      const bl = Number(record.bl_cargo_mt);
+      return [record.id, record.vessel && record.vessel.name, record.vessel && record.vessel.imo_number, record.survey_date, record.port, record.status, record.bl_cargo_mt, Number.isFinite(cargo) ? cargo : '', Number.isFinite(cargo) && bl > 0 ? cargo - bl : '', record.shore_scale_cargo_mt];
+    });
+    const csv = [headers, ...rows].map(row => row.map(value => '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'vessel-draft-surveys.csv';
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   function updateApproveButton(record) {
@@ -153,6 +194,7 @@
         auth.request('/api/v1/surveys?per_page=100'),
       ]);
       const records = responses[1].data || [];
+      recordsCache = records;
       renderDashboard(responses[0], records);
       renderSurveyList(records);
     } catch (_) {
@@ -200,6 +242,7 @@
       pollTimer = window.setInterval(loadData, 15000);
     }
   });
+  window.addEventListener('vessel-admin-refresh', loadData);
   document.addEventListener('DOMContentLoaded', function () {
     const button = document.getElementById('approveAuditButton');
     if (button) button.addEventListener('click', approveSelectedSurvey);
@@ -207,5 +250,7 @@
     if (editBtn) editBtn.addEventListener('click', editSelectedFinancials);
     const deleteBtn = document.getElementById('deleteSurveyButton');
     if (deleteBtn) deleteBtn.addEventListener('click', deleteSelectedSurvey);
+    const exportButton = document.getElementById('exportCsvButton');
+    if (exportButton) exportButton.addEventListener('click', exportCsv);
   });
 }());

@@ -71,12 +71,20 @@
       window.sessionStorage.setItem('vessel_draft_admin_user', JSON.stringify(body.user));
       const name = document.querySelector('.user-name-text');
       if (name) name.textContent = body.user.name || body.user.email || 'Administrator';
-      const actions = document.querySelector('.header-actions');
+      let actions = document.querySelector('.header-actions');
+      if (!actions) {
+        const header = document.querySelector('.top-header');
+        if (header) {
+          actions = document.createElement('div');
+          actions.className = 'header-actions';
+          header.appendChild(actions);
+        }
+      }
       if (actions && !actions.querySelector('[data-logout]')) {
         const button = document.createElement('button');
         button.type = 'button';
         button.dataset.logout = 'true';
-        button.className = 'btn-secondary';
+        button.className = 'btn-secondary header-logout';
         button.textContent = 'Log out';
         button.addEventListener('click', logout);
         actions.appendChild(button);

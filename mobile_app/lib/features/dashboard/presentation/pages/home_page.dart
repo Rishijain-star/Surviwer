@@ -171,6 +171,17 @@ class _HomePageState extends ConsumerState<HomePage> {
                             ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
+                          TextButton(
+                            onPressed: _checkingSession ? null : _showRegister,
+                            child: const Text(
+                              'Create a new account',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
                           TextButton.icon(
                             onPressed: _showSupport,
                             icon: const Icon(
@@ -235,8 +246,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           .get<Map<String, dynamic>>('/api/v1/auth/me');
       if (mounted) context.goNamed(RouteNames.dashboard);
     } catch (error) {
-      final serverRejected =
-          error is ApiException && error.statusCode != null;
+      final serverRejected = error is ApiException && error.statusCode != null;
       if (!serverRejected &&
           AppConfig.allowOfflineAccess &&
           await ref.read(apiClientProvider).readCachedUser() != null) {
@@ -511,6 +521,115 @@ class _HomePageState extends ConsumerState<HomePage> {
         ],
       ),
     );
+  }
+
+  Future<void> _showRegister() async {
+    final nameController = TextEditingController();
+    final emailController = TextEditingController();
+    final passwordController = TextEditingController();
+    final confirmController = TextEditingController();
+    var busy = false;
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Create account'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(labelText: 'Full name'),
+                ),
+                TextField(
+                  controller: emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'Email'),
+                ),
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Password (8+ characters)',
+                  ),
+                ),
+                TextField(
+                  controller: confirmController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm password',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: busy
+                  ? null
+                  : () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      if (nameController.text.trim().isEmpty ||
+                          emailController.text.trim().isEmpty ||
+                          passwordController.text.length < 8) {
+                        ScaffoldMessenger.of(dialogContext).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Enter name, email and an 8+ character password.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      if (passwordController.text != confirmController.text) {
+                        ScaffoldMessenger.of(dialogContext).showSnackBar(
+                          const SnackBar(
+                            content: Text('Passwords do not match.'),
+                          ),
+                        );
+                        return;
+                      }
+                      setDialogState(() => busy = true);
+                      try {
+                        await ref
+                            .read(apiAuthRepositoryProvider)
+                            .register(
+                              name: nameController.text,
+                              email: emailController.text,
+                              password: passwordController.text,
+                            );
+                        if (dialogContext.mounted) {
+                          Navigator.pop(dialogContext, true);
+                        }
+                      } catch (error) {
+                        if (dialogContext.mounted) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            SnackBar(content: Text(error.toString())),
+                          );
+                        }
+                      } finally {
+                        if (dialogContext.mounted) {
+                          setDialogState(() => busy = false);
+                        }
+                      }
+                    },
+              child: Text(busy ? 'Creating…' : 'Create account'),
+            ),
+          ],
+        ),
+      ),
+    );
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmController.dispose();
+    if (created == true && mounted) context.goNamed(RouteNames.dashboard);
   }
 }
 

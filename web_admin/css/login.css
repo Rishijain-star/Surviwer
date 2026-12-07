@@ -36,11 +36,11 @@ body {
 }
 
 .brand-mark {
-  width: 56px;
-  height: 56px;
+  width: min(100%, 250px);
+  height: auto;
+  max-height: 64px;
   margin-bottom: 24px;
-  border-radius: 16px;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 

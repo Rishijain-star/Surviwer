@@ -29,6 +29,30 @@ class AuthController extends Controller
         return $this->issueToken($request, true);
     }
 
+    public function register(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:190'],
+            'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'username' => ['nullable', 'string', 'max:80', 'unique:users,username'],
+            'phone' => ['nullable', 'string', 'max:32', 'unique:users,phone'],
+            'password' => ['required', 'string', 'min:8', 'max:255'],
+            'device_name' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'username' => $data['username'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'password' => $data['password'],
+            'role' => 'user',
+            'is_active' => true,
+        ]);
+
+        return $this->tokenResponse($user, $data['device_name'] ?? 'mobile-registration', 201);
+    }
+
     public function requestOtp(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -255,9 +279,9 @@ class AuthController extends Controller
         Notification::route('mail', $user->email)->notify(new LoginOtpNotification($code));
     }
 
-    private function tokenResponse(User $user, string $deviceName): JsonResponse
+    private function tokenResponse(User $user, string $deviceName, int $status = 200): JsonResponse
     {
-        $abilities = $user->isAdmin() ? ['admin'] : ['surveyor'];
+        $abilities = $user->isAdmin() ? ['admin'] : [$user->role === 'user' ? 'user' : 'surveyor'];
         $token = $user->createToken(
             $deviceName,
             $abilities,
@@ -267,6 +291,6 @@ class AuthController extends Controller
             'token' => $token->plainTextToken,
             'token_type' => 'Bearer',
             'user' => $user->load('defaultVessel'),
-        ]);
+        ], $status);
     }
 }
