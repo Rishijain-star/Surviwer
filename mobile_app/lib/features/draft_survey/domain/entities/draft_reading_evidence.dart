@@ -8,6 +8,7 @@ class DraftReadingObservation {
     required this.capturedAt,
     required this.source,
     this.imagePath,
+    this.videoPath,
     this.imageSha256,
     this.rawOcrText,
     this.suggestedReading,
@@ -21,6 +22,7 @@ class DraftReadingObservation {
   final String station;
   final DateTime capturedAt;
   final String? imagePath;
+  final String? videoPath;
   final String? imageSha256;
   final String? rawOcrText;
   final double? suggestedReading;

@@ -64,6 +64,7 @@ class DraftReadingObservations extends Table {
   TextColumn get station => text()();
   DateTimeColumn get capturedAt => dateTime()();
   TextColumn get imagePath => text().nullable()();
+  TextColumn get videoPath => text().nullable()();
   TextColumn get imageSha256 => text().nullable()();
   TextColumn get rawOcrText => text().nullable()();
   RealColumn get suggestedReading => real().nullable()();
@@ -125,7 +126,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openDatabaseConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -140,6 +141,12 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(draftReadings, draftReadings.reviewEventId);
         await m.addColumn(draftReadings, draftReadings.confidence);
         await m.addColumn(draftReadings, draftReadings.isManualOverride);
+      }
+      if (from < 3) {
+        await m.addColumn(
+          draftReadingObservations,
+          draftReadingObservations.videoPath,
+        );
       }
     },
   );

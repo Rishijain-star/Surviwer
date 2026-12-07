@@ -111,6 +111,7 @@ final GoRouter appRouter = GoRouter(
           initialReading: extra?['reading'] as String? ?? '',
           confidence: extra?['confidence'] as int? ?? 0,
           imagePath: extra?['imagePath'] as String?,
+          videoPath: extra?['videoPath'] as String?,
           imageSha256: extra?['imageSha256'] as String?,
           rawOcrText: extra?['rawOcrText'] as String?,
           sampleReadings:

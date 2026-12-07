@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
@@ -270,40 +271,255 @@ class SurveyReportPage extends ConsumerWidget {
   Future<void> _sharePdf(BuildContext context, ActiveSurveyState survey) async {
     final calc = survey.calculation;
     final document = pw.Document();
+    const navy = PdfColor.fromInt(0xFF0F2747);
+    const blue = PdfColor.fromInt(0xFF1D78C8);
+    const ink = PdfColor.fromInt(0xFF102A43);
+    const muted = PdfColor.fromInt(0xFF486581);
+    const line = PdfColor.fromInt(0xFFD9E2EC);
+    final fmt = NumberFormat('#,##0.000');
+    final shortExcess = survey.discrepancyMt;
+    final evidenceCount = survey.readings.values
+        .where(
+          (reading) => reading.imagePath != null || reading.videoPath != null,
+        )
+        .length;
+    final videoCount = survey.readings.values
+        .where((reading) => reading.videoPath != null)
+        .length;
+
+    pw.Widget sectionTitle(String title) => pw.Padding(
+      padding: const pw.EdgeInsets.only(top: 16, bottom: 7),
+      child: pw.Text(
+        title.toUpperCase(),
+        style: pw.TextStyle(
+          color: blue,
+          fontSize: 10,
+          fontWeight: pw.FontWeight.bold,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+    pw.Widget keyValueTable(
+      List<List<String>> rows,
+    ) => pw.TableHelper.fromTextArray(
+      border: pw.TableBorder.all(color: line, width: 0.6),
+      cellPadding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      cellStyle: const pw.TextStyle(color: ink, fontSize: 9),
+      data: rows
+          .map(
+            (row) => [
+              pw.Text(row[0], style: pw.TextStyle(color: muted, fontSize: 9)),
+              row[1],
+            ],
+          )
+          .toList(),
+    );
+    String value(double number) => fmt.format(number);
+    String optional(double? number, {String suffix = ''}) =>
+        number == null ? 'Not entered' : '${value(number)}$suffix';
+
     document.addPage(
       pw.MultiPage(
-        build: (context) => [
-          pw.Text(
-            'Vessel Draft Survey Report',
-            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+        pageTheme: pw.PageTheme(
+          margin: const pw.EdgeInsets.fromLTRB(34, 34, 34, 38),
+          theme: pw.ThemeData.withFont(),
+        ),
+        header: (context) => pw.Container(
+          padding: const pw.EdgeInsets.only(bottom: 8),
+          decoration: const pw.BoxDecoration(
+            border: pw.Border(bottom: pw.BorderSide(color: navy, width: 3)),
           ),
-          pw.SizedBox(height: 8),
-          pw.Text('Vessel: ${survey.ship.name} | IMO: ${survey.ship.imo}'),
-          pw.Text('Survey ID: ${survey.surveyId}'),
-          pw.Text('Date: ${survey.formattedDate} | Port: ${survey.port}'),
-          pw.SizedBox(height: 16),
-          pw.TableHelper.fromTextArray(
-            headers: const ['Station', 'Draft (m)'],
-            data: [
-              ['FP', survey.fp.toStringAsFixed(3)],
-              ['FS', survey.fs.toStringAsFixed(3)],
-              ['MP', survey.mp.toStringAsFixed(3)],
-              ['MS', survey.ms.toStringAsFixed(3)],
-              ['AP', survey.ap.toStringAsFixed(3)],
-              ['AS', survey.asDraft.toStringAsFixed(3)],
+          child: pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: pw.CrossAxisAlignment.end,
+            children: [
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    'VESSEL DRAFT SURVEY',
+                    style: pw.TextStyle(
+                      color: blue,
+                      fontSize: 9,
+                      fontWeight: pw.FontWeight.bold,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                  pw.SizedBox(height: 3),
+                  pw.Text(
+                    'Draft Survey Report',
+                    style: pw.TextStyle(
+                      color: navy,
+                      fontSize: 17,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              pw.Text(
+                survey.surveyId,
+                style: const pw.TextStyle(color: muted, fontSize: 8),
+              ),
             ],
           ),
-          pw.SizedBox(height: 16),
-          pw.Text(
-            'Quarter mean draft: ${calc.quarterMeanDraft.toStringAsFixed(3)} m',
+        ),
+        footer: (context) => pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(
+            'Page ${context.pageNumber} of ${context.pagesCount}',
+            style: const pw.TextStyle(color: muted, fontSize: 8),
           ),
-          pw.Text(
-            'Final displacement: ${calc.finalDisplacement.toStringAsFixed(3)} MT',
+        ),
+        build: (context) => [
+          sectionTitle('Survey particulars'),
+          keyValueTable([
+            ['Vessel', survey.ship.name],
+            ['IMO', survey.ship.imo],
+            ['Survey date', survey.formattedDate],
+            ['Port', survey.port],
+            ['Survey type', survey.surveyType],
+            ['Alongside side', survey.alongsideSide],
+            ['Density', '${survey.density.toStringAsFixed(4)} t/m3'],
+            ['Status', 'Verified by surveyor'],
+          ]),
+          sectionTitle('Verified draft readings'),
+          pw.TableHelper.fromTextArray(
+            border: pw.TableBorder.all(color: line, width: 0.6),
+            headerDecoration: const pw.BoxDecoration(color: navy),
+            headerStyle: pw.TextStyle(
+              color: PdfColors.white,
+              fontSize: 9,
+              fontWeight: pw.FontWeight.bold,
+            ),
+            cellStyle: const pw.TextStyle(color: ink, fontSize: 9),
+            cellPadding: const pw.EdgeInsets.symmetric(
+              horizontal: 8,
+              vertical: 6,
+            ),
+            headers: const ['Station', 'Draft (m)', 'Source'],
+            data: [
+              [
+                'FP',
+                value(survey.fp),
+                survey.readings.containsKey('FP') ? 'Verified' : 'Auto-derived',
+              ],
+              [
+                'FS',
+                value(survey.fs),
+                survey.readings.containsKey('FS') ? 'Verified' : 'Auto-derived',
+              ],
+              [
+                'MP',
+                value(survey.mp),
+                survey.readings.containsKey('MP') ? 'Verified' : 'Auto-derived',
+              ],
+              [
+                'MS',
+                value(survey.ms),
+                survey.readings.containsKey('MS') ? 'Verified' : 'Auto-derived',
+              ],
+              [
+                'AP',
+                value(survey.ap),
+                survey.readings.containsKey('AP') ? 'Verified' : 'Auto-derived',
+              ],
+              [
+                'AS',
+                value(survey.asDraft),
+                survey.readings.containsKey('AS') ? 'Verified' : 'Auto-derived',
+              ],
+            ],
           ),
-          pw.Text(
-            'Draft survey cargo: ${survey.draftSurveyCargoMt.toStringAsFixed(3)} MT',
+          sectionTitle('Hydrostatic calculation'),
+          keyValueTable([
+            ['Mean forward', '${value(calc.meanForward)} m'],
+            ['Mean midship', '${value(calc.meanMid)} m'],
+            ['Mean aft', '${value(calc.meanAft)} m'],
+            ['Quarter mean draft', '${value(calc.quarterMeanDraft)} m'],
+            ['Apparent trim', '${value(calc.apparentTrim)} m'],
+            ['Real trim', '${value(calc.realTrim)} m'],
+            ['Hull deflection', calc.hogSag],
+            ['Sea-water displacement', '${value(calc.swDisplacement)} MT'],
+            ['LCF', '${value(calc.lcf)} m'],
+            ['TPC', '${value(calc.tpc)} MT/cm'],
+            ['MCTC +0.50 m', '${value(calc.mctcPlus50)} MT-m'],
+            ['MCTC -0.50 m', '${value(calc.mctcMinus50)} MT-m'],
+            ['First trim correction', '${value(calc.firstTrimCorrection)} MT'],
+            [
+              'Second trim correction',
+              '${value(calc.secondTrimCorrection)} MT',
+            ],
+            ['Density correction', '${value(calc.densityCorrection)} MT'],
+            ['Final displacement', '${value(calc.finalDisplacement)} MT'],
+            ['Total deductables', '${value(calc.totalDeductables)} MT'],
+            ['Net displacement', '${value(calc.netDisplacement)} MT'],
+            ['Calculation version', 'federal-dart-v2'],
+          ]),
+          sectionTitle('Cargo reconciliation'),
+          keyValueTable([
+            ['B/L cargo', optional(survey.blCargoMt, suffix: ' MT')],
+            ['Draft survey cargo', '${value(survey.draftSurveyCargoMt)} MT'],
+            [
+              'Shore scale cargo',
+              optional(survey.shoreScaleCargoMt, suffix: ' MT'),
+            ],
+            [
+              'Short/Excess (Target - B/L)',
+              shortExcess == null ? 'Not entered' : '${value(shortExcess)} MT',
+            ],
+          ]),
+          sectionTitle('Evidence and QA'),
+          keyValueTable([
+            [
+              'Captured station evidence',
+              '$evidenceCount of ${survey.readings.length}',
+            ],
+            ['Short video evidence', '$videoCount station video(s)'],
+            [
+              'OCR workflow',
+              '16 seconds, 2-second samples, stable mean verification',
+            ],
+            [
+              'Manual edits',
+              '${survey.readings.values.where((reading) => reading.isManualOverride).length}',
+            ],
+          ]),
+          if (survey.remarks.trim().isNotEmpty) ...[
+            sectionTitle('Remarks'),
+            pw.Container(
+              width: double.infinity,
+              padding: const pw.EdgeInsets.all(9),
+              decoration: pw.BoxDecoration(
+                color: const PdfColor.fromInt(0xFFF8FAFC),
+                border: pw.Border.all(color: line),
+              ),
+              child: pw.Text(
+                survey.remarks.trim(),
+                style: const pw.TextStyle(color: ink, fontSize: 9),
+              ),
+            ),
+          ],
+          pw.SizedBox(height: 24),
+          pw.Row(
+            children: [
+              pw.Expanded(child: pw.Divider(color: muted)),
+              pw.SizedBox(width: 18),
+              pw.Expanded(child: pw.Divider(color: muted)),
+            ],
           ),
-          pw.Text('Calculation version: federal-dart-v2'),
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Text(
+                'Surveyor verification',
+                style: pw.TextStyle(color: muted, fontSize: 8),
+              ),
+              pw.Text(
+                'Administrator review',
+                style: pw.TextStyle(color: muted, fontSize: 8),
+              ),
+            ],
+          ),
         ],
       ),
     );

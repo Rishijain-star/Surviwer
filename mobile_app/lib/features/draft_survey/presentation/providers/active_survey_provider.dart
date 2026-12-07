@@ -25,6 +25,7 @@ class StationReadingRecord {
     required this.confidence,
     required this.capturedAt,
     this.imagePath,
+    this.videoPath,
     this.imageSha256,
     this.rawOcrText,
     this.isManualOverride = false,
@@ -36,6 +37,7 @@ class StationReadingRecord {
   final int confidence;
   final DateTime capturedAt;
   final String? imagePath;
+  final String? videoPath;
   final String? imageSha256;
   final String? rawOcrText;
   final bool isManualOverride;
@@ -309,6 +311,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
               data: payload,
             );
             final imagePath = payload['image_path']?.toString();
+            final videoPath = payload['video_path']?.toString();
             final surveyId = payload['survey_id']?.toString();
             final observationId = payload['id']?.toString();
             if (imagePath != null &&
@@ -319,6 +322,16 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
               await api.postMultipart<dynamic>(
                 '/api/v1/surveys/$surveyId/observations/$observationId/media',
                 filePath: imagePath,
+              );
+            }
+            if (videoPath != null &&
+                videoPath.isNotEmpty &&
+                surveyId != null &&
+                observationId != null &&
+                await File(videoPath).exists()) {
+              await api.postMultipart<dynamic>(
+                '/api/v1/surveys/$surveyId/observations/$observationId/media',
+                filePath: videoPath,
               );
             }
           } else {
@@ -371,6 +384,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
     required double reading,
     required int confidence,
     String? imagePath,
+    String? videoPath,
     String? imageSha256,
     String? rawOcrText,
     double? suggestedReading,
@@ -386,6 +400,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
       confidence: confidence,
       capturedAt: now,
       imagePath: imagePath,
+      videoPath: videoPath,
       imageSha256: imageSha256,
       rawOcrText: rawOcrText,
       isManualOverride: isManualOverride,
@@ -411,6 +426,7 @@ class ActiveSurveyNotifier extends Notifier<ActiveSurveyState> {
               Duration(seconds: (samples.length - index - 1) * 2),
             ),
             imagePath: index == samples.length - 1 ? imagePath : null,
+            videoPath: index == samples.length - 1 ? videoPath : null,
             imageSha256: index == samples.length - 1 ? imageSha256 : null,
             rawOcrText: index == samples.length - 1 ? rawOcrText : null,
             suggestedReading: samples[index],

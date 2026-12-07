@@ -34,10 +34,12 @@ class _LiveDraftCameraPageState extends ConsumerState<LiveDraftCameraPage>
   bool _isInitializing = true;
   bool _isCapturing = false;
   bool _isTakingSample = false;
+  bool _isRecordingEvidence = false;
   String _status = 'Position the draft mark and start capture.';
   String? _lastImagePath;
   String? _lastImageSha256;
   String? _lastOcrText;
+  String? _lastVideoPath;
   int _lastConfidence = 0;
 
   @override
@@ -189,7 +191,49 @@ class _LiveDraftCameraPageState extends ConsumerState<LiveDraftCameraPage>
       );
       return;
     }
-    _askForVerification();
+    _recordShortEvidenceVideo().then((_) => _askForVerification());
+  }
+
+  Future<void> _recordShortEvidenceVideo() async {
+    final controller = _controller;
+    if (controller?.value.isInitialized != true ||
+        controller!.value.isRecordingVideo) {
+      return;
+    }
+    while (_isTakingSample) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    if (!mounted) return;
+    try {
+      setState(() {
+        _isRecordingEvidence = true;
+        _status = 'Recording short draft evidence video…';
+      });
+      await controller.startVideoRecording();
+      await Future<void>.delayed(const Duration(seconds: 5));
+      final video = await controller.stopVideoRecording();
+      _lastVideoPath = video.path;
+      if (mounted) {
+        setState(() {
+          _isRecordingEvidence = false;
+          _status =
+              'Video evidence captured. Open verification to confirm the reading.';
+        });
+      }
+    } catch (_) {
+      if (controller.value.isRecordingVideo) {
+        try {
+          await controller.stopVideoRecording();
+        } catch (_) {}
+      }
+      if (mounted) {
+        setState(() {
+          _isRecordingEvidence = false;
+          _status =
+              'Video was unavailable; photo and OCR evidence are still ready.';
+        });
+      }
+    }
   }
 
   Future<void> _askForVerification() async {
@@ -201,6 +245,7 @@ class _LiveDraftCameraPageState extends ConsumerState<LiveDraftCameraPage>
         'reading': _mean.toStringAsFixed(2),
         'confidence': _lastConfidence,
         'imagePath': _lastImagePath,
+        'videoPath': _lastVideoPath,
         'imageSha256': _lastImageSha256,
         'rawOcrText': _lastOcrText,
         'sampleReadings': List<double>.from(_samples),
@@ -325,7 +370,10 @@ class _LiveDraftCameraPageState extends ConsumerState<LiveDraftCameraPage>
                     height: 52,
                     child: FilledButton.icon(
                       onPressed:
-                          !_isInitializing && previewReady && !_isCapturing
+                          !_isInitializing &&
+                              previewReady &&
+                              !_isCapturing &&
+                              !_isRecordingEvidence
                           ? _startCapture
                           : null,
                       icon: Icon(
@@ -334,7 +382,11 @@ class _LiveDraftCameraPageState extends ConsumerState<LiveDraftCameraPage>
                             : Icons.videocam_outlined,
                       ),
                       label: Text(
-                        _isCapturing ? 'Capturing…' : 'Capture Drafts',
+                        _isCapturing
+                            ? 'Capturing…'
+                            : (_isRecordingEvidence
+                                  ? 'Saving video…'
+                                  : 'Capture Drafts'),
                       ),
                     ),
                   ),

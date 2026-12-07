@@ -136,13 +136,59 @@
       return;
     }
     gallery.innerHTML = observations.map(function (observation) {
-      const path = String(observation.image_path || '');
-      const isUrl = /^https?:\/\//i.test(path) || path.indexOf('/storage/') === 0;
-      const media = isUrl
-        ? '<a href="' + escapeHtml(path) + '" target="_blank" rel="noopener"><img src="' + escapeHtml(path) + '" alt="' + escapeHtml(observation.station) + ' draft evidence"></a>'
-        : '<div class="evidence-placeholder">OCR only</div>';
-      return '<article class="evidence-card">' + media + '<div class="evidence-card-body"><strong>' + escapeHtml(observation.station) + '</strong><br>Reading: ' + escapeHtml(number(observation.suggested_reading_m, 3)) + ' m<br>Confidence: ' + escapeHtml(number(observation.confidence, 1)) + '%</div></article>';
+      const imagePath = String(observation.image_path || '');
+      const videoPath = String(observation.video_path || '');
+      const mediaLink = function (path) { return /^https?:\/\//i.test(path) || path.indexOf('/storage/') === 0; };
+      let media = '';
+      if (mediaLink(imagePath)) {
+        media += '<a href="' + escapeHtml(imagePath) + '" target="_blank" rel="noopener"><img src="' + escapeHtml(imagePath) + '" alt="' + escapeHtml(observation.station) + ' draft photo"></a>';
+      }
+      if (mediaLink(videoPath)) {
+        media += '<a href="' + escapeHtml(videoPath) + '" target="_blank" rel="noopener"><video controls preload="metadata" src="' + escapeHtml(videoPath) + '" aria-label="' + escapeHtml(observation.station) + ' draft video"></video></a>';
+      }
+      if (!media) media = '<div class="evidence-placeholder">OCR only</div>';
+      const evidenceLabel = videoPath ? (imagePath ? 'Photo + video evidence' : 'Video evidence') : (imagePath ? 'Photo evidence' : 'OCR only');
+      return '<article class="evidence-card">' + media + '<div class="evidence-card-body"><strong>' + escapeHtml(observation.station) + '</strong><br>Reading: ' + escapeHtml(number(observation.suggested_reading_m, 3)) + ' m<br>Confidence: ' + escapeHtml(number(observation.confidence, 1)) + '%<br>' + escapeHtml(evidenceLabel) + '</div></article>';
     }).join('');
+  }
+
+  function printSelectedSurvey() {
+    if (!selectedRecord) {
+      window.alert('Select a survey before generating the report.');
+      return;
+    }
+    const record = selectedRecord;
+    const calc = record.calculation_results || {};
+    const draftReadings = readings(record);
+    const row = function (label, value) {
+      return '<tr><th>' + escapeHtml(label) + '</th><td>' + escapeHtml(value == null || value === '' ? '—' : value) + '</td></tr>';
+    };
+    const readingRows = ['FP', 'FS', 'MP', 'MS', 'AP', 'AS'].map(function (station) {
+      return '<tr><td>' + station + '</td><td>' + escapeHtml(number(draftReadings[station], 3)) + ' m</td><td>' + (draftReadings[station] == null ? 'Auto-derived' : 'Verified') + '</td></tr>';
+    }).join('');
+    const evidenceRows = (record.observations || []).map(function (observation) {
+      const image = observation.image_path ? '<img src="' + escapeHtml(observation.image_path) + '" alt="' + escapeHtml(observation.station) + '">' : '';
+      const video = observation.video_path ? '<video controls preload="metadata" src="' + escapeHtml(observation.video_path) + '"></video>' : '';
+      return '<article><h4>' + escapeHtml(observation.station) + '</h4>' + image + video + '<p>Suggested reading: ' + escapeHtml(number(observation.suggested_reading_m, 3)) + ' m · Confidence: ' + escapeHtml(number(observation.confidence, 1)) + '%</p></article>';
+    }).join('');
+    const reportWindow = window.open('', '_blank');
+    if (!reportWindow) {
+      window.alert('Please allow pop-ups to generate the report.');
+      return;
+    }
+    reportWindow.document.write('<!doctype html><html><head><title>Draft Survey Report - ' + escapeHtml(record.id) + '</title><style>' +
+      '@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#102A43;font-size:11px;line-height:1.45}h1{font-size:22px;margin:0;color:#0F2747}h2{font-size:14px;border-bottom:2px solid #1D78C8;padding-bottom:5px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.05em}h3{margin:0 0 4px}p{margin:4px 0}.brand{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #0F2747;padding-bottom:12px}.brand-name{font-size:11px;letter-spacing:.16em;font-weight:bold;color:#1D78C8}.status{padding:5px 9px;border-radius:12px;background:#DCFCE7;color:#166534;font-weight:bold}.meta,.data{width:100%;border-collapse:collapse}.meta th,.meta td,.data th,.data td{border:1px solid #D9E2EC;padding:7px;text-align:left}.meta th{width:26%;background:#F0F4F8;color:#486581}.data th{background:#0F2747;color:white}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{border:1px solid #D9E2EC;border-radius:6px;padding:9px;background:#F8FAFC}.tile strong{display:block;font-size:14px;color:#0F2747}.evidence{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.evidence article{border:1px solid #D9E2EC;padding:8px;border-radius:6px;break-inside:avoid}.evidence img,.evidence video{display:block;width:100%;height:115px;object-fit:cover;background:#0F2747;margin-top:5px}.sign{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:36px}.line{border-top:1px solid #486581;padding-top:5px;margin-top:28px}.muted{color:#627D98}@media print{button{display:none}}</style></head><body>' +
+      '<div class="brand"><div><div class="brand-name">CODEALYTIX · VESSEL DRAFT SURVEY</div><h1>Draft Survey Report</h1><p class="muted">Calculation-controlled field record and evidence pack</p></div><span class="status">' + escapeHtml(record.status || 'Draft') + '</span></div>' +
+      '<h2>Survey particulars</h2><table class="meta">' + row('Survey ID', record.id) + row('Vessel', record.vessel && record.vessel.name) + row('IMO', record.vessel && record.vessel.imo_number) + row('Survey date', record.survey_date) + row('Port', record.port) + row('Survey type', record.survey_type) + '</table>' +
+      '<h2>Verified draft readings</h2><table class="data"><thead><tr><th>Station</th><th>Reading</th><th>Source</th></tr></thead><tbody>' + readingRows + '</tbody></table>' +
+      '<h2>Hydrostatic calculation</h2><div class="summary"><div class="tile">Quarter mean draft<strong>' + escapeHtml(number(calc.quarter_mean_draft_m, 3)) + ' m</strong></div><div class="tile">Final displacement<strong>' + escapeHtml(number(calc.final_displacement_mt, 3)) + ' MT</strong></div><div class="tile">Draft survey cargo<strong>' + escapeHtml(number(calc.cargo_mt, 3)) + ' MT</strong></div></div><table class="meta">' + row('Mean forward', number(calc.mean_forward_m, 3) + ' m') + row('Mean midship', number(calc.mean_mid_m, 3) + ' m') + row('Mean aft', number(calc.mean_aft_m, 3) + ' m') + row('Real trim', number(calc.real_trim_m, 3) + ' m') + row('Hull deflection', calc.hog_sag) + row('Density correction', number(calc.density_correction_mt, 3) + ' MT') + row('Calculation version', calc.calculation_version) + '</table>' +
+      '<h2>Cargo reconciliation</h2><table class="data"><thead><tr><th>Figure</th><th>Quantity</th></tr></thead><tbody>' + row('B/L cargo', number(record.bl_cargo_mt, 3) + ' MT') + row('Draft survey cargo', number(calc.cargo_mt, 3) + ' MT') + row('Short/Excess (Target - B/L)', Number.isFinite(Number(calc.cargo_mt)) && Number.isFinite(Number(record.bl_cargo_mt)) ? number(Number(calc.cargo_mt) - Number(record.bl_cargo_mt), 3) + ' MT' : 'Not entered') + row('Shore scale cargo', number(record.shore_scale_cargo_mt, 3) + ' MT') + '</tbody></table>' +
+      '<h2>Captured evidence</h2><p class="muted">Each station retains its original OCR suggestion and verified reading. Photos and short videos are shown below when synced.</p><div class="evidence">' + (evidenceRows || '<p>No media evidence was synced for this survey.</p>') + '</div>' +
+      '<div class="sign"><div class="line">Surveyor verification</div><div class="line">Administrator review</div></div><p class="muted">Generated from the signed survey record. This report is intended for operational review and retains the calculation version used.</p>' +
+      '</body></html>');
+    reportWindow.document.close();
+    reportWindow.focus();
+    reportWindow.print();
   }
 
   function exportCsv() {
@@ -254,5 +300,7 @@
     if (deleteBtn) deleteBtn.addEventListener('click', deleteSelectedSurvey);
     const exportButton = document.getElementById('exportCsvButton');
     if (exportButton) exportButton.addEventListener('click', exportCsv);
+    const printButton = document.getElementById('printReportButton');
+    if (printButton) printButton.addEventListener('click', printSelectedSurvey);
   });
 }());

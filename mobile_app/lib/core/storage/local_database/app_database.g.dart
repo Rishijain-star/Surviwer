@@ -1735,6 +1735,17 @@ class $DraftReadingObservationsTable extends DraftReadingObservations
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _videoPathMeta = const VerificationMeta(
+    'videoPath',
+  );
+  @override
+  late final GeneratedColumn<String> videoPath = GeneratedColumn<String>(
+    'video_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _imageSha256Meta = const VerificationMeta(
     'imageSha256',
   );
@@ -1817,6 +1828,7 @@ class $DraftReadingObservationsTable extends DraftReadingObservations
     station,
     capturedAt,
     imagePath,
+    videoPath,
     imageSha256,
     rawOcrText,
     suggestedReading,
@@ -1870,6 +1882,12 @@ class $DraftReadingObservationsTable extends DraftReadingObservations
       context.handle(
         _imagePathMeta,
         imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    }
+    if (data.containsKey('video_path')) {
+      context.handle(
+        _videoPathMeta,
+        videoPath.isAcceptableOrUnknown(data['video_path']!, _videoPathMeta),
       );
     }
     if (data.containsKey('image_sha256')) {
@@ -1962,6 +1980,10 @@ class $DraftReadingObservationsTable extends DraftReadingObservations
         DriftSqlType.string,
         data['${effectivePrefix}image_path'],
       ),
+      videoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}video_path'],
+      ),
       imageSha256: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}image_sha256'],
@@ -2006,6 +2028,7 @@ class DraftReadingObservation extends DataClass
   final String station;
   final DateTime capturedAt;
   final String? imagePath;
+  final String? videoPath;
   final String? imageSha256;
   final String? rawOcrText;
   final double? suggestedReading;
@@ -2019,6 +2042,7 @@ class DraftReadingObservation extends DataClass
     required this.station,
     required this.capturedAt,
     this.imagePath,
+    this.videoPath,
     this.imageSha256,
     this.rawOcrText,
     this.suggestedReading,
@@ -2036,6 +2060,9 @@ class DraftReadingObservation extends DataClass
     map['captured_at'] = Variable<DateTime>(capturedAt);
     if (!nullToAbsent || imagePath != null) {
       map['image_path'] = Variable<String>(imagePath);
+    }
+    if (!nullToAbsent || videoPath != null) {
+      map['video_path'] = Variable<String>(videoPath);
     }
     if (!nullToAbsent || imageSha256 != null) {
       map['image_sha256'] = Variable<String>(imageSha256);
@@ -2066,6 +2093,9 @@ class DraftReadingObservation extends DataClass
       imagePath: imagePath == null && nullToAbsent
           ? const Value.absent()
           : Value(imagePath),
+      videoPath: videoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(videoPath),
       imageSha256: imageSha256 == null && nullToAbsent
           ? const Value.absent()
           : Value(imageSha256),
@@ -2097,6 +2127,7 @@ class DraftReadingObservation extends DataClass
       station: serializer.fromJson<String>(json['station']),
       capturedAt: serializer.fromJson<DateTime>(json['capturedAt']),
       imagePath: serializer.fromJson<String?>(json['imagePath']),
+      videoPath: serializer.fromJson<String?>(json['videoPath']),
       imageSha256: serializer.fromJson<String?>(json['imageSha256']),
       rawOcrText: serializer.fromJson<String?>(json['rawOcrText']),
       suggestedReading: serializer.fromJson<double?>(json['suggestedReading']),
@@ -2115,6 +2146,7 @@ class DraftReadingObservation extends DataClass
       'station': serializer.toJson<String>(station),
       'capturedAt': serializer.toJson<DateTime>(capturedAt),
       'imagePath': serializer.toJson<String?>(imagePath),
+      'videoPath': serializer.toJson<String?>(videoPath),
       'imageSha256': serializer.toJson<String?>(imageSha256),
       'rawOcrText': serializer.toJson<String?>(rawOcrText),
       'suggestedReading': serializer.toJson<double?>(suggestedReading),
@@ -2131,6 +2163,7 @@ class DraftReadingObservation extends DataClass
     String? station,
     DateTime? capturedAt,
     Value<String?> imagePath = const Value.absent(),
+    Value<String?> videoPath = const Value.absent(),
     Value<String?> imageSha256 = const Value.absent(),
     Value<String?> rawOcrText = const Value.absent(),
     Value<double?> suggestedReading = const Value.absent(),
@@ -2144,6 +2177,7 @@ class DraftReadingObservation extends DataClass
     station: station ?? this.station,
     capturedAt: capturedAt ?? this.capturedAt,
     imagePath: imagePath.present ? imagePath.value : this.imagePath,
+    videoPath: videoPath.present ? videoPath.value : this.videoPath,
     imageSha256: imageSha256.present ? imageSha256.value : this.imageSha256,
     rawOcrText: rawOcrText.present ? rawOcrText.value : this.rawOcrText,
     suggestedReading: suggestedReading.present
@@ -2165,6 +2199,7 @@ class DraftReadingObservation extends DataClass
           ? data.capturedAt.value
           : this.capturedAt,
       imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
+      videoPath: data.videoPath.present ? data.videoPath.value : this.videoPath,
       imageSha256: data.imageSha256.present
           ? data.imageSha256.value
           : this.imageSha256,
@@ -2193,6 +2228,7 @@ class DraftReadingObservation extends DataClass
           ..write('station: $station, ')
           ..write('capturedAt: $capturedAt, ')
           ..write('imagePath: $imagePath, ')
+          ..write('videoPath: $videoPath, ')
           ..write('imageSha256: $imageSha256, ')
           ..write('rawOcrText: $rawOcrText, ')
           ..write('suggestedReading: $suggestedReading, ')
@@ -2211,6 +2247,7 @@ class DraftReadingObservation extends DataClass
     station,
     capturedAt,
     imagePath,
+    videoPath,
     imageSha256,
     rawOcrText,
     suggestedReading,
@@ -2228,6 +2265,7 @@ class DraftReadingObservation extends DataClass
           other.station == this.station &&
           other.capturedAt == this.capturedAt &&
           other.imagePath == this.imagePath &&
+          other.videoPath == this.videoPath &&
           other.imageSha256 == this.imageSha256 &&
           other.rawOcrText == this.rawOcrText &&
           other.suggestedReading == this.suggestedReading &&
@@ -2244,6 +2282,7 @@ class DraftReadingObservationsCompanion
   final Value<String> station;
   final Value<DateTime> capturedAt;
   final Value<String?> imagePath;
+  final Value<String?> videoPath;
   final Value<String?> imageSha256;
   final Value<String?> rawOcrText;
   final Value<double?> suggestedReading;
@@ -2258,6 +2297,7 @@ class DraftReadingObservationsCompanion
     this.station = const Value.absent(),
     this.capturedAt = const Value.absent(),
     this.imagePath = const Value.absent(),
+    this.videoPath = const Value.absent(),
     this.imageSha256 = const Value.absent(),
     this.rawOcrText = const Value.absent(),
     this.suggestedReading = const Value.absent(),
@@ -2273,6 +2313,7 @@ class DraftReadingObservationsCompanion
     required String station,
     required DateTime capturedAt,
     this.imagePath = const Value.absent(),
+    this.videoPath = const Value.absent(),
     this.imageSha256 = const Value.absent(),
     this.rawOcrText = const Value.absent(),
     this.suggestedReading = const Value.absent(),
@@ -2293,6 +2334,7 @@ class DraftReadingObservationsCompanion
     Expression<String>? station,
     Expression<DateTime>? capturedAt,
     Expression<String>? imagePath,
+    Expression<String>? videoPath,
     Expression<String>? imageSha256,
     Expression<String>? rawOcrText,
     Expression<double>? suggestedReading,
@@ -2308,6 +2350,7 @@ class DraftReadingObservationsCompanion
       if (station != null) 'station': station,
       if (capturedAt != null) 'captured_at': capturedAt,
       if (imagePath != null) 'image_path': imagePath,
+      if (videoPath != null) 'video_path': videoPath,
       if (imageSha256 != null) 'image_sha256': imageSha256,
       if (rawOcrText != null) 'raw_ocr_text': rawOcrText,
       if (suggestedReading != null) 'suggested_reading': suggestedReading,
@@ -2325,6 +2368,7 @@ class DraftReadingObservationsCompanion
     Value<String>? station,
     Value<DateTime>? capturedAt,
     Value<String?>? imagePath,
+    Value<String?>? videoPath,
     Value<String?>? imageSha256,
     Value<String?>? rawOcrText,
     Value<double?>? suggestedReading,
@@ -2340,6 +2384,7 @@ class DraftReadingObservationsCompanion
       station: station ?? this.station,
       capturedAt: capturedAt ?? this.capturedAt,
       imagePath: imagePath ?? this.imagePath,
+      videoPath: videoPath ?? this.videoPath,
       imageSha256: imageSha256 ?? this.imageSha256,
       rawOcrText: rawOcrText ?? this.rawOcrText,
       suggestedReading: suggestedReading ?? this.suggestedReading,
@@ -2368,6 +2413,9 @@ class DraftReadingObservationsCompanion
     }
     if (imagePath.present) {
       map['image_path'] = Variable<String>(imagePath.value);
+    }
+    if (videoPath.present) {
+      map['video_path'] = Variable<String>(videoPath.value);
     }
     if (imageSha256.present) {
       map['image_sha256'] = Variable<String>(imageSha256.value);
@@ -2404,6 +2452,7 @@ class DraftReadingObservationsCompanion
           ..write('station: $station, ')
           ..write('capturedAt: $capturedAt, ')
           ..write('imagePath: $imagePath, ')
+          ..write('videoPath: $videoPath, ')
           ..write('imageSha256: $imageSha256, ')
           ..write('rawOcrText: $rawOcrText, ')
           ..write('suggestedReading: $suggestedReading, ')
@@ -4695,6 +4744,7 @@ typedef $$DraftReadingObservationsTableCreateCompanionBuilder =
       required String station,
       required DateTime capturedAt,
       Value<String?> imagePath,
+      Value<String?> videoPath,
       Value<String?> imageSha256,
       Value<String?> rawOcrText,
       Value<double?> suggestedReading,
@@ -4711,6 +4761,7 @@ typedef $$DraftReadingObservationsTableUpdateCompanionBuilder =
       Value<String> station,
       Value<DateTime> capturedAt,
       Value<String?> imagePath,
+      Value<String?> videoPath,
       Value<String?> imageSha256,
       Value<String?> rawOcrText,
       Value<double?> suggestedReading,
@@ -4752,6 +4803,11 @@ class $$DraftReadingObservationsTableFilterComposer
 
   ColumnFilters<String> get imagePath => $composableBuilder(
     column: $table.imagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get videoPath => $composableBuilder(
+    column: $table.videoPath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4825,6 +4881,11 @@ class $$DraftReadingObservationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get videoPath => $composableBuilder(
+    column: $table.videoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get imageSha256 => $composableBuilder(
     column: $table.imageSha256,
     builder: (column) => ColumnOrderings(column),
@@ -4886,6 +4947,9 @@ class $$DraftReadingObservationsTableAnnotationComposer
 
   GeneratedColumn<String> get imagePath =>
       $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
+  GeneratedColumn<String> get videoPath =>
+      $composableBuilder(column: $table.videoPath, builder: (column) => column);
 
   GeneratedColumn<String> get imageSha256 => $composableBuilder(
     column: $table.imageSha256,
@@ -4970,6 +5034,7 @@ class $$DraftReadingObservationsTableTableManager
                 Value<String> station = const Value.absent(),
                 Value<DateTime> capturedAt = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
+                Value<String?> videoPath = const Value.absent(),
                 Value<String?> imageSha256 = const Value.absent(),
                 Value<String?> rawOcrText = const Value.absent(),
                 Value<double?> suggestedReading = const Value.absent(),
@@ -4984,6 +5049,7 @@ class $$DraftReadingObservationsTableTableManager
                 station: station,
                 capturedAt: capturedAt,
                 imagePath: imagePath,
+                videoPath: videoPath,
                 imageSha256: imageSha256,
                 rawOcrText: rawOcrText,
                 suggestedReading: suggestedReading,
@@ -5000,6 +5066,7 @@ class $$DraftReadingObservationsTableTableManager
                 required String station,
                 required DateTime capturedAt,
                 Value<String?> imagePath = const Value.absent(),
+                Value<String?> videoPath = const Value.absent(),
                 Value<String?> imageSha256 = const Value.absent(),
                 Value<String?> rawOcrText = const Value.absent(),
                 Value<double?> suggestedReading = const Value.absent(),
@@ -5014,6 +5081,7 @@ class $$DraftReadingObservationsTableTableManager
                 station: station,
                 capturedAt: capturedAt,
                 imagePath: imagePath,
+                videoPath: videoPath,
                 imageSha256: imageSha256,
                 rawOcrText: rawOcrText,
                 suggestedReading: suggestedReading,

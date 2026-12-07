@@ -14,6 +14,7 @@ class DetectedReadingPage extends ConsumerStatefulWidget {
     this.initialReading = '',
     this.confidence = 0,
     this.imagePath,
+    this.videoPath,
     this.imageSha256,
     this.rawOcrText,
     this.sampleReadings = const [],
@@ -24,6 +25,7 @@ class DetectedReadingPage extends ConsumerStatefulWidget {
   final String initialReading;
   final int confidence;
   final String? imagePath;
+  final String? videoPath;
   final String? imageSha256;
   final String? rawOcrText;
   final List<double> sampleReadings;
@@ -73,6 +75,7 @@ class _DetectedReadingPageState extends ConsumerState<DetectedReadingPage> {
           reading: parsed,
           confidence: widget.confidence,
           imagePath: widget.imagePath,
+          videoPath: widget.videoPath,
           imageSha256: widget.imageSha256,
           rawOcrText: widget.rawOcrText,
           suggestedReading: suggested,
@@ -90,6 +93,8 @@ class _DetectedReadingPageState extends ConsumerState<DetectedReadingPage> {
     final hasReading = _readingController.text.trim().isNotEmpty;
     final hasPhoto =
         widget.imagePath != null && File(widget.imagePath!).existsSync();
+    final hasVideo =
+        widget.videoPath != null && File(widget.videoPath!).existsSync();
 
     return Scaffold(
       backgroundColor: AppColors.primaryNavy,
@@ -160,6 +165,39 @@ class _DetectedReadingPageState extends ConsumerState<DetectedReadingPage> {
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   ),
+                if (hasVideo) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEAF4FE),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.videocam_outlined,
+                          color: AppColors.oceanBlue,
+                        ),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Short video evidence attached and will sync with this reading.',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
 
                 if (widget.rawOcrText != null &&
                     widget.rawOcrText!.isNotEmpty) ...[

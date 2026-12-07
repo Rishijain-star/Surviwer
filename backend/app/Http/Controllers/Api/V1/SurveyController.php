@@ -194,6 +194,8 @@ class SurveyController extends Controller
             'station' => ['required', 'in:FP,FS,MP,MS,AP,AS'],
             'captured_at' => ['required', 'date'],
             'image_path' => ['nullable', 'string', 'max:500'],
+            'media_type' => ['nullable', 'in:image,video'],
+            'video_path' => ['nullable', 'string', 'max:500'],
             'image_sha256' => ['nullable', 'string', 'size:64'],
             'raw_ocr_text' => ['nullable', 'string'],
             'suggested_reading_m' => ['nullable', 'numeric', 'between:0,30'],
@@ -237,7 +239,15 @@ class SurveyController extends Controller
             'media' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov', 'max:20480'],
         ]);
         $path = $data['media']->store('survey-evidence/'.$survey->id, 'public');
-        $observation->update(['image_path' => Storage::disk('public')->url($path)]);
+        $mime = (string) $data['media']->getMimeType();
+        $isVideo = str_starts_with($mime, 'video/');
+        $updates = $isVideo
+            ? ['video_path' => Storage::disk('public')->url($path)]
+            : ['image_path' => Storage::disk('public')->url($path)];
+        $updates['media_type'] = $isVideo
+            ? ($observation->image_path ? 'image+video' : 'video')
+            : ($observation->video_path ? 'image+video' : 'image');
+        $observation->update($updates);
 
         return response()->json(['observation' => $observation->fresh()]);
     }

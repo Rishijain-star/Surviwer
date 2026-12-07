@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'id', 'survey_id', 'station', 'captured_at', 'image_path',
+    'id', 'survey_id', 'station', 'captured_at', 'image_path', 'media_type', 'video_path',
     'image_sha256', 'raw_ocr_text', 'suggested_reading_m', 'confidence',
     'model_version', 'source', 'created_by',
 ])]
