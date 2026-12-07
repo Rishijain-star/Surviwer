@@ -90,6 +90,7 @@
       const item = document.createElement('div');
       item.className = 'survey-item' + (index === 0 ? ' active' : '');
       const flagged = isFlagged(record);
+      item.dataset.status = flagged ? 'flagged' : 'verified';
       item.innerHTML = '<div class="item-top"><span class="item-id">' + escapeHtml(record.id) + '</span><span class="badge ' + (flagged ? 'badge-danger' : 'badge-verified') + '">' + escapeHtml(record.status || 'Draft') + '</span></div>'
         + '<div class="item-vessel">' + escapeHtml(record.vessel && record.vessel.name) + '</div>'
         + '<div class="item-meta">' + escapeHtml(record.survey_date || '') + ' • ' + escapeHtml(record.port || '—') + '</div>';
@@ -197,6 +198,7 @@
       recordsCache = records;
       renderDashboard(responses[0], records);
       renderSurveyList(records);
+      if (typeof window.applySurveyFilters === 'function') window.applySurveyFilters();
     } catch (_) {
     }
   }

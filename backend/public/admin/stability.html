@@ -200,6 +200,28 @@
       }
     }
 
+    function parseCsvLine(line, separator) {
+      const values = [];
+      let value = '';
+      let quoted = false;
+      for (let index = 0; index < line.length; index += 1) {
+        const char = line[index];
+        if (char === '"' && line[index + 1] === '"' && quoted) {
+          value += '"';
+          index += 1;
+        } else if (char === '"') {
+          quoted = !quoted;
+        } else if (char === separator && !quoted) {
+          values.push(value.trim());
+          value = '';
+        } else {
+          value += char;
+        }
+      }
+      values.push(value.trim());
+      return values;
+    }
+
     function calculateTestDisp() {
       const draft = parseFloat(document.getElementById('testDraftInput').value);
       const out = document.getElementById('testResultDisp');
@@ -235,7 +257,7 @@
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const separator = lines[0].includes(';') ? ';' : ',';
       let columnIndexes = [0, 1, 2, 3, 4];
-      const firstColumns = lines[0].split(separator).map(c => c.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));
+      const firstColumns = parseCsvLine(lines[0], separator).map(c => c.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));
       if (firstColumns.some(c => /draft|displacement|tpc|lcf|mtc/.test(c))) {
         const names = ['draft_m', 'displacement_mt', 'tpc_mt_per_cm', 'lcf_m', 'mtc_mt_m'];
         columnIndexes = names.map(name => firstColumns.findIndex(c => c === name || c.includes(name.replace('_m', ''))));
@@ -243,7 +265,7 @@
       }
       const points = [];
       for (const line of lines) {
-        const raw = line.split(separator).map(c => c.trim().replace(/^"|"$/g, ''));
+        const raw = parseCsvLine(line, separator);
         const cols = columnIndexes.map(index => parseFloat(raw[index]));
         if (cols.length === 5 && cols.every(n => Number.isFinite(n))) {
           points.push({
@@ -259,6 +281,12 @@
         alert('CSV must contain at least 2 numeric rows: draft_m,displacement_mt,tpc_mt_per_cm,lcf_m,mtc_mt_m');
         return;
       }
+      const drafts = points.map(point => point.draft_m);
+      if (new Set(drafts).size !== drafts.length) {
+        alert('Draft values must be unique.');
+        return;
+      }
+      points.sort((a, b) => a.draft_m - b.draft_m);
       try {
         await window.VesselSurveyAuth.request('/api/v1/vessels/' + encodeURIComponent(vesselId) + '/hydrostatics', {
           method: 'POST',

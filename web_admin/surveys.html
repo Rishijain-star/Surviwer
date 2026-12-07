@@ -300,29 +300,28 @@
       document.getElementById('signedText').innerText = 'Surveyor Authenticated & Field Verified • ' + id;
     }
 
-    function filterSurveys() {
+    let activeSurveyFilter = 'all';
+
+    function applySurveyFilters() {
       const q = document.getElementById('surveySearch').value.toLowerCase();
       const items = document.querySelectorAll('.survey-item');
       items.forEach(it => {
         const text = it.innerText.toLowerCase();
-        it.style.display = text.includes(q) ? '' : 'none';
+        const matchesSearch = text.includes(q);
+        const matchesFilter = activeSurveyFilter === 'all' || it.dataset.status === activeSurveyFilter;
+        it.style.display = matchesSearch && matchesFilter ? '' : 'none';
       });
+    }
+
+    function filterSurveys() {
+      applySurveyFilters();
     }
 
     function setFilter(filter, btn) {
       document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
-
-      const items = document.querySelectorAll('.survey-item');
-      items.forEach(it => {
-        if (filter === 'all') {
-          it.style.display = '';
-        } else if (filter === 'verified') {
-          it.style.display = it.innerText.includes('Verified') ? '' : 'none';
-        } else if (filter === 'flagged') {
-          it.style.display = (it.innerText.includes('Flagged') || it.innerText.includes('Alert')) ? '' : 'none';
-        }
-      });
+      activeSurveyFilter = filter;
+      applySurveyFilters();
     }
   </script>
 </body>

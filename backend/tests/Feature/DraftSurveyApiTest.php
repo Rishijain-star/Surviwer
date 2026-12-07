@@ -335,6 +335,13 @@ class DraftSurveyApiTest extends TestCase
             ],
         ])->assertOk()->assertJsonPath('vessel.hydrostatic_points_count', 2);
 
+        $this->withToken($token)->postJson("/api/v1/vessels/{$vesselId}/hydrostatics", [
+            'points' => [
+                ['draft_m' => 5.0, 'displacement_mt' => 15000, 'tpc_mt_per_cm' => 30, 'lcf_m' => 1.0, 'mtc_mt_m' => 220],
+                ['draft_m' => 5.0, 'displacement_mt' => 15100, 'tpc_mt_per_cm' => 30, 'lcf_m' => 1.0, 'mtc_mt_m' => 220],
+            ],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['points']);
+
         $this->withToken($token)->deleteJson("/api/v1/vessels/{$vesselId}")->assertOk();
         $this->withToken($token)->deleteJson("/api/v1/admin/users/{$userId}")->assertOk();
     }

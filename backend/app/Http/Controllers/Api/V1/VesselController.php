@@ -80,6 +80,22 @@ class VesselController extends Controller
             'points.*.mtc_mt_m' => ['required', 'numeric', 'min:0'],
         ]);
 
+        $drafts = array_map(static fn (array $point): float => (float) $point['draft_m'], $data['points']);
+        $sortedDrafts = $drafts;
+        sort($sortedDrafts, SORT_NUMERIC);
+        if (count(array_unique($sortedDrafts, SORT_NUMERIC)) !== count($sortedDrafts)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'points' => ['Hydrostatic draft values must be unique.'],
+            ]);
+        }
+        for ($index = 1; $index < count($sortedDrafts); $index++) {
+            if ($sortedDrafts[$index] <= $sortedDrafts[$index - 1]) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'points' => ['Hydrostatic draft values must be strictly increasing.'],
+                ]);
+            }
+        }
+
         DB::transaction(function () use ($vessel, $data): void {
             $vessel->hydrostaticPoints()->delete();
             foreach ($data['points'] as $point) {
